@@ -1,4 +1,5 @@
 #include "AlertOverlay.h"
+#include "SafeArea.h"
 
 #include "Engine/UI/PixelFont.h"
 #include "Engine/UI/UiService.h"
@@ -90,8 +91,9 @@ void DrawWarningSign(UiDrawList& ui, float x, float y, const UiColor& color) {
 // resto de la UI.
 void DrawVignette(UiDrawList& ui, const State& s) {
     if (s.vignette <= 0.0f) return;
-    const float w = UiService::Width();
-    const float h = UiService::Height();
+    const SafeArea safe = SafeArea::Get();
+    const float w = safe.right - safe.left;
+    const float h = safe.bottom - safe.top;
     const float beat = 1.0f - std::fmod(s.time, s.period) / s.period;
     const float k = s.vignette * (0.35f + 0.65f * beat * beat);
     for (int i = 0; i < 5; ++i) {
@@ -100,10 +102,11 @@ void DrawVignette(UiDrawList& ui, const State& s) {
         const UiColor c = WithAlpha(kAlertColor, a);
         const float d = static_cast<float>(i) * 3.0f;
         if (w - d * 2.0f <= 0.0f || h - d * 2.0f - 6.0f <= 0.0f) break;
-        ui.AddRect(UiRect{d, d, w - d * 2.0f, 3.0f}, c);
-        ui.AddRect(UiRect{d, h - d - 3.0f, w - d * 2.0f, 3.0f}, c);
-        ui.AddRect(UiRect{d, d + 3.0f, 3.0f, h - d * 2.0f - 6.0f}, c);
-        ui.AddRect(UiRect{w - d - 3.0f, d + 3.0f, 3.0f, h - d * 2.0f - 6.0f}, c);
+        const float x = safe.left, y = safe.top;
+        ui.AddRect(UiRect{x + d, y + d, w - d * 2.0f, 3.0f}, c);
+        ui.AddRect(UiRect{x + d, y + h - d - 3.0f, w - d * 2.0f, 3.0f}, c);
+        ui.AddRect(UiRect{x + d, y + d + 3.0f, 3.0f, h - d * 2.0f - 6.0f}, c);
+        ui.AddRect(UiRect{x + w - d - 3.0f, y + d + 3.0f, 3.0f, h - d * 2.0f - 6.0f}, c);
     }
 }
 
@@ -112,22 +115,24 @@ void DrawVignette(UiDrawList& ui, const State& s) {
 void DrawStrip(UiDrawList& ui, const State& s) {
     const bool on = !s.alert || std::fmod(s.time, s.period) < s.period * 0.55f;
     const UiColor fc = on ? s.color : Darkened(s.color, 0.55f);
-    ui.AddRect(UiRect{kStripX, kStripY + 1.0f, 3.0f, 3.0f}, fc);
+    const SafeArea safe = SafeArea::Get();
+    const float sx = safe.left + kStripX, sy = safe.top + kStripY;
+    ui.AddRect(UiRect{sx, sy + 1.0f, 3.0f, 3.0f}, fc);
 
-    float x = kStripX + 6.0f;
+    float x = sx + 6.0f;
     if (!s.clock.empty()) {
-        ui.AddText(x, kStripY, s.clock, s.color);
+        ui.AddText(x, sy, s.clock, s.color);
         x += static_cast<float>(MeasureTextWidth(s.clock, 1)) + 7.0f;
     }
     if (!s.hint.empty()) {
-        ui.AddText(x, kStripY, s.hint, kHintColor);
+        ui.AddText(x, sy, s.hint, kHintColor);
     }
     if (s.progress >= 0.0f) {
         constexpr float pw = 46.0f;
-        ui.AddRect(UiRect{kStripX, kStripY + 10.0f, pw, 1.0f}, WithAlpha(s.color, 0.25f));
+        ui.AddRect(UiRect{sx, sy + 10.0f, pw, 1.0f}, WithAlpha(s.color, 0.25f));
         const float filled = std::floor(pw * std::clamp(s.progress, 0.0f, 1.0f));
         if (filled > 0.0f) {
-            ui.AddRect(UiRect{kStripX, kStripY + 10.0f, filled, 1.0f}, s.color);
+            ui.AddRect(UiRect{sx, sy + 10.0f, filled, 1.0f}, s.color);
         }
     }
 }

@@ -1,4 +1,5 @@
 #include "HudOverlays.h"
+#include "SafeArea.h"
 
 #include "GameFlow.h"
 #include "GhostFrame.h"
@@ -106,7 +107,8 @@ void DrawMonitorNav(float dt) {
 
     int go = 0;
     for (int side = 0; side < 2; ++side) {
-        float x = side == 0 ? kSide : UiService::Width() - kSide - kW;
+        const SafeArea safe = SafeArea::Get();
+        float x = side == 0 ? safe.left + kSide : safe.right - kSide - kW;
         const bool over = wanted && reveal >= 1.0f && mx >= x - 4.0f && mx < x + kW + 4.0f &&
                           my >= y - 6.0f && my < y + kH + 6.0f;
         if (over && !wasOver[side]) Sfx::Play("menu_hover");
@@ -171,7 +173,8 @@ void DrawBackBar(float dt) {
     const bool atTop = SplitView::IsOpen();
     const float x = std::floor((UiService::Width() - kW) * 0.5f);
     // En las vistas divididas va arriba: abajo esta el panel.
-    float y = atTop ? kMargin : UiService::Height() - kMargin - kH;
+    const SafeArea safe = SafeArea::Get();
+    float y = atTop ? safe.top + kMargin : safe.bottom - kMargin - kH;
 
     InputActions& input = InputService::Actions();
     const float mx = input.CursorX(), my = input.CursorY();

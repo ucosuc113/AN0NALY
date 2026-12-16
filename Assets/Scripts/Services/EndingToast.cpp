@@ -1,4 +1,5 @@
 #include "EndingToast.h"
+#include "SafeArea.h"
 
 #include "../Core/Endings.h"
 #include "GameWorld.h"
@@ -80,8 +81,10 @@ void EndingToast::Draw(UiDrawList& ui, float width, float dt) {
     constexpr int kH = 26;
     constexpr int kMarginRight = 6;
     constexpr int kMarginTop = 20;
-    const int x = static_cast<int>(width) - kMarginRight - static_cast<int>(std::lround(w * slide));
-    const int y = kMarginTop;
+    const SafeArea safe = SafeArea::Get();
+    (void)width; // el ancho de la imagen no es el de lo que se ve
+    const int x = static_cast<int>(safe.right) - kMarginRight - static_cast<int>(std::lround(w * slide));
+    const int y = static_cast<int>(safe.top) + kMarginTop;
     const UiColor fill{0.012f, 0.012f, 0.016f, 0.88f};
     const UiColor frame{0.3f, 0.3f, 0.33f, 1.0f};
     const UiColor accent{1.0f, 0.52f, 0.14f, 1.0f};

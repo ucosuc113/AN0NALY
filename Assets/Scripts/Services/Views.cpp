@@ -155,6 +155,9 @@ void Views::SetContext(GameObject* camera, GameObject* viewsRoot) {
     state.camera = camera;
     state.root = viewsRoot;
     state.current.clear();
+    // El estado sobrevive a recargar la escena, y un final termina en plena
+    // cinematica: sin esto la partida siguiente nace sin poder enfocar nada.
+    state.cinematic = false;
     GoTo(state.home);
 }
 

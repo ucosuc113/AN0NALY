@@ -1,4 +1,5 @@
 #include "Shield.h"
+#include "OneTween.h"
 
 #include "Sparks.h"
 
@@ -227,12 +228,8 @@ void PushMaterial(const State& state) {
 
 void StartTween(float* target, float value, float seconds, Transition transition, Easing easing) {
     State& state = Get();
-    if (seconds <= 0.0f) {
-        *target = value;
-        Apply();
-        return;
-    }
-    TweenTo(target, value, seconds).Trans(transition).Ease(easing).Start(state.owner);
+    OneTween(target, value, seconds, transition, easing, state.owner);
+    if (seconds <= 0.0f) Apply();
 }
 
 } // namespace

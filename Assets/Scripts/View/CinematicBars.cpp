@@ -19,6 +19,8 @@
 
 #include "../Services/Sfx.h"
 #include "../Services/CinematicBars.h"
+#include "../Services/OneTween.h"
+#include "../Services/SafeArea.h"
 
 #include "Engine/Gameplay/Scheduler.h"
 #include "Engine/Gameplay/Tween.h"
@@ -84,14 +86,20 @@ Co CinematicBars::Show(std::string caption) {
     state.time = 0.0f;
     state.caption.clear();
     state.shownChars = 0;
-    co_await TweenTo(&state.open, 1.0f, 0.6f).Trans(Transition::Quart).Ease(Easing::Out);
+    // OneTween y no `co_await TweenTo`: salteando una cinematica, el Hide llega
+    // en el mismo frame, y la apertura (mas larga) ganaba al cierre y dejaba las
+    // franjas puestas para siempre.
+    OneTween(&state.open, 1.0f, 0.6f, Transition::Quart, Easing::Out, nullptr);
+    co_await WaitSeconds(0.6f);
     if (!caption.empty()) co_await Type(std::move(caption), kText);
 }
 
 Co CinematicBars::Hide() {
     BarsState& state = State();
-    co_await TweenTo(&state.open, 0.0f, 0.5f).Trans(Transition::Quart).Ease(Easing::In);
-    state.visible = false;
+    OneTween(&state.open, 0.0f, 0.5f, Transition::Quart, Easing::In, nullptr);
+    co_await WaitSeconds(0.5f);
+    // Si mientras cerraba alguien volvio a abrir, siguen siendo visibles.
+    if (state.open <= 0.0f) state.visible = false;
 }
 
 Co CinematicBars::Type(std::string text, UiColor color) {
@@ -131,21 +139,26 @@ void CinematicBars::Draw(float deltaTime) {
 
     const float bh = std::floor(kBarHeight * EaseOutQuad(state.open) + 0.5f);
     const UiColor black = UiColor::Rgb(0.0f, 0.0f, 0.0f);
-    ui.AddRect(UiRect{0.0f, 0.0f, w, bh}, black);
-    ui.AddRect(UiRect{0.0f, h - bh, w, bh}, black);
+    // Cada franja mide `bh` DE LO QUE SE VE; el negro sigue hasta el borde de la
+    // imagen para tapar tambien lo que se recorta.
+    const SafeArea safe = SafeArea::Get();
+    const float upper = safe.top + bh;    // borde interior de la de arriba
+    const float lower = safe.bottom - bh; // y de la de abajo
+    ui.AddRect(UiRect{0.0f, 0.0f, w, upper}, black);
+    ui.AddRect(UiRect{0.0f, lower, w, h - lower}, black);
     if (state.open < 0.99f) return;
 
     // Lineas finas en el borde interior de las franjas.
     const UiColor edge = kDim.WithAlpha(0.5f);
-    ui.AddRect(UiRect{0.0f, bh - 1.0f, w, 1.0f}, edge);
-    ui.AddRect(UiRect{0.0f, h - bh, w, 1.0f}, edge);
+    ui.AddRect(UiRect{0.0f, upper - 1.0f, w, 1.0f}, edge);
+    ui.AddRect(UiRect{0.0f, lower, w, 1.0f}, edge);
 
     // Arriba: REC que parpadea y el reloj de la toma.
-    const float ty = std::floor((bh - kGlyphHeight) * 0.5f);
+    const float ty = safe.top + std::floor((bh - kGlyphHeight) * 0.5f);
     if (std::fmod(state.time, 1.0f) < 0.6f) {
-        ui.AddRect(UiRect{8.0f, ty + 2.0f, 3.0f, 3.0f}, kAccent);
+        ui.AddRect(UiRect{safe.left + 8.0f, ty + 2.0f, 3.0f, 3.0f}, kAccent);
     }
-    ui.AddText(14.0f, ty, "REC", kDim, 1);
+    ui.AddText(safe.left + 14.0f, ty, "REC", kDim, 1);
 
     const int seconds = static_cast<int>(state.time);
     char clock[32];
@@ -153,11 +166,11 @@ void CinematicBars::Draw(float deltaTime) {
     // reloj de pared, y por eso no son centesimas.
     std::snprintf(clock, sizeof(clock), "%02d:%02d:%02d", seconds / 60, seconds % 60,
                   static_cast<int>(std::fmod(state.time, 1.0f) * 24.0f));
-    ui.AddText(w - 8.0f - static_cast<float>(MeasureTextWidth(clock, 1)), ty, clock, kDim, 1);
+    ui.AddText(safe.right - 8.0f - static_cast<float>(MeasureTextWidth(clock, 1)), ty, clock, kDim, 1);
 
     // Abajo: marca, subtitulo y cursor.
     if (state.caption.empty()) return;
-    const float cy = h - bh + std::floor((bh - kGlyphHeight) * 0.5f);
+    const float cy = lower + std::floor((bh - kGlyphHeight) * 0.5f);
     const std::string shown = state.caption.substr(0, static_cast<size_t>(state.shownChars));
 
     // Centrado por el ancho del subtitulo COMPLETO, no el escrito: si no, el

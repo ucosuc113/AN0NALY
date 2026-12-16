@@ -966,6 +966,7 @@ private:
         const std::vector<Laser*> laterals = Laterals();
 
         // 1. El intento: se cae la instalacion.
+        Views::SetCinematic(true);
         StartCoroutine(CinematicBars::Show("EMERGENCY SHUTDOWN"), gameObject);
         CinematicBars::SetCaption("FACILITY POWER // OFFLINE", kWarnColor);
         PowerDown(0.5f, 2.0f);

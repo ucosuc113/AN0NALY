@@ -64,6 +64,11 @@ void Cells(float progress, bool uncovering) {
 } // namespace
 
 void Go(const std::string& view) {
+    // Todo lo que el jugador hace para cambiar de vista pasa por aqui (puntos de
+    // enfoque, escritorio, monitores, flechas, BACK), y en una cinematica la
+    // camara no es suya. Se corta en la entrada y no en cada pieza, para que una
+    // pieza nueva no tenga que acordarse. Las secuencias usan Views::GoTo.
+    if (Views::Cinematic()) return;
     if (g.phase != Phase::Idle || Views::Current() == view || !Views::Has(view)) return;
     g = {Phase::Cover, 0.0f, view};
     Sfx::Play("view_close");

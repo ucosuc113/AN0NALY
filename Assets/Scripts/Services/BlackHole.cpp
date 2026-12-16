@@ -1,4 +1,5 @@
 #include "BlackHole.h"
+#include "OneTween.h"
 
 #include "GameWorld.h"
 
@@ -170,12 +171,8 @@ void Apply() {
 
 void StartTween(float* target, float value, float seconds, Transition transition, Easing easing) {
     State& state = Get();
-    if (seconds <= 0.0f) {
-        *target = value;
-        Apply();
-        return;
-    }
-    TweenTo(target, value, seconds).Trans(transition).Ease(easing).Start(state.owner);
+    OneTween(target, value, seconds, transition, easing, state.owner);
+    if (seconds <= 0.0f) Apply();
 }
 
 // EL CONDUCTOR: la simulacion mandando el aspecto. Port de `_process` de
@@ -414,12 +411,8 @@ GameObject& TweenOwner() {
 
 void CrisisTween(float* target, float value, float seconds, Transition transition, Easing easing) {
     if (!target) return;
-    if (seconds <= 0.0f) {
-        *target = value;
-        Apply();
-        return;
-    }
-    TweenTo(target, value, seconds).Trans(transition).Ease(easing).Start(&TweenOwner());
+    OneTween(target, value, seconds, transition, easing, &TweenOwner());
+    if (seconds <= 0.0f) Apply();
 }
 
 } // namespace

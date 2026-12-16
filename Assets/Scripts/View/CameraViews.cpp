@@ -65,6 +65,7 @@ public:
         // AN0MALY a la vista del panel se llega clicando el escritorio
         // (PanelDesk). Existen porque una corrida sin nadie mirando no puede
         // hacer clic, y porque encuadrar una captura a mano vale mucho.
+        if (Views::Cinematic()) return;
         if (input.Pressed("view_room")) Views::GoTo("Room");
         if (input.Pressed("view_window")) Views::GoTo("Window");
         if (input.Pressed("view_panel")) Views::GoTo("Panel");

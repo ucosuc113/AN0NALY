@@ -4595,8 +4595,8 @@
       "children": [],
       "components": [
         {
-          "baseHeight": 180,
-          "baseWidth": 320,
+          "baseHeight": 270,
+          "baseWidth": 480,
           "bloom": false,
           "bloomIntensity": 0.5,
           "bloomRadius": 1.0,

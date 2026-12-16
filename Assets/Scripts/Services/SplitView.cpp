@@ -1,4 +1,5 @@
 #include "SplitView.h"
+#include "SafeArea.h"
 
 #include "Engine/Diagnostics/Log.h"
 #include "Engine/Rendering/SceneViews.h"
@@ -129,7 +130,10 @@ float SplitView::SlideOffset() {
     return std::floor(PaneHeight() * left * left * left);
 }
 
-float SplitView::PaneTop() { return UiService::Height() - PaneHeight(); }
+// Apoyada en el borde de abajo DE LO QUE SE VE: pegada al de la imagen, las
+// ultimas filas del panel quedaban fuera de la pantalla. El tamano no cambia, asi
+// que la proyeccion de las etiquetas y el picking siguen solos a PaneTop.
+float SplitView::PaneTop() { return SafeArea::Get().bottom - PaneHeight(); }
 
 bool SplitView::CursorInPane(float y) {
     const State& state = Get();
@@ -165,6 +169,12 @@ void SplitView::Draw(UiDrawList& ui, float deltaSeconds) {
         ui.AddRect(UiRect{0.0f, top, w, paneH}, kBlack);
     }
 
+    // Lo que queda por debajo se recorta, pero con una escala no exacta puede
+    // asomar media fila de la sala.
+    const SafeArea safe = SafeArea::Get();
+    const float below = safe.bottom + SlideOffset();
+    if (below < UiService::Height()) ui.AddRect(UiRect{0.0f, below, w, UiService::Height() - below}, kBlack);
+
     // La banda negra y la linea que se abre desde el CENTRO. El ancho se
     // redondea a par para que crezca igual por los dos lados: con impar, la
     // linea avanza un pixel antes por un lado y se nota a esta resolucion.
@@ -181,8 +191,8 @@ void SplitView::Draw(UiDrawList& ui, float deltaSeconds) {
     if (reveal <= 0.0f) return;
 
     // Puntas naranjas en los extremos de la linea.
-    ui.AddRect(UiRect{0.0f, top - 1.0f, 8.0f, 1.0f}, kAccent);
-    ui.AddRect(UiRect{w - 8.0f, top - 1.0f, 8.0f, 1.0f}, kAccent);
+    ui.AddRect(UiRect{safe.left, top - 1.0f, 8.0f, 1.0f}, kAccent);
+    ui.AddRect(UiRect{safe.right - 8.0f, top - 1.0f, 8.0f, 1.0f}, kAccent);
 
     // La pestana con la etiqueta, montada sobre la linea.
     const float textW = static_cast<float>(MeasureTextWidth(kLabel, 1));
@@ -204,10 +214,10 @@ void SplitView::Draw(UiDrawList& ui, float deltaSeconds) {
 
     // Esquinas de visor en la franja. Son lo que dice que eso es una CAMARA y
     // no una ventana: el mismo lenguaje que un visor de camara de vigilancia.
-    const float rx = 3.0f;
+    const float rx = safe.left + 3.0f;
     const float ry = top + 4.0f;
-    const float rw = w - 6.0f;
-    const float rh = UiService::Height() - ry - 3.0f;
+    const float rw = safe.right - safe.left - 6.0f;
+    const float rh = safe.bottom - ry - 3.0f;
     constexpr float kArm = 5.0f;
     const float xs[2] = {rx, rx + rw - 1.0f};
     const float ys[2] = {ry, ry + rh - 1.0f};
