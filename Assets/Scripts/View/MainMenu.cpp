@@ -56,8 +56,8 @@ constexpr float kMusicDb = -14.0f;
 constexpr float kMusicFadeIn = 2.5f;
 constexpr float kMusicFadeOut = 1.5f;
 
-constexpr int kButtonCount = 3;
-const char* const kButtonText[kButtonCount] = {"ENTER THE ANOMALY", "SETTINGS", "ENDINGS"};
+constexpr int kButtonCount = 4;
+const char* const kButtonText[kButtonCount] = {"ENTER THE ANOMALY", "SETTINGS", "ENDINGS", "FACILITIES"};
 
 const UiColor kIdle{0.5f, 0.5f, 0.53f, 1.0f};
 const UiColor kPrimaryIdle{0.72f, 0.72f, 0.74f, 1.0f};
