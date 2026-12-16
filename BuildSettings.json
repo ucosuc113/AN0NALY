@@ -1,0 +1,85 @@
+{
+  "android": {
+    "arm64": true,
+    "immersive": true,
+    "keepScreenOn": true,
+    "minSdk": 26,
+    "orientation": "sensorLandscape",
+    "outputDir": "Build/Android",
+    "packageName": "",
+    "quality": {
+      "aa": "",
+      "enabled": false,
+      "fps": 0,
+      "lighting": "",
+      "prepass": true,
+      "scale": 1.0,
+      "shadowAA": "",
+      "shadows": "",
+      "surface": 1.0
+    },
+    "targetSdk": 0,
+    "versionCode": 1,
+    "x86_64": true
+  },
+  "build": {
+    "cleanFirst": true,
+    "development": true,
+    "excludeExtensions": ".cpp .h .hpp .inl .fbx .glb .gltf .blend .psd .ini",
+    "excludeFolders": [
+      "Assets/Scripts"
+    ],
+    "openFolder": true,
+    "outputDir": "Build/Windows",
+    "stopOnProblems": true,
+    "zip": false
+  },
+  "input": {
+    "cursor": "visible"
+  },
+  "platform": "windows",
+  "product": {
+    "company": "",
+    "copyright": "",
+    "icon": "",
+    "name": "AN0NALY",
+    "version": "1.0.0"
+  },
+  "render": {
+    "aa": "off",
+    "lighting": "soft",
+    "mipmaps": false,
+    "shadowAA": "x4",
+    "shadows": "high",
+    "ssao": true,
+    "ssaoRadius": 1.3799999952316284,
+    "ssaoStrength": 1.1299999952316284,
+    "ssr": true
+  },
+  "scenes": [
+    {
+      "enabled": true,
+      "name": "Escena Principal",
+      "path": "Scenes/Escena Principal.strscene"
+    }
+  ],
+  "web": {
+    "embedHeight": 720,
+    "embedWidth": 1280,
+    "fullscreenButton": true,
+    "language": "en",
+    "outputDir": "Build/Web",
+    "runInBackground": true,
+    "startPrompt": "",
+    "zip": true
+  },
+  "window": {
+    "fullscreenToggle": true,
+    "height": 1080,
+    "mode": "windowed",
+    "resizable": true,
+    "runInBackground": true,
+    "vsync": true,
+    "width": 1920
+  }
+}

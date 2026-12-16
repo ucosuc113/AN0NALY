@@ -1,0 +1,7 @@
+{
+  "name": "LaserGlass",
+  "albedo": [0.391, 0.391, 0.391, 0.15],
+  "specular": [0.9, 0.9, 0.9],
+  "shininess": 128.0,
+  "emissive": [0.0, 0.0, 0.0]
+}

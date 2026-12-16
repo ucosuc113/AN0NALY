@@ -1,0 +1,20 @@
+{
+  "name": "ind_nucleo",
+  "albedo": [
+    0.1,
+    0.4,
+    1.0,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0.2,
+    0.5,
+    0.9
+  ]
+}

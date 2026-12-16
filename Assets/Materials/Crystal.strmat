@@ -1,0 +1,7 @@
+{
+  "name": "Crystal",
+  "albedo": [0.62, 0.70, 0.78, 0.18],
+  "specular": [0.9, 0.9, 0.9],
+  "shininess": 96.0,
+  "emissive": [0.0, 0.0, 0.0]
+}

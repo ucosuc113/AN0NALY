@@ -1,0 +1,15 @@
+{
+  "name": "LaserBeam",
+  "albedo": [1.0, 1.0, 1.0, 1.0],
+  "specular": [0.0, 0.0, 0.0],
+  "shininess": 1.0,
+  "emissive": [0.0, 0.0, 0.0],
+  "shader": "Assets/Shaders/LaserBeam.hlsl",
+  "userParams": [
+    [0.0, 1.0, 1.0, 6.0],
+    [0.32, 0.62, 1.0, 0.0],
+    [0.8, 0.96, 1.0, 0.0],
+    [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]
+  ],
+  "blend": "additive"
+}

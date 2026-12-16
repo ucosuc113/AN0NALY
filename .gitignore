@@ -1,0 +1,10 @@
+# stuff strace regenerates on its own
+Intermediate/
+Build/
+Rescate/
+.strace-editor.lock
+imgui.ini
+
+# local-only: not part of the game
+Design/
+.wakatime-project

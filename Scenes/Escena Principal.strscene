@@ -1,0 +1,4677 @@
+{
+  "environment": {
+    "ambientColor": [
+      0.11999999731779099,
+      0.11999999731779099,
+      0.14000000059604645
+    ],
+    "ambientEnergy": 1.0,
+    "ambientGround": [
+      0.11999999731779099,
+      0.11999999731779099,
+      0.14000000059604645
+    ],
+    "exposure": 0.5,
+    "hemisphere": false,
+    "paint": {
+      "bristle": 0.5,
+      "detail": 0.6000000238418579,
+      "strength": 1.0,
+      "stroke": 0.12999999523162842
+    },
+    "postProcess": "Assets/Materials/PostProcess.strmat",
+    "tonemap": "linear",
+    "uiOverPost": false
+  },
+  "roots": [
+    {
+      "active": false,
+      "children": [],
+      "faceCulling": true,
+      "light": {
+        "attenuation": 1.0,
+        "castsShadows": false,
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "intensity": 1.0,
+        "range": 5.0,
+        "spotAngle": 45.0,
+        "static": false,
+        "type": "Point"
+      },
+      "name": "AreaLight3D",
+      "position": [
+        0.0,
+        0.0,
+        -1.694000005722046
+      ],
+      "primitive": "Empty",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "staticForLighting": false
+    },
+    {
+      "active": true,
+      "children": [],
+      "faceCulling": true,
+      "name": "Node3D",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "primitive": "Empty",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "scripts": [
+        "EngineLinkCheck",
+        "CoroutineCheck",
+        "TweenCheck",
+        "SignalCheck",
+        "AudioCheck",
+        "M5Check",
+        "GameRoot",
+        "PhaseOne",
+        "PhaseTwo",
+        "PhaseThree",
+        "CrisisDirector",
+        "DevShortcuts",
+        "PanelHud",
+        "R1Check",
+        "M4Check",
+        "R4Check",
+        "R2Check",
+        "R5Check",
+        "R3Check",
+        "R6Check",
+        "R6bCheck",
+        "R6dCheck",
+        "SfxCheck",
+        "HungerCheck",
+        "MainMenu",
+        "PauseMenu",
+        "FpsCounter",
+        "OverlayLayer"
+      ],
+      "staticForLighting": false
+    },
+    {
+      "active": true,
+      "camera": {
+        "aperture": 0.0,
+        "far": 4000.0,
+        "focusDistance": 5.0,
+        "fovY": 54.14791488647461,
+        "near": 0.05000000074505806,
+        "orthoHalfHeight": 10.0
+      },
+      "children": [],
+      "faceCulling": true,
+      "name": "Camera3D",
+      "position": [
+        0.0,
+        0.0,
+        -1.5870000123977661
+      ],
+      "primitive": "Empty",
+      "rotation": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "staticForLighting": false
+    },
+    {
+      "active": true,
+      "children": [
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "material": "Assets/Materials/Screen.strmat",
+          "mesh": "Assets/Meshes/models/monitor crt panel.strmesh",
+          "name": "monitor crt panel",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scripts": [
+            "CrtTerminal"
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/models/monitor crt carcasa.strmesh",
+          "name": "monitor crt carcasa",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "light": {
+            "attenuation": 0.05000000074505806,
+            "castsShadows": false,
+            "color": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "intensity": 2.0,
+            "range": 2.0,
+            "spotAngle": 45.0,
+            "static": false,
+            "type": "Point"
+          },
+          "name": "ScreenGlow",
+          "position": [
+            0.0,
+            0.0,
+            -1.399999976158142
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        }
+      ],
+      "faceCulling": true,
+      "name": "StaticBody3D",
+      "position": [
+        0.0,
+        0.0,
+        1.5
+      ],
+      "primitive": "Empty",
+      "rotation": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "staticForLighting": false
+    },
+    {
+      "active": false,
+      "children": [
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "material": "Assets/Materials/BlackHole.strmat",
+          "name": "Volume",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primitive": "Sphere",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            0.0010000000474974513,
+            0.0010000000474974513,
+            0.0010000000474974513
+          ],
+          "staticForLighting": false
+        }
+      ],
+      "faceCulling": true,
+      "name": "BlackHole",
+      "position": [
+        -0.004395544528961182,
+        0.036765843629837036,
+        -0.5359443426132202
+      ],
+      "primitive": "Empty",
+      "rotation": [
+        23.43600082397461,
+        -10.123000144958496,
+        35.57099914550781
+      ],
+      "scale": [
+        1.0000003576278687,
+        1.0000007152557373,
+        1.0000004768371582
+      ],
+      "staticForLighting": false
+    },
+    {
+      "active": true,
+      "children": [
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "name": "PanelDesk",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "scripts": [
+                "PanelDesk"
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/remaster/PanelConsola.strmesh",
+          "name": "MapAnomalyPanelBase",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false,
+          "submeshMaterials": [
+            {
+              "material": "Assets/Materials/Remaster/ind_led_a.strmat",
+              "name": "ind_led_a"
+            }
+          ]
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Palancas/AnomalyPalancaEnergiaDiagonal.strmesh",
+          "name": "AnomalyPalancaEnergiaDiagonal",
+          "position": [
+            0.02500000037252903,
+            0.0,
+            -0.009999999776482582
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Palancas/AnomalyPalancaEnergiaHorizontal.strmesh",
+          "name": "AnomalyPalancaEnergiaHorizontal",
+          "position": [
+            0.02500000037252903,
+            0.0,
+            -0.009999999776482582
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Palancas/AnomalyPalancaRefriDiagonal.strmesh",
+          "name": "AnomalyPalancaRefriDiagonal",
+          "position": [
+            0.02500000037252903,
+            0.0,
+            -0.009999999776482582
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Palancas/AnomalyPalancaRefriVentilador.strmesh",
+          "name": "AnomalyPalancaRefriVentilador",
+          "position": [
+            0.02500000037252903,
+            0.0,
+            -0.009999999776482582
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Botones/AnomalyBoton1Base.strmesh",
+          "name": "AnomalyBoton1Base",
+          "position": [
+            0.019999999552965164,
+            -0.014999999664723873,
+            -0.004999999888241291
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "name": "PhaseButton",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "scripts": [
+                "PhaseButton"
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Botones/AnomalyBoton1Bolita.strmesh",
+          "name": "AnomalyBoton1Bolita",
+          "position": [
+            0.019999999552965164,
+            -0.014999999664723873,
+            -0.004999999888241291
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Botones/AnomalyBoton2Base.strmesh",
+          "name": "AnomalyBoton2Base",
+          "position": [
+            0.019999999552965164,
+            -0.014999999664723873,
+            -0.004999999888241291
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "name": "PhaseButton",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "scripts": [
+                "PhaseButton"
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Botones/AnomalyBoton2Bolita.strmesh",
+          "name": "AnomalyBoton2Bolita",
+          "position": [
+            0.019999999552965164,
+            -0.014999999664723873,
+            -0.004999999888241291
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/remaster/GuardaBoton2.strmesh",
+          "name": "AnomalyBoton2Cristal",
+          "position": [
+            0.019999999552965164,
+            0.0,
+            -0.004999999888241291
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false,
+          "submeshMaterials": [
+            {
+              "material": "Assets/Materials/Remaster/ind_led_a.strmat",
+              "name": "ind_led_a"
+            }
+          ]
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Botones/AnomalyBoton3Base.strmesh",
+          "name": "AnomalyBoton3Base",
+          "position": [
+            0.019999999552965164,
+            -0.014999999664723873,
+            -0.004999999888241291
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "name": "PhaseButton",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "scripts": [
+                "PhaseButton"
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Botones/AnomalyBoton3Bolita.strmesh",
+          "name": "AnomalyBoton3Bolita",
+          "position": [
+            0.019999999552965164,
+            -0.014999999664723873,
+            -0.004999999888241291
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/remaster/GuardaBoton3.strmesh",
+          "name": "AnomalyBoton3Cristal",
+          "position": [
+            0.019999999552965164,
+            0.0,
+            -0.004999999888241291
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false,
+          "submeshMaterials": [
+            {
+              "material": "Assets/Materials/Remaster/ind_led_a.strmat",
+              "name": "ind_led_a"
+            }
+          ]
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/remaster/TapaPalancas.strmesh",
+          "name": "AnomalyPalancasTapa",
+          "position": [
+            0.03500000014901161,
+            0.0,
+            -0.0025497793685644865
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false,
+          "submeshMaterials": [
+            {
+              "material": "Assets/Materials/Remaster/ind_led_a.strmat",
+              "name": "ind_led_a"
+            }
+          ]
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "name": "LeverHandle",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "scripts": [
+                "LeverHandle"
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Palancas/PalancaModelo.strmesh",
+          "name": "PalancaModeloEnergiaHorizontal",
+          "position": [
+            -0.004999999888241291,
+            0.0,
+            -0.009999999776482582
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "name": "LeverHandle",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "scripts": [
+                "LeverHandle"
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Palancas/PalancaModelo.strmesh",
+          "name": "PalancaModeloEnergiaDiagonal",
+          "position": [
+            -0.004999999888241291,
+            0.0,
+            -0.15800000727176666
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "name": "LeverHandle",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "scripts": [
+                "LeverHandle"
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Palancas/PalancaModelo.strmesh",
+          "name": "PalancaModeloRefroVentilador",
+          "position": [
+            -0.004999999888241291,
+            0.0,
+            -0.3050000071525574
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "name": "LeverHandle",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "scripts": [
+                "LeverHandle"
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/Palancas/PalancaModelo.strmesh",
+          "name": "PalancaModeloRefroVentilador2",
+          "position": [
+            -0.004999999888241291,
+            0.0,
+            -0.4519999921321869
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "name": "MonitorBody",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/MonitorIzq.strmesh",
+          "name": "MonitorIzq",
+          "position": [
+            0.00275459885597229,
+            0.0,
+            -0.06066802144050598
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scripts": [
+            "MonitorLeft"
+          ],
+          "staticForLighting": false,
+          "submeshMaterials": [
+            {
+              "material": "Assets/Materials/Screen.strmat",
+              "name": "Material.022"
+            }
+          ]
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "name": "MonitorBody",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/MonitorCentral.strmesh",
+          "name": "MonitorCentral",
+          "position": [
+            0.00275459885597229,
+            0.0,
+            -0.06066802144050598
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scripts": [
+            "MonitorCentral"
+          ],
+          "staticForLighting": false,
+          "submeshMaterials": [
+            {
+              "material": "Assets/Materials/Screen.strmat",
+              "name": "Material.022"
+            }
+          ]
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "name": "MonitorBody",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/MonitorDer.strmesh",
+          "name": "MonitorDer",
+          "position": [
+            0.00275459885597229,
+            0.0,
+            -0.06066802144050598
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scripts": [
+            "MonitorRight"
+          ],
+          "staticForLighting": false,
+          "submeshMaterials": [
+            {
+              "material": "Assets/Materials/Screen.strmat",
+              "name": "Material.022"
+            }
+          ]
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/BaseBotonAbrirEmergency.strmesh",
+              "name": "BaseBotonAbrirEmergency",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "OpenDoorButton",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "scripts": [
+                    "EmergencyButton"
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/BotonAbrirEmergency.strmesh",
+              "name": "BotonAbrirEmergency",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "PurgeButton",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "scripts": [
+                    "EmergencyButton"
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/BotonCriogenico.strmesh",
+              "name": "BotonCriogenico",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "CoverLatch",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "scripts": [
+                    "EmergencyButton"
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/CristalDesplegableBotonCriogenico.strmesh",
+              "name": "CristalDesplegableBotonCriogenico",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false,
+              "submeshMaterials": [
+                {
+                  "material": "Assets/Materials/HatchGlass.strmat",
+                  "name": "Material.011"
+                }
+              ]
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "KeySlot",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "scripts": [
+                    "EmergencyButton"
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/LlaveModelo.strmesh",
+              "name": "LlaveModelo",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/LucesLlaves.strmesh",
+              "name": "LucesLlaves",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/LuzDer.strmesh",
+              "name": "LuzDer",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/LuzIzq.strmesh",
+              "name": "LuzIzq",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "Screen",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "MonitorFocus",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "scripts": [
+                    "FocusTarget"
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/MonitorDer.strmesh",
+              "name": "MonitorDer",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "scripts": [
+                "EmergencyScreen"
+              ],
+              "staticForLighting": false,
+              "submeshMaterials": [
+                {
+                  "material": "Assets/Materials/Screen.strmat",
+                  "name": "Material.028"
+                }
+              ]
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "Screen",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "MonitorFocus",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "scripts": [
+                    "FocusTarget"
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/MonitorIzq.strmesh",
+              "name": "MonitorIzq",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "scripts": [
+                "EmergencyScreen"
+              ],
+              "staticForLighting": false,
+              "submeshMaterials": [
+                {
+                  "material": "Assets/Materials/Screen.strmat",
+                  "name": "Material.028"
+                }
+              ]
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "Screen",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "MonitorFocus",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "scripts": [
+                    "FocusTarget"
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/MonitorUp.strmesh",
+              "name": "MonitorUp",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "scripts": [
+                "EmergencyScreen"
+              ],
+              "staticForLighting": false,
+              "submeshMaterials": [
+                {
+                  "material": "Assets/Materials/Screen.strmat",
+                  "name": "Material.028"
+                }
+              ]
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "SwitchShutdown",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "scripts": [
+                    "EmergencyButton"
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/PalancaDer.strmesh",
+              "name": "PalancaDer",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "SwitchSafety",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "scripts": [
+                    "EmergencyButton"
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/PalancaIzq.strmesh",
+              "name": "PalancaIzq",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "DoorFocus",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "scripts": [
+                    "FocusTarget"
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": false,
+              "mesh": "Assets/Meshes/Emergency room/PuertaEmergency.strmesh",
+              "name": "PuertaEmergency",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false,
+              "submeshMaterials": [
+                {
+                  "material": "Assets/Materials/DoorGlass.strmat",
+                  "name": "Material.011"
+                }
+              ]
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "name": "ConsoleFocus",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "scripts": [
+                    "FocusTarget"
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/Emergency room/TableEmergency.strmesh",
+              "name": "TableEmergency",
+              "position": [
+                -0.004999999888241291,
+                0.0,
+                0.00044999999227002263
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 1.0,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 0.0,
+                "range": 10.0,
+                "spotAngle": 90.0,
+                "static": false,
+                "type": "Spot"
+              },
+              "name": "SpotLightEmergency",
+              "position": [
+                1.5286794900894165,
+                0.2434721440076828,
+                0.05621790140867233
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                90.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 1.0,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 0.0,
+                "range": 10.0,
+                "spotAngle": 90.0,
+                "static": false,
+                "type": "Spot"
+              },
+              "name": "SpotLightEmergency2",
+              "position": [
+                1.5286794900894165,
+                0.2434721440076828,
+                0.7093269228935242
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                90.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "name": "EmergencyRoom",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "scripts": [
+            "EmergencyRoom"
+          ],
+          "staticForLighting": false
+        }
+      ],
+      "faceCulling": true,
+      "mesh": "Assets/Meshes/models/MapAnomalyPlayerRoom.strmesh",
+      "name": "MapAnomalyPlayerRoom",
+      "occluder": true,
+      "position": [
+        0.0,
+        0.0,
+        0.1725497841835022
+      ],
+      "primitive": "Empty",
+      "rotation": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "staticForLighting": false
+    },
+    {
+      "active": true,
+      "children": [
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "light": {
+            "attenuation": 0.20000000298023224,
+            "castsShadows": true,
+            "color": [
+              0.8999999761581421,
+              0.9599999785423279,
+              1.0
+            ],
+            "intensity": 1.399999976158142,
+            "range": 1.5,
+            "spotAngle": 45.0,
+            "static": false,
+            "type": "Point"
+          },
+          "name": "TubeRight",
+          "position": [
+            -1.5167237520217896,
+            0.22828659415245056,
+            0.5
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "light": {
+            "attenuation": 0.20000000298023224,
+            "castsShadows": true,
+            "color": [
+              0.8999999761581421,
+              0.9599999785423279,
+              1.0
+            ],
+            "intensity": 1.2000000476837158,
+            "range": 1.5,
+            "spotAngle": 45.0,
+            "static": false,
+            "type": "Point"
+          },
+          "name": "Fill",
+          "position": [
+            -1.5286343097686768,
+            0.24363207817077637,
+            -0.6000000238418579
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "light": {
+            "attenuation": 0.800000011920929,
+            "castsShadows": false,
+            "color": [
+              0.8199999928474426,
+              0.8600000143051147,
+              0.9200000166893005
+            ],
+            "intensity": 0.36000001430511475,
+            "range": 3.5,
+            "spotAngle": 45.0,
+            "static": false,
+            "type": "Point"
+          },
+          "name": "BounceCenter",
+          "position": [
+            0.10000000149011612,
+            0.05000000074505806,
+            -0.4000000059604645
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "light": {
+            "attenuation": 1.0,
+            "castsShadows": false,
+            "color": [
+              0.8199999928474426,
+              0.8600000143051147,
+              0.9200000166893005
+            ],
+            "intensity": 0.30000001192092896,
+            "range": 2.0,
+            "spotAngle": 45.0,
+            "static": false,
+            "type": "Point"
+          },
+          "name": "BounceRight",
+          "position": [
+            1.100000023841858,
+            0.10000000149011612,
+            0.699999988079071
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        }
+      ],
+      "faceCulling": true,
+      "name": "RoomLights",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "primitive": "Empty",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "staticForLighting": false
+    },
+    {
+      "active": true,
+      "children": [
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/remaster/MapAnomalyAfueraBase2_remaster.strmesh",
+          "name": "MapAnomalyAfueraBase2",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/models/MapAnomalyAfueraluz.strmesh",
+          "name": "MapAnomalyAfueraluz",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripL_Top",
+              "position": [
+                -1.7582688331604004,
+                1.6152619123458862,
+                5.032384872436523
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": false,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripL_Bottom",
+              "position": [
+                -1.7582688331604004,
+                -1.6121866703033447,
+                5.032384872436523
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripCL_Top",
+              "position": [
+                -0.8399999737739563,
+                1.6152619123458862,
+                5.949999809265137
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripCL_Bottom",
+              "position": [
+                -0.8399999737739563,
+                -1.6121866703033447,
+                5.949999809265137
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripCR_Top",
+              "position": [
+                0.80315762758255,
+                1.6152619123458862,
+                5.949999809265137
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripCR_Bottom",
+              "position": [
+                0.8399999737739563,
+                -1.6121866703033447,
+                5.949999809265137
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripR_Top",
+              "position": [
+                1.7687890529632568,
+                1.6152619123458862,
+                5.055958271026611
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripL_Top2",
+              "position": [
+                -1.7582688331604004,
+                0.518452525138855,
+                5.032384872436523
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripCL_Top2",
+              "position": [
+                -0.8399999737739563,
+                0.518452525138855,
+                5.949999809265137
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripCR_Top2",
+              "position": [
+                0.80315762758255,
+                0.518452525138855,
+                5.949999809265137
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripR_Top2",
+              "position": [
+                1.7687890529632568,
+                0.518452525138855,
+                5.055958271026611
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripR_Bottom",
+              "position": [
+                1.73711359500885,
+                -1.6121866703033447,
+                5.0579118728637695
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripL_Bottom2",
+              "position": [
+                -1.7582688331604004,
+                -0.5479903221130371,
+                5.032384872436523
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripCL_Bottom2",
+              "position": [
+                -0.8399999737739563,
+                -0.5479903221130371,
+                5.949999809265137
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripCR_Bottom2",
+              "position": [
+                0.8399999737739563,
+                -0.5479903221130371,
+                5.949999809265137
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 0.20000000298023224,
+                "castsShadows": true,
+                "color": [
+                  1.0,
+                  1.0,
+                  1.0
+                ],
+                "intensity": 1.600000023841858,
+                "range": 2.559999942779541,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "StripR_Bottom2",
+              "position": [
+                1.73711359500885,
+                -0.5479903221130371,
+                5.0579118728637695
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                -0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "name": "OutsideLights",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [
+                    {
+                      "active": true,
+                      "children": [],
+                      "faceCulling": true,
+                      "light": {
+                        "attenuation": 5.0,
+                        "castsShadows": true,
+                        "color": [
+                          1.0,
+                          1.0,
+                          1.0
+                        ],
+                        "intensity": 2.0,
+                        "range": 0.2703999876976013,
+                        "spotAngle": 45.0,
+                        "static": false,
+                        "type": "Point"
+                      },
+                      "name": "OmniLight3D",
+                      "position": [
+                        0.0,
+                        4.449344635009766,
+                        1.9448714283498703e-07
+                      ],
+                      "primitive": "Empty",
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        0.0
+                      ],
+                      "scale": [
+                        6.666666030883789,
+                        6.666666030883789,
+                        6.666666030883789
+                      ],
+                      "staticForLighting": false
+                    }
+                  ],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserInferior.strmesh",
+                  "name": "Inferior",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false,
+                  "submeshMaterials": [
+                    {
+                      "material": "Assets/Materials/LaserGlass.strmat",
+                      "name": "Material.012"
+                    },
+                    {
+                      "material": "Assets/Materials/PlasmaCore.strmat",
+                      "name": "Material.001"
+                    },
+                    {
+                      "material": "Assets/Materials/LaserStrip.strmat",
+                      "name": "Material.008"
+                    }
+                  ]
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserAnilloRotacion1.strmesh",
+                  "name": "AnilloRotacion",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserGuiadores.strmesh",
+                  "name": "Guiadores",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserLanzador.strmesh",
+                  "name": "Lanzador",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "name": "LaserLateral1",
+              "position": [
+                -0.01694512367248535,
+                0.0,
+                6.526046276092529
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                -90.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                0.15000000596046448,
+                0.15000000596046448,
+                0.15000000596046448
+              ],
+              "scripts": [
+                "LaserEmitter"
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [
+                    {
+                      "active": true,
+                      "children": [],
+                      "faceCulling": true,
+                      "light": {
+                        "attenuation": 5.0,
+                        "castsShadows": true,
+                        "color": [
+                          1.0,
+                          1.0,
+                          1.0
+                        ],
+                        "intensity": 2.0,
+                        "range": 0.2703999876976013,
+                        "spotAngle": 45.0,
+                        "static": false,
+                        "type": "Point"
+                      },
+                      "name": "OmniLight3D",
+                      "position": [
+                        0.0,
+                        4.449344635009766,
+                        1.9448714283498703e-07
+                      ],
+                      "primitive": "Empty",
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        0.0
+                      ],
+                      "scale": [
+                        6.666666030883789,
+                        6.666666030883789,
+                        6.666666030883789
+                      ],
+                      "staticForLighting": false
+                    }
+                  ],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserInferior.strmesh",
+                  "name": "Inferior",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false,
+                  "submeshMaterials": [
+                    {
+                      "material": "Assets/Materials/LaserGlass.strmat",
+                      "name": "Material.012"
+                    },
+                    {
+                      "material": "Assets/Materials/PlasmaCore.strmat",
+                      "name": "Material.001"
+                    },
+                    {
+                      "material": "Assets/Materials/LaserStrip.strmat",
+                      "name": "Material.008"
+                    }
+                  ]
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserAnilloRotacion1.strmesh",
+                  "name": "AnilloRotacion",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserGuiadores.strmesh",
+                  "name": "Guiadores",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserLanzador.strmesh",
+                  "name": "Lanzador",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "name": "LaserLateral2",
+              "position": [
+                -2.5364484786987305,
+                0.0,
+                3.554194927215576
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                -90.0,
+                -90.0,
+                0.0
+              ],
+              "scale": [
+                0.17000000178813934,
+                0.17000000178813934,
+                0.17000000178813934
+              ],
+              "scripts": [
+                "LaserEmitter"
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [
+                    {
+                      "active": true,
+                      "children": [],
+                      "faceCulling": true,
+                      "light": {
+                        "attenuation": 5.0,
+                        "castsShadows": true,
+                        "color": [
+                          1.0,
+                          1.0,
+                          1.0
+                        ],
+                        "intensity": 2.0,
+                        "range": 0.2703999876976013,
+                        "spotAngle": 45.0,
+                        "static": false,
+                        "type": "Point"
+                      },
+                      "name": "OmniLight3D",
+                      "position": [
+                        0.0,
+                        4.449344635009766,
+                        1.9448714283498703e-07
+                      ],
+                      "primitive": "Empty",
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        0.0
+                      ],
+                      "scale": [
+                        6.666666030883789,
+                        6.666666030883789,
+                        6.666666030883789
+                      ],
+                      "staticForLighting": false
+                    }
+                  ],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserInferior.strmesh",
+                  "name": "Inferior",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false,
+                  "submeshMaterials": [
+                    {
+                      "material": "Assets/Materials/LaserGlass.strmat",
+                      "name": "Material.012"
+                    },
+                    {
+                      "material": "Assets/Materials/PlasmaCore.strmat",
+                      "name": "Material.001"
+                    },
+                    {
+                      "material": "Assets/Materials/LaserStrip.strmat",
+                      "name": "Material.008"
+                    }
+                  ]
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserAnilloRotacion1.strmesh",
+                  "name": "AnilloRotacion",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserGuiadores.strmesh",
+                  "name": "Guiadores",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserLanzador.strmesh",
+                  "name": "Lanzador",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "name": "LaserLateral3",
+              "position": [
+                2.558134078979492,
+                0.0,
+                3.554194927215576
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                -90.0,
+                90.0,
+                0.0
+              ],
+              "scale": [
+                0.17000000178813934,
+                0.17000000178813934,
+                0.17000000178813934
+              ],
+              "scripts": [
+                "LaserEmitter"
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserInferior.strmesh",
+                  "name": "Inferior",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false,
+                  "submeshMaterials": [
+                    {
+                      "material": "Assets/Materials/LaserGlass.strmat",
+                      "name": "Material.012"
+                    },
+                    {
+                      "material": "Assets/Materials/PlasmaCore.strmat",
+                      "name": "Material.001"
+                    },
+                    {
+                      "material": "Assets/Materials/LaserStrip.strmat",
+                      "name": "Material.008"
+                    }
+                  ]
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserAnilloRotacion1.strmesh",
+                  "name": "AnilloRotacion",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserGuiadores.strmesh",
+                  "name": "Guiadores",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserLanzador.strmesh",
+                  "name": "Lanzador",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "name": "LaserDiagonal1",
+              "position": [
+                1.1826707124710083,
+                1.9134141206741333,
+                5.5843706130981445
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                -45.0,
+                -90.0,
+                135.0
+              ],
+              "scale": [
+                0.12999999523162842,
+                0.12999999523162842,
+                0.12999999523162842
+              ],
+              "scripts": [
+                "LaserEmitter"
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserInferior.strmesh",
+                  "name": "Inferior",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false,
+                  "submeshMaterials": [
+                    {
+                      "material": "Assets/Materials/LaserGlass.strmat",
+                      "name": "Material.012"
+                    },
+                    {
+                      "material": "Assets/Materials/PlasmaCore.strmat",
+                      "name": "Material.001"
+                    },
+                    {
+                      "material": "Assets/Materials/LaserStrip.strmat",
+                      "name": "Material.008"
+                    }
+                  ]
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserAnilloRotacion1.strmesh",
+                  "name": "AnilloRotacion",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserGuiadores.strmesh",
+                  "name": "Guiadores",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserLanzador.strmesh",
+                  "name": "Lanzador",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "name": "LaserDiagonal2",
+              "position": [
+                -1.1176050901412964,
+                1.8848282098770142,
+                5.5843706130981445
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                -45.0,
+                -165.0,
+                135.0
+              ],
+              "scale": [
+                0.12999999523162842,
+                0.1300000101327896,
+                0.12999999523162842
+              ],
+              "scripts": [
+                "LaserEmitter"
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [
+                    {
+                      "active": true,
+                      "children": [],
+                      "faceCulling": true,
+                      "light": {
+                        "attenuation": 5.0,
+                        "castsShadows": true,
+                        "color": [
+                          1.0,
+                          1.0,
+                          1.0
+                        ],
+                        "intensity": 2.0,
+                        "range": 0.2703999876976013,
+                        "spotAngle": 45.0,
+                        "static": false,
+                        "type": "Point"
+                      },
+                      "name": "OmniLight3D",
+                      "position": [
+                        0.0,
+                        4.449344635009766,
+                        1.9448714283498703e-07
+                      ],
+                      "primitive": "Empty",
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        0.0
+                      ],
+                      "scale": [
+                        6.666666030883789,
+                        6.666666030883789,
+                        6.666666030883789
+                      ],
+                      "staticForLighting": false
+                    }
+                  ],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserInferior.strmesh",
+                  "name": "Inferior",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false,
+                  "submeshMaterials": [
+                    {
+                      "material": "Assets/Materials/LaserGlass.strmat",
+                      "name": "Material.012"
+                    },
+                    {
+                      "material": "Assets/Materials/PlasmaCore.strmat",
+                      "name": "Material.001"
+                    },
+                    {
+                      "material": "Assets/Materials/LaserStrip.strmat",
+                      "name": "Material.008"
+                    }
+                  ]
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserAnilloRotacion1.strmesh",
+                  "name": "AnilloRotacion",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserGuiadores.strmesh",
+                  "name": "Guiadores",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserLanzador.strmesh",
+                  "name": "Lanzador",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "name": "LaserDiagonal3",
+              "position": [
+                1.1826707124710083,
+                -1.9271974563598633,
+                5.598663330078125
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                -180.0,
+                135.0,
+                -135.0
+              ],
+              "scale": [
+                0.12999999523162842,
+                0.12999999523162842,
+                0.12999999523162842
+              ],
+              "scripts": [
+                "LaserEmitter"
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [
+                    {
+                      "active": true,
+                      "children": [],
+                      "faceCulling": true,
+                      "light": {
+                        "attenuation": 5.0,
+                        "castsShadows": true,
+                        "color": [
+                          1.0,
+                          1.0,
+                          1.0
+                        ],
+                        "intensity": 2.0,
+                        "range": 0.2703999876976013,
+                        "spotAngle": 45.0,
+                        "static": false,
+                        "type": "Point"
+                      },
+                      "name": "OmniLight3D",
+                      "position": [
+                        0.0,
+                        4.449344635009766,
+                        1.9448714283498703e-07
+                      ],
+                      "primitive": "Empty",
+                      "rotation": [
+                        0.0,
+                        -0.0,
+                        0.0
+                      ],
+                      "scale": [
+                        6.666666030883789,
+                        6.666666030883789,
+                        6.666666030883789
+                      ],
+                      "staticForLighting": false
+                    }
+                  ],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserInferior.strmesh",
+                  "name": "Inferior",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false,
+                  "submeshMaterials": [
+                    {
+                      "material": "Assets/Materials/LaserGlass.strmat",
+                      "name": "Material.012"
+                    },
+                    {
+                      "material": "Assets/Materials/PlasmaCore.strmat",
+                      "name": "Material.001"
+                    },
+                    {
+                      "material": "Assets/Materials/LaserStrip.strmat",
+                      "name": "Material.008"
+                    }
+                  ]
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserAnilloRotacion1.strmesh",
+                  "name": "AnilloRotacion",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserGuiadores.strmesh",
+                  "name": "Guiadores",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/Lasers/LaserLanzador.strmesh",
+                  "name": "Lanzador",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "name": "LaserDiagonal4",
+              "position": [
+                -1.1176050901412964,
+                -1.9271974563598633,
+                5.570077896118164
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                -43.08000183105469,
+                -14.51099967956543,
+                -24.246000289916992
+              ],
+              "scale": [
+                0.12999999523162842,
+                0.12999998033046722,
+                0.12999999523162842
+              ],
+              "scripts": [
+                "LaserEmitter"
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "name": "Lasers",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "mesh": "Assets/Meshes/ChasisVentiladores.strmesh",
+              "name": "ChasisVentiladores",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/AspasVentiladoresLaterales1.strmesh",
+                  "name": "AspaLaterales1",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/AspasVentiladoresLaterales2.strmesh",
+                  "name": "AspaLaterales2",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "name": "AspasVentiladoresLaterales",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/AspasVentiladoresSuperiores1.strmesh",
+                  "name": "AspaSuperiores1",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                },
+                {
+                  "active": true,
+                  "children": [],
+                  "faceCulling": true,
+                  "mesh": "Assets/Meshes/AspasVentiladoresSuperiores2.strmesh",
+                  "name": "AspaSuperiores2",
+                  "position": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "primitive": "Empty",
+                  "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                  ],
+                  "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                  ],
+                  "staticForLighting": false
+                }
+              ],
+              "faceCulling": true,
+              "name": "AspasVentiladoresSuperiores",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "name": "Fans",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": false,
+          "children": [
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": false,
+              "material": "Assets/Materials/Shield.strmat",
+              "name": "Shell",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Sphere",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "material": "Assets/Materials/ShieldSeed.strmat",
+              "name": "Seed",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Sphere",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                9.999999747378752e-05,
+                9.999999747378752e-05,
+                9.999999747378752e-05
+              ],
+              "staticForLighting": false
+            },
+            {
+              "active": true,
+              "children": [],
+              "faceCulling": true,
+              "light": {
+                "attenuation": 1.0,
+                "castsShadows": false,
+                "color": [
+                  0.44999998807907104,
+                  0.8500000238418579,
+                  1.0
+                ],
+                "intensity": 0.0,
+                "range": 4.0,
+                "spotAngle": 45.0,
+                "static": false,
+                "type": "Point"
+              },
+              "name": "Glow",
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "name": "GravityShield",
+          "position": [
+            -0.004999999888241291,
+            0.0,
+            3.553999900817871
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "castShadows": false,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/remaster/RemasterCamara.strmesh",
+          "name": "RemasterCamara",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false,
+          "submeshMaterials": [
+            {
+              "material": "Assets/Materials/Remaster/ind_luz.strmat",
+              "name": "ind_luz"
+            },
+            {
+              "material": "Assets/Materials/Remaster/ind_nucleo.strmat",
+              "name": "ind_nucleo"
+            }
+          ]
+        }
+      ],
+      "faceCulling": true,
+      "name": "Outside",
+      "position": [
+        0.0,
+        0.0,
+        -1.3200000524520874
+      ],
+      "primitive": "Empty",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.600000023841858,
+        1.600000023841858,
+        1.600000023841858
+      ],
+      "staticForLighting": false
+    },
+    {
+      "active": true,
+      "children": [
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "material": "Assets/Materials/Crystal.strmat",
+          "mesh": "Assets/Meshes/models/MapAnomalyCrystal.strmesh",
+          "name": "MapAnomalyCrystal",
+          "position": [
+            0.0,
+            0.0,
+            0.1702709197998047
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            0.9995890855789185,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        }
+      ],
+      "faceCulling": true,
+      "name": "Crystal",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "primitive": "Empty",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "scripts": [
+        "FocusTarget"
+      ],
+      "staticForLighting": false
+    },
+    {
+      "active": true,
+      "children": [
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "name": "Room",
+          "position": [
+            0.0,
+            0.0,
+            -1.527999997138977
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "name": "Window",
+          "position": [
+            0.0,
+            -0.3700000047683716,
+            0.03500000014901161
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        },
+        {
+          "active": true,
+          "children": [
+            {
+              "active": true,
+              "camera": {
+                "aperture": 0.0,
+                "far": 100.0,
+                "focusDistance": 5.0,
+                "fovY": 26.5,
+                "near": 0.05000000074505806,
+                "orthoHalfHeight": 10.0
+              },
+              "children": [],
+              "faceCulling": true,
+              "name": "PaneCamera",
+              "position": [
+                -1.345811128616333,
+                0.5608846545219421,
+                0.41749998927116394
+              ],
+              "primitive": "Empty",
+              "rotation": [
+                80.0,
+                -90.0,
+                0.0
+              ],
+              "scale": [
+                1.0,
+                1.0,
+                1.0
+              ],
+              "staticForLighting": false
+            }
+          ],
+          "faceCulling": true,
+          "name": "Panel",
+          "position": [
+            0.0,
+            -0.5299999713897705,
+            0.03500000014901161
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0.0,
+            -0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false
+        }
+      ],
+      "faceCulling": true,
+      "name": "CameraViews",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "primitive": "Empty",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "scripts": [
+        "CameraViews"
+      ],
+      "staticForLighting": false
+    },
+    {
+      "active": true,
+      "children": [],
+      "components": [
+        {
+          "baseHeight": 180,
+          "baseWidth": 320,
+          "bloom": false,
+          "bloomIntensity": 0.5,
+          "bloomRadius": 1.0,
+          "bloomThreshold": 0.7200000286102295,
+          "fillWidth": false,
+          "pixelate": true,
+          "type": "SubViewport"
+        }
+      ],
+      "faceCulling": true,
+      "name": "PixelViewport",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "primitive": "Empty",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "staticForLighting": false
+    },
+    {
+      "active": true,
+      "castShadows": false,
+      "children": [],
+      "faceCulling": true,
+      "mesh": "Assets/Meshes/remaster/RemasterSala.strmesh",
+      "name": "RemasterSala",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "primitive": "Empty",
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "staticForLighting": false,
+      "submeshMaterials": [
+        {
+          "material": "Assets/Materials/Remaster/ind_luz.strmat",
+          "name": "ind_luz"
+        },
+        {
+          "material": "Assets/Materials/Remaster/ind_led_g.strmat",
+          "name": "ind_led_g"
+        },
+        {
+          "material": "Assets/Materials/Remaster/ind_led_r.strmat",
+          "name": "ind_led_r"
+        },
+        {
+          "material": "Assets/Materials/Remaster/ind_led_a.strmat",
+          "name": "ind_led_a"
+        },
+        {
+          "material": "Assets/Materials/Remaster/ind_ui.strmat",
+          "name": "ind_ui"
+        }
+      ]
+    }
+  ]
+}

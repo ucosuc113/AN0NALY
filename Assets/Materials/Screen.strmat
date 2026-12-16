@@ -1,0 +1,8 @@
+{
+  "name": "Screen",
+  "albedo": [1.0, 1.0, 1.0, 1.0],
+  "specular": [0.0, 0.0, 0.0],
+  "shininess": 1.0,
+  "emissive": [0.0, 0.0, 0.0],
+  "shader": "Assets/Shaders/Screen.hlsl"
+}

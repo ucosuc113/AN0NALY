@@ -1,0 +1,14 @@
+{
+  "name": "PlasmaHalo",
+  "albedo": [1.0, 1.0, 1.0, 1.0],
+  "specular": [0.0, 0.0, 0.0],
+  "shininess": 1.0,
+  "emissive": [0.0, 0.0, 0.0],
+  "shader": "Assets/Shaders/PlasmaHalo.hlsl",
+  "userParams": [
+    [0.0, 0.0, 0.0, 0.0],
+    [0.32, 0.62, 1.0, 0.0],
+    [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]
+  ],
+  "blend": "additive"
+}
