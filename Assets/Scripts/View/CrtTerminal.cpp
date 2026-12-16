@@ -1,23 +1,3 @@
-// El monitor CRT, que es el menu del juego. Port de `crt_monitor.gd`,
-// `crt_terminal.gd` y `look_illusion.gd`.
-//
-//   encendido -> BOOT escrito a maquina -> INITIALIZE SYSTEMS -> apagado ->
-//   "levantar la mirada" -> menu principal (View/MainMenu)
-//   SETTINGS / ENDINGS -> "bajar la mirada" -> la pagina -> BACK -> arriba
-//
-// LA CAMARA NO SE MUEVE: se mueve el MONITOR con la transformacion inversa de
-// la cabeza girando sobre el cuello. Se ve igual, y el resto de la escena no
-// se entera. Con el monitor fuera de cuadro su raiz se apaga (`active=false`):
-// no tapa la sala ni ataja clics. Los scripts siguen corriendo apagados porque
-// el motor solo mira `active` al arrancar el Play.
-//
-// SE SALTA CON EL MENU (`GameFlow::Wanted`): la suite y los guiones de
-// desarrollo quieren la sala desde el primer frame, asi que el monitor se
-// apaga y no arranca nada.
-//
-// LA SUBMALLA 0, QUE AQUI ES LA MALLA ENTERA, Y NO -1: con -1 `MeasureUvMap` no
-// mide la UV, y las del panel son un parche del atlas del modelo.
-
 #include "../Services/GameWorld.h"
 #include "../Services/GameFlow.h"
 #include "../Services/MeshPoints.h"
@@ -58,31 +38,35 @@ using anomaly::settings_ui::kTabCount;
 
 namespace {
 
-// La maqueta del original. 1 texel = 1 pixel de la escena.
 constexpr int kWidth = 180;
 constexpr int kHeight = 136;
-// Lo que el vidrio ocupa en la escena a 180 filas (el `auto_screen_size` del
-// original): con la textura de este tamano cada texel cae en un pixel. La
-// maqueta de 180x136 va centrada y el resto es el mismo fondo.
-// Medio ancho / alto del panel y z local del borde del vidrio (de la malla).
 constexpr float kHalfW = 1.3122f;
 constexpr float kHalfH = 0.9867f;
 constexpr float kPlaneZ = -0.8752f;
 constexpr int kMarginX = 8;
 constexpr int kMarginY = 8;
 constexpr int kLineH = 9;
-// Columnas por linea: los estados ("OK", "ARMED") se alinean a la derecha aqui.
 constexpr int kCols = 27;
 
-constexpr const char* kInitializeText = "INITIALIZE SYSTEMS";
+struct Facility {
+    const char* id;
+    const char* label;
+    bool open;
+};
 
-// AN0MALY con cero y no con el simbolo de conjunto vacio: la fuente del motor
-// son los 95 glifos ASCII y el original dibuja un glifo propio. Es la misma
-// sustitucion que ya hacen los cuatro monitores, asi que al menos es
-// consistente - y el dia que la fuente crezca, se cambia en los cinco sitios.
+constexpr Facility kFacilities[] = {
+    {"facility1", "FACILITY I", true},
+    {"facility2", "FACILITY II", false},
+    {"facility3", "FACILITY III", false},
+    {"facility4", "FACILITY IV", false},
+};
+
+constexpr int kFacilityW = 96;
+constexpr int kFacilityH = 13;
+constexpr int kFacilityY = 65;
+constexpr int kFacilityStep = 15;
 constexpr const char* kTitle = "AN0MALY";
 
-// Fosforo ambar: combina con el disco caliente del agujero negro.
 const UiColor kPhosphor = UiColor::Rgb(1.0f, 0.66f, 0.12f);
 const UiColor kBackground = UiColor::Rgb(0.015f, 0.008f, 0.0f);
 
@@ -95,17 +79,12 @@ UiColor TowardWhite(const UiColor& c, float t) {
     return UiColor{c.r + (1.0f - c.r) * t, c.g + (1.0f - c.g) * t, c.b + (1.0f - c.b) * t, c.a};
 }
 
-// Los tres tonos del fosforo: tenue, normal, y el brillante de los "OK".
 UiColor Tone(int tone) {
     if (tone == 0) return Darken(kPhosphor, 0.45f);
     if (tone == 2) return TowardWhite(kPhosphor, 0.45f);
     return kPhosphor;
 }
 
-// Un paso del arranque.
-//
-//   L = linea nueva          A = anadir a la ultima
-//   R = reemplazar la ultima S = rellenar con puntos y un estado a la derecha
 struct Step {
     float wait;
     char op;
@@ -113,16 +92,12 @@ struct Step {
     int tone;
 };
 
-// Los numeros de `crt_monitor.gd`.
 constexpr float kPowerOnDelay = 0.3f;
 constexpr float kPowerOnTime = 0.3f;
 constexpr float kPressHold = 0.14f;
 constexpr float kPowerOffTime = 0.5f;
 constexpr float kLookDelay = 0.35f;
 
-// Los de `look_illusion.gd`. El angulo final alli se calcula de la malla; aqui
-// es fijo y holgado: con la camara a 3 unidades y 54 grados de FOV el monitor
-// entero queda bajo el borde desde ~50.
 constexpr float kLookUp = 58.0f;
 constexpr float kAnticipation = 2.5f;
 constexpr float kAnticipationTime = 0.25f;
@@ -131,7 +106,7 @@ constexpr float kOvershoot = 0.035f;
 constexpr float kSettleTime = 0.55f;
 constexpr float kRoll = 2.0f;
 constexpr float kNeckY = -0.35f;
-constexpr float kNeckZ = -0.25f; // +Z es al frente: el cuello queda detras
+constexpr float kNeckZ = -0.25f;
 constexpr float kRadians = 3.14159265f / 180.0f;
 
 float Saturate(float t) { return std::clamp(t, 0.0f, 1.0f); }
@@ -152,7 +127,7 @@ constexpr int kSegGap = 1;
 
 std::string Repeat(char c, int n) { return n > 0 ? std::string(static_cast<size_t>(n), c) : std::string(); }
 
-} // namespace
+}
 
 class CrtTerminal : public IScript, public Interactable {
 public:
@@ -179,12 +154,9 @@ public:
                 glow->light->color = {kPhosphor.r, kPhosphor.g, kPhosphor.b};
             }
         }
-        // La luz de relleno gris (`AreaLight3D` del original). Fija en la escena y
-        // no hija del monitor: con la pantalla apagada deja ver los bordes, y al
-        // levantar la mirada el monitor sale de ella y se pierde en lo oscuro.
+
         m_fill = FindByPath(SceneService::MutableRoots(), "AreaLight3D");
-        // Instancia propia: el apagado no puede tocar a los otros monitores,
-        // que comparten `Screen.strmat`.
+
         m_material = SceneService::UniqueMaterial(*gameObject);
         SetCollapse(1.0f);
     }
@@ -203,15 +175,14 @@ public:
     void OnUpdate(float deltaTime) override {
         if (m_screen == kNoScreen) return;
         if (!m_started) {
-            // En el primer frame y no en OnStart, por lo mismo que el menu: los
-            // demas scripts ya arrancaron.
+
             m_started = true;
             if (!m_wanted) {
                 if (m_monitor) m_monitor->active = false;
                 return;
             }
             if (!m_monitor) {
-                GameFlow::SetViewCleared(); // sin monitor, el menu no puede quedar esperando
+                GameFlow::SetViewCleared();
                 return;
             }
             if (GameFlow::TakeSkipBoot()) {
@@ -257,8 +228,8 @@ public:
         const std::string id = HitTest(hit);
         if (id.empty()) return;
 
-        if (id == "initialize" || id == "back") {
-            if (id == "initialize") Log::Info(L"[r2] crt: INITIALIZE SYSTEMS");
+        if (id == "facility1" || id == "back") {
+            if (id == "facility1") Log::Info(L"[r2] crt: FACILITY I");
             m_pressed = id;
             Sfx::Play("crt_click");
             StartCoroutine(ShutDown(), gameObject);
@@ -710,18 +681,28 @@ private:
             Rect(ui, x + bw - 1, y + 1, 1, kH - 2, kPhosphor);
         }
         Text(ui, text, x + 8, y + 5, filled ? kBackground : kPhosphor);
-        m_buttonX = x;
-        m_buttonW = bw;
-        m_buttonY = y;
     }
+        void DrawFacilityButton(UiDrawList& ui, const Facility& f, int centerX, int y) {
+        const int x = centerX - kFacilityW / 2;
+        const UiColor frame = f.open ? kPhosphor : Darken(kPhosphor, 0.65f);
+        UiColor textColor = frame;
 
+        if (f.open) m_hits[f.id] = Hit{x - 2, y - 1, kFacilityW + 4, kFacilityStep};
+
+        if (m_pressed == f.id || m_hover == f.id) {
+            Rect(ui, x, y, kFacilityW, kFacilityH,
+                 m_pressed == f.id ? TowardWhite(kPhosphor, 0.6f) : kPhosphor);
+            textColor = kBackground;
+        } else {
+            Rect(ui, x + 1, y, kFacilityW - 2, 1, frame);
+            Rect(ui, x + 1, y + kFacilityH - 1, kFacilityW - 2, 1, frame);
+            Rect(ui, x, y + 1, 1, kFacilityH - 2, frame);
+            Rect(ui, x + kFacilityW - 1, y + 1, 1, kFacilityH - 2, frame);
+        }
+        Text(ui, f.label, x + (kFacilityW - MeasureTextWidth(f.label)) / 2, y + 3, textColor);
+    }
     void DrawMenu(UiDrawList& ui) {
         const int cx = kWidth / 2;
-
-        // El titulo va a escala 2 y con un pixel de separacion extra entre
-        // letras, asi que se dibuja glifo a glifo: `AddText` no tiene tracking,
-        // y a doble escala la diferencia entre 12 y 14 pixeles por letra es
-        // justo lo que separa un titulo de una palabra.
         constexpr int kTitleScale = 2;
         constexpr int kTitleAdvance = (kGlyphAdvance + 1) * kTitleScale;
         const std::string title = kTitle;
@@ -741,22 +722,24 @@ private:
         Rect(ui, cx + 4, kLineY, 40, 1, Tone(0));
         Rect(ui, cx - 1, kLineY - 1, 2, 3, kPhosphor);
 
-        DrawFrameButton(ui, "initialize", kInitializeText, cx, 72);
+        int y = kFacilityY;
+        for (const Facility& f : kFacilities) {
+            DrawFacilityButton(ui, f, cx, y);
+            y += kFacilityStep;
+        }
 
-        // Las flechas que "respiran" hacia el boton. Solo cuando el puntero no
-        // esta encima: una vez que el jugador lo encontro, invitarlo a
-        // encontrarlo es ruido.
-        if (m_hover != "initialize" && m_pressed != "initialize") {
+        if (m_hover != "facility1" && m_pressed != "facility1") {
             const int nudge = std::fmod(m_pageTime, 0.8f) < 0.4f ? 1 : 0;
-            Text(ui, ">", m_buttonX - 9 + nudge, m_buttonY + 5, Tone(0));
-            Text(ui, "<", m_buttonX + m_buttonW + 4 - nudge, m_buttonY + 5, Tone(0));
+            const int left = cx - kFacilityW / 2;
+            Text(ui, ">", left - 9 + nudge, kFacilityY + 3, Tone(0));
+            Text(ui, "<", left + kFacilityW + 4 - nudge, kFacilityY + 3, Tone(0));
         }
 
         const std::string status = "STATUS: STANDBY";
         const int stw = MeasureTextWidth(status);
         const int sx = cx - (stw + 6) / 2;
-        Text(ui, status, sx, 110, Tone(0));
-        if (std::fmod(m_pageTime, 1.0f) < 0.5f) Rect(ui, sx + stw + 2, 110, 5, 7, Tone(0));
+        Text(ui, status, sx, 126, Tone(0));
+        if (std::fmod(m_pageTime, 1.0f) < 0.5f) Rect(ui, sx + stw + 2, 126, 5, 7, Tone(0));
     }
 
     void Right(UiDrawList& ui, const std::string& text, int right, int y, const UiColor& color) const {
@@ -957,8 +940,6 @@ private:
     std::string m_hover;
     std::string m_pressed;
 
-    // Donde quedo el boton, para colgarle las flechas sin recalcular su ancho.
-    int m_buttonX = 0, m_buttonY = 0, m_buttonW = 0;
 
     State m_state = State::Off;
     bool m_wanted = false;

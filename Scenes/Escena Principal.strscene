@@ -4596,7 +4596,7 @@
       "components": [
         {
           "baseHeight": 270,
-          "baseWidth": 480,
+          "baseWidth": 426,
           "bloom": false,
           "bloomIntensity": 0.5,
           "bloomRadius": 1.0,
