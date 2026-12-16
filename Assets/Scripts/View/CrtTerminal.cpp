@@ -56,7 +56,7 @@ struct Facility {
 
 constexpr Facility kFacilities[] = {
     {"facility1", "FACILITY I", true},
-    {"facility2", "FACILITY II", false},
+    {"facility2", "FACILITY II", true},
     {"facility3", "FACILITY III", false},
     {"facility4", "FACILITY IV", false},
 };
