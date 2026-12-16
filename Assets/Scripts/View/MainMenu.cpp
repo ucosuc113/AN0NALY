@@ -1,39 +1,3 @@
-// El menu principal flotando en la oscuridad y la entrada al juego. R7, primer
-// paquete. Port de `main_menu.gd` + `menu_button.gd` + `game_intro.gd`.
-//
-//   la sala oculta y a oscuras -> el titulo y tres botones se materializan ->
-//   ENTER THE ANOMALY -> el menu se disuelve -> negro -> golpe de luces y
-//   destello -> los tubos pelean por prender -> sala a la vista y la musica
-//
-// QUE SE PORTA IGUAL Y QUE CAMBIA
-//
-// Igual: los tiempos (1 s de espera, titulo en 1,4 s, botones en cascada desde
-// 0,8 s, 0,8 s de negro, el golpe, los dos tirones de los tubos), los colores
-// y el comportamiento de los botones (marcadores que se acercan, linea que se
-// abre desde el centro, destello naranja al pulsar), y que con REDUCE FLASHING
-// no hay destello ni parpadeo.
-//
-// Cambia, y lo dice aqui para que no parezca un descuido:
-//
-//   - EL TITULO SON RECTANGULOS (`Data/TitleBitmap.h`, generado del PNG): un
-//     script no puede cargar una imagen. La disolucion Bayer de
-//     `dither_reveal.gdshader` se hace pixel a pixel al dibujarlo.
-//   - LOS BOTONES APARECEN CON UN FUNDIDO DE ALFA; el post-proceso del juego ya
-//     los trama.
-//   - El menu no sale solo: primero el CRT (`View/CrtTerminal`), y vuelve cada
-//     vez que el monitor sale de cuadro. SETTINGS y ENDINGS son paginas suyas.
-//
-// EL MUNDO SE ESCONDE APAGANDO SUS RAICES, y se hace en el PRIMER OnUpdate y no
-// en el OnStart: el gestor de scripts reune las instancias de lo que esta
-// activo ANTES de los OnStart, asi que a esas alturas ya estan todas creadas
-// y apagar el arbol solo afecta a lo que se dibuja y se clica - que es lo que
-// "visible = false" hace en Godot. Hacerlo en el OnStart dejaria a las demas
-// piezas buscando nodos en un arbol medio apagado, segun el orden en que les
-// toque arrancar.
-//
-// VA ANTES DE `OverlayLayer` en la lista de scripts: el destello del golpe de
-// luces tiene que quedar encima del menu.
-
 #include "../Data/TitleBitmap.h"
 #include "../Services/GameFlow.h"
 #include "../Services/Lighting.h"
@@ -42,6 +6,7 @@
 #include "../Services/ScreenFlash.h"
 #include "../Services/Settings.h"
 #include "../Services/Sfx.h"
+#include "Facility2Menu.h"
 
 #include "Engine/Audio/AudioService.h"
 #include "Engine/Diagnostics/Log.h"
@@ -190,7 +155,9 @@ public:
                 m_phase = Phase::Gone;
             } else {
                 m_phase = Phase::Hidden;
-                GameFlow::AskCrt(m_choice == 1 ? GameFlow::CrtRequest::Settings : GameFlow::CrtRequest::Endings);
+                GameFlow::AskCrt(m_choice == 1   ? GameFlow::CrtRequest::Settings
+                                 : m_choice == 2 ? GameFlow::CrtRequest::Endings
+                                                 : GameFlow::CrtRequest::Facilities);
             }
         }
 
@@ -245,6 +212,10 @@ private:
     // --- Dibujo -----------------------------------------------------------
 
     void DrawMenu(float dt) {
+        if (GameFlow::SelectedFacility() == 2) {
+            DrawFacility2(dt);
+            return;
+        }
         UiDrawList& ui = UiService::Frame();
         const int w = static_cast<int>(UiService::Width());
         const int h = static_cast<int>(UiService::Height());
@@ -323,9 +294,23 @@ private:
             }
         }
     }
+    
+    void DrawFacility2(float dt) {
+        const bool leaving = m_phase == Phase::Leaving;
+        float appear = 0.0f;
+        if (m_phase == Phase::Appearing) appear = m_time;
+        else if (m_phase == Phase::Idle || leaving) appear = 100.0f;
+        const float fade = leaving ? 1.0f - Clamp01(m_time / 0.6f) : 1.0f;
 
-    // `dither_reveal.gdshader`: los pixeles se encienden en orden Bayer 4x4 con
-    // algo de ruido, y los que acaban de aparecer brillan en naranja.
+        const int choice = m_facility2.Draw(UiService::Frame(), static_cast<int>(UiService::Width()),
+                                            static_cast<int>(UiService::Height()), appear, fade,
+                                            m_phase == Phase::Idle, dt);
+        if (choice < 0) return;
+        m_choice = choice;
+        m_phase = Phase::Leaving;
+        m_time = 0.0f;
+    }
+
     static void DrawTitle(UiDrawList& ui, int left, int top, float progress) {
         if (progress <= 0.0f) return;
         static const int kBayer[16] = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};
@@ -403,16 +388,12 @@ private:
         Log::Info(L"[r7] sala a la vista");
     }
 
-    // Tiempos alineados con el sonido `lights_on` (tinks en 0,40 y 0,47 s,
-    // zumbido desde 0,45 s).
     Co Bang() {
-        // Golpe: blanco parejo en TODA la pantalla que se desvanece y deja ver
-        // la sala ya encendida.
+
         Lighting::SetRoomFactor(1.0f);
         co_await WaitSeconds(0.05f);
         co_await ScreenFlash::AlphaTo(0.0f, 0.3f);
 
-        // Dos tirones de los tubos antes de quedar fijos.
         static const float kSteps[][2] = {{0.05f, 1.0f}, {0.04f, 0.15f}, {0.03f, 1.0f}, {0.03f, 0.45f}};
         for (const auto& step : kSteps) {
             Lighting::SetRoomFactor(step[1]);
@@ -424,9 +405,6 @@ private:
 
     void StartHum() {
         if (m_hum) return;
-        // El zumbido de fondo de los fluorescentes. Si todavia no esta
-        // sintetizado `Loop` devuelve 0 y simplemente no suena: un zumbido que
-        // entra segundos tarde es peor que ninguno.
         m_hum = Sfx::Loop("fluoro_hum", kHumDb);
     }
 
@@ -439,6 +417,7 @@ private:
     float m_hoverT[kButtonCount] = {};
     float m_flash[kButtonCount] = {};
     bool m_hovered[kButtonCount] = {};
+    Facility2Menu m_facility2;
 };
 
 STRACE_REGISTER_SCRIPT(MainMenu)

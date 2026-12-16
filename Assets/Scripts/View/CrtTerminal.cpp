@@ -202,8 +202,10 @@ public:
 
         const GameFlow::CrtRequest request = GameFlow::TakeCrtRequest();
         if (request != GameFlow::CrtRequest::None && m_state == State::Gone) {
-            StartCoroutine(ComeBack(request == GameFlow::CrtRequest::Settings ? Phase::Settings : Phase::Endings),
-                           gameObject);
+            Phase page = Phase::Menu;
+            if (request == GameFlow::CrtRequest::Settings) page = Phase::Settings;
+            if (request == GameFlow::CrtRequest::Endings) page = Phase::Endings;
+            StartCoroutine(ComeBack(page), gameObject);
         }
 
         UpdatePlane();
@@ -228,8 +230,12 @@ public:
         const std::string id = HitTest(hit);
         if (id.empty()) return;
 
-        if (id == "facility1" || id == "back") {
-            if (id == "facility1") Log::Info(L"[r2] crt: FACILITY I");
+        if (id == "facility1" || id == "facility2" || id == "back") {
+            if (id != "back") {
+                const int number = id == "facility2" ? 2 : 1;
+                GameFlow::SelectFacility(number);
+                Log::Info(number == 2 ? L"[r2] crt: FACILITY II" : L"[r2] crt: FACILITY I");
+            }
             m_pressed = id;
             Sfx::Play("crt_click");
             StartCoroutine(ShutDown(), gameObject);
@@ -439,7 +445,11 @@ private:
             OpenPage(Phase::Menu);
             co_return;
         }
-
+        
+        if (page == Phase::Menu) {
+            OpenPage(Phase::Menu);
+            co_return;
+        }
         m_phase = Phase::Boot;
         m_lines.clear();
         m_hits.clear();
