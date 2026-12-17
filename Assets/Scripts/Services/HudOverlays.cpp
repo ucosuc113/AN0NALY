@@ -1,6 +1,7 @@
 #include "HudOverlays.h"
 #include "SafeArea.h"
 #include "Accent.h"
+#include "../Data/MapButtonBitmap.h"
 
 #include "GameFlow.h"
 #include "GhostFrame.h"
@@ -257,6 +258,71 @@ void DrawBackBar(float dt) {
     ui.AddRect(UiRect{kx - 2.0f, ty - 2.0f, kw + 4.0f, 1.0f}, dim);
     ui.AddRect(UiRect{kx - 2.0f, ty + 8.0f, kw + 4.0f, 1.0f}, dim);
     ui.AddText(kx, ty, key, dim, 1);
+}
+
+bool DrawMapButton(float dt, bool wanted) {
+    static BarState state;
+    state.reveal = wanted ? std::min(state.reveal + dt / 0.35f, 1.0f) : std::max(state.reveal - dt / 0.16f, 0.0f);
+    state.flash = std::max(state.flash - dt * 3.0f, 0.0f);
+    state.time += dt;
+    if (state.reveal <= 0.0f) {
+        state.holding = state.over = false;
+        state.hover = 0.0f;
+        return false;
+    }
+
+    constexpr float kW = static_cast<float>(mapbutton::kWidth), kH = static_cast<float>(mapbutton::kHeight), kMargin = 7.0f;
+    const SafeArea safe = SafeArea::Get();
+    const float x = std::floor((UiService::Width() - kW) * 0.5f);
+    float y = safe.top + kMargin;
+
+    InputActions& input = InputService::Actions();
+    const float mx = input.CursorX(), my = input.CursorY();
+    const bool over = wanted && state.reveal >= 1.0f && mx >= x - 4.0f && mx < x + kW + 4.0f &&
+                      my >= y - 3.0f && my < y + kH + 3.0f;
+    if (over && !state.over) Sfx::Play("menu_hover");
+    state.over = over;
+    state.hover = over ? std::min(state.hover + dt * 7.0f, 1.0f) : std::max(state.hover - dt * 7.0f, 0.0f);
+    if (over) Pointer::BlockThisFrame();
+
+    bool clicked = false;
+    const bool held = input.CurrentFrame().MouseButtonDown(MouseButton::Left);
+    if (over && input.Pressed("pointer_click")) state.holding = true;
+    if (state.holding && !held) {
+        state.holding = false;
+        if (over) {
+            state.flash = 1.0f;
+            Sfx::Play("menu_click");
+            clicked = true;
+        }
+    }
+
+    const float a = state.reveal;
+    const float e = state.hover < 0.5f ? 2.0f * state.hover * state.hover
+                                       : 1.0f - 2.0f * (1.0f - state.hover) * (1.0f - state.hover);
+    const bool sunk = state.holding || state.flash > 0.6f;
+    if (sunk) y += 1.0f;
+
+    UiDrawList& ui = UiService::Frame();
+    const float lift = 0.35f * e + 0.65f * state.flash;
+    for (const mapbutton::Run& run : mapbutton::kRuns) {
+        const mapbutton::Color& c = mapbutton::kPalette[run.color];
+        const UiColor base{c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, c.a / 255.0f};
+        const UiColor lit = c.a > 200 ? Mix(base, UiColor{1.0f, 1.0f, 1.0f, base.a}, lift) : base;
+        ui.AddRect(UiRect{x + run.x, y + run.y, static_cast<float>(run.n), 1.0f}, Alpha(lit, a));
+    }
+    if (!sunk) ui.AddRect(UiRect{x + 1.0f, y + kH, kW - 2.0f, 1.0f}, UiColor{0, 0, 0, 0.6f * a});
+
+    const float ty = y + 4.0f;
+    const std::string key = "SPACE";
+    const float kw = static_cast<float>(MeasureTextWidth(key, 1));
+    const float kx = x + kW + 6.0f;
+    const UiColor dim{0.36f, 0.36f, 0.39f, a};
+    ui.AddRect(UiRect{kx - 2.0f, ty - 2.0f, kw + 4.0f, 11.0f}, UiColor{0.012f, 0.012f, 0.016f, 0.72f * a});
+    ui.AddRect(UiRect{kx - 2.0f, ty - 2.0f, kw + 4.0f, 1.0f}, dim);
+    ui.AddRect(UiRect{kx - 2.0f, ty + 8.0f, kw + 4.0f, 1.0f}, dim);
+    ui.AddText(kx, ty, key, dim, 1);
+    return clicked;
 }
 
 } // namespace anomaly

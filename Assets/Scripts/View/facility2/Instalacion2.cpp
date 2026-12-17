@@ -132,6 +132,10 @@ public:
         SplitView::Draw(UiService::Frame(), dt);
         focusnav::Update(dt, mapa2::IsOpen());
         DrawBackBar(dt);
+        const bool mapWanted = !paused && !mapa2::IsOpen() && mapa2::IsPlace(Views::Current()) && Views::Ready() &&
+                               !Views::Cinematic() && !view_travel::Busy() &&
+                               GameFlow::Current() == GameFlow::Stage::Playing;
+        if (DrawMapButton(dt, mapWanted)) mapa2::Show();
         mapa2::Draw(dt);
         view_travel::Draw(dt);
     }
