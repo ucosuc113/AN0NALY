@@ -1,0 +1,25 @@
+{
+  "name": "tela_traje",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.76738,
+    0.67998,
+    0.2717,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.0,
+  "roughness": 0.8,
+  "specularLevel": 0.5
+}

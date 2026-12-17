@@ -1,0 +1,25 @@
+{
+  "name": "verde",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.1517,
+    0.62621,
+    0.34919,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0.0873,
+    0.25,
+    0.15655
+  ],
+  "metallic": 0.2,
+  "roughness": 0.35,
+  "specularLevel": 0.5
+}

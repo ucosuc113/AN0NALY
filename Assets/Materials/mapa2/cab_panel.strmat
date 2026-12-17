@@ -1,0 +1,25 @@
+{
+  "name": "cab_panel",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.36556,
+    0.39588,
+    0.4492,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.5,
+  "roughness": 0.5,
+  "specularLevel": 0.5
+}

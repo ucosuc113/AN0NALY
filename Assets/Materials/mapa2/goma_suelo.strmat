@@ -1,0 +1,25 @@
+{
+  "name": "goma_suelo",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.11207,
+    0.11207,
+    0.12316,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.0,
+  "roughness": 0.85,
+  "specularLevel": 0.5
+}

@@ -1,0 +1,25 @@
+{
+  "name": "vidrio_azul",
+  "type": "lit",
+  "surface": "transparent",
+  "albedo": [
+    0.22092,
+    0.43663,
+    0.63425,
+    0.18
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0.09488,
+    0.20501,
+    0.30901
+  ],
+  "metallic": 0.2,
+  "roughness": 0.08,
+  "specularLevel": 0.5
+}

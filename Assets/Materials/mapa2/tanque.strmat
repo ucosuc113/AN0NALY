@@ -1,0 +1,25 @@
+{
+  "name": "tanque",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.70141,
+    0.73536,
+    0.76738,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.9,
+  "roughness": 0.32,
+  "specularLevel": 0.5
+}

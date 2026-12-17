@@ -1,0 +1,25 @@
+{
+  "name": "lum_roja",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.95469,
+    0.43663,
+    0.34919,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    2.0,
+    0.76218,
+    0.58674
+  ],
+  "metallic": 0.0,
+  "roughness": 0.3,
+  "specularLevel": 0.5
+}

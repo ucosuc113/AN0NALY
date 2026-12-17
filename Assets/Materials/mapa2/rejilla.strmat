@@ -1,0 +1,25 @@
+{
+  "name": "rejilla",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.2717,
+    0.28278,
+    0.29337,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.8,
+  "roughness": 0.45,
+  "specularLevel": 0.5
+}

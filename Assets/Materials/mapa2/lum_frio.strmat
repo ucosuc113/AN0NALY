@@ -1,0 +1,25 @@
+{
+  "name": "lum_frio",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.93092,
+    0.96398,
+    1.0,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    1.54076,
+    1.62297,
+    1.7
+  ],
+  "metallic": 0.0,
+  "roughness": 0.3,
+  "specularLevel": 0.5
+}

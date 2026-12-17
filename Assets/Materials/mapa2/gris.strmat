@@ -1,0 +1,25 @@
+{
+  "name": "gris",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.56573,
+    0.58383,
+    0.60971,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.6,
+  "roughness": 0.4,
+  "specularLevel": 0.5
+}

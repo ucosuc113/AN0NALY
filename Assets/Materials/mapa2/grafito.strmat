@@ -1,0 +1,25 @@
+{
+  "name": "grafito",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.29337,
+    0.30353,
+    0.32273,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.7,
+  "roughness": 0.38,
+  "specularLevel": 0.5
+}

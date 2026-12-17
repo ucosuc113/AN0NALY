@@ -1,0 +1,26 @@
+{
+  "name": "panel_apagado",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.1,
+  "roughness": 0.5,
+  "specularLevel": 0.5,
+  "albedoTexture": "Assets/Textures/mapa2/hex_apagado_albedo.png"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "blanco",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.86504,
+    0.87034,
+    0.87561,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.1,
+  "roughness": 0.45,
+  "specularLevel": 0.5
+}

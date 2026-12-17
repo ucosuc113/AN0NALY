@@ -1,0 +1,25 @@
+{
+  "name": "casco_osc",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.39588,
+    0.41687,
+    0.45533,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.55,
+  "roughness": 0.42,
+  "specularLevel": 0.5
+}

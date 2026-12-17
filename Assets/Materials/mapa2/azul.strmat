@@ -1,0 +1,25 @@
+{
+  "name": "azul",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.20598,
+    0.18975,
+    0.50639,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.5,
+  "roughness": 0.45,
+  "specularLevel": 0.5
+}

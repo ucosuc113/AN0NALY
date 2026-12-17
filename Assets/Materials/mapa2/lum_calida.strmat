@@ -1,0 +1,25 @@
+{
+  "name": "lum_calida",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    1.0,
+    0.93092,
+    0.80947,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    1.7,
+    1.5062,
+    1.20423
+  ],
+  "metallic": 0.0,
+  "roughness": 0.3,
+  "specularLevel": 0.5
+}

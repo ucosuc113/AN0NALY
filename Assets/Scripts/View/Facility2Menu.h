@@ -137,22 +137,16 @@ private:
             m_hoverT[i] = Sat(m_hoverT[i] + (over ? dt : -dt) * 5.0f);
 
             if (over && strace::InputService::Actions().Pressed("pointer_click")) {
-                if (i == 0) {
-                    Sfx::Play("crt_power_off", -8.0f, 1.8f);
-                    m_notice = 1.8f;
-                } else {
-                    Sfx::Play("menu_click");
-                    picked = i;
-                    m_picked = i;
-                }
+                Sfx::Play("menu_click");
+                picked = i;
+                m_picked = i;
             }
 
             const float alpha = Sat((appear - (1.0f + 0.15f * i)) / 0.35f) * fade;
             if (alpha <= 0.0f) continue;
 
             strace::UiColor color{0.6f, 0.66f, 0.74f, alpha};
-            if (i == 0) color = strace::UiColor{0.3f, 0.33f, 0.38f, alpha};
-            else if (m_picked == i) color = Ice().WithAlpha(alpha);
+            if (m_picked == i) color = Ice().WithAlpha(alpha);
             else if (over) color = White().WithAlpha(alpha);
             ui.AddText(x, y, text, color);
 

@@ -1,4 +1,8 @@
 #pragma once
+
+// GENERADO desde Arte/Titulo/titulo_instalacion_2.png con generar_titulo2.ps1.
+// No editar a mano.
+
 #include <cstdint>
 
 namespace anomaly::title2 {
@@ -1510,5 +1514,5 @@ constexpr Run kRuns[] = {
     {78, 44, 3, 0},
     {75, 45, 4, 0},
 };
-// tilemap made with powershell
+
 } // namespace anomaly::title2

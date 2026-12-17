@@ -1,0 +1,25 @@
+{
+  "name": "amarillo",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.88083,
+    0.76738,
+    0.1517,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.3,
+  "roughness": 0.5,
+  "specularLevel": 0.5
+}

@@ -1,0 +1,25 @@
+{
+  "name": "led_violeta",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.2478,
+    0.0,
+    0.3133,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    1.53476,
+    0.76218,
+    2.0
+  ],
+  "metallic": 0.0,
+  "roughness": 0.3,
+  "specularLevel": 0.5
+}

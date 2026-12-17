@@ -31,11 +31,8 @@ using namespace anomaly;
 
 namespace {
 
-// Lo que el menu esconde mientras dura. `Crystal` es el ventanal; las luces de
-// la sala cuelgan de `RoomLights`.
 const char* const kWorldRoots[] = {"MapAnomalyPlayerRoom", "RoomLights", "Outside", "Crystal", "RemasterSala"};
 
-// Los numeros del original (los `@export` de main_menu.gd y de game_intro.gd).
 constexpr float kAppearDelay = 1.0f;
 constexpr float kTitleReveal = 1.4f;
 constexpr float kButtonReveal = 0.6f;
@@ -51,12 +48,12 @@ constexpr float kTitleCenter = 0.3f;
 constexpr float kButtonsCenter = 0.7f;
 constexpr int kButtonSpacing = 15;
 constexpr float kFloatPeriod = 4.5f;
-// `music.gd`: el archivo esta masterizado muy fuerte.
 constexpr float kMusicDb = -14.0f;
 constexpr float kMusicFadeIn = 2.5f;
 constexpr float kMusicFadeOut = 1.5f;
 
 constexpr int kButtonCount = 4;
+constexpr int kEnterChamber = 4;
 const char* const kButtonText[kButtonCount] = {"ENTER THE ANOMALY", "SETTINGS", "ENDINGS", "FACILITIES"};
 
 const UiColor kIdle{0.5f, 0.5f, 0.53f, 1.0f};
@@ -112,8 +109,6 @@ public:
         m_hum = 0;
         if (m_music) AudioService::StopTrack();
         m_music = 0;
-        // Una segunda partida dentro del mismo Editor tiene que encontrar el
-        // mundo como la escena lo trae.
         if (m_wanted && m_phase != Phase::Off) SetWorldActive(true);
         GameFlow::Set(GameFlow::Stage::Skipped);
     }
@@ -121,8 +116,6 @@ public:
     void OnUpdate(float dt) override {
         if (!m_wanted) return;
 
-        // Recien recargada tras un final: ni un fotograma de la sala antes del
-        // golpe de luces.
         if (GameFlow::DirectStartPending()) ScreenFlash::Set({0.0f, 0.0f, 0.0f}, 1.0f);
 
         if (m_phase == Phase::Off) {
@@ -140,7 +133,6 @@ public:
                 StartCoroutine(Enter(), gameObject);
                 return;
             }
-            // `view_cleared`: el monitor salio de cuadro.
             StartMusic();
             m_phase = Phase::Waiting;
             m_time = 0.0f;
@@ -151,9 +143,10 @@ public:
         } else if (m_phase == Phase::Appearing && m_time >= kButtonStart + (kButtonCount - 1) * kButtonStagger + kButtonReveal) {
             m_phase = Phase::Idle;
         } else if (m_phase == Phase::Leaving && m_time >= kLeaveTitleDelay + kLeaveTitle) {
-            if (m_choice == 0) {
+            if (m_choice == kEnterChamber) {
                 m_phase = Phase::Gone;
-            } else {
+                SceneService::LoadScene("Instalacion 2");
+            } else if (m_choice == 0) {
                 m_phase = Phase::Hidden;
                 GameFlow::AskCrt(m_choice == 1   ? GameFlow::CrtRequest::Settings
                                  : m_choice == 2 ? GameFlow::CrtRequest::Endings
@@ -306,7 +299,7 @@ private:
                                             static_cast<int>(UiService::Height()), appear, fade,
                                             m_phase == Phase::Idle, dt);
         if (choice < 0) return;
-        m_choice = choice;
+        m_choice = choice == 0 ? kEnterChamber : choice;
         m_phase = Phase::Leaving;
         m_time = 0.0f;
     }

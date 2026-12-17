@@ -1,0 +1,25 @@
+{
+  "name": "refri",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.1517,
+    0.62621,
+    0.88083,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0.4956,
+    1.53476,
+    2.0
+  ],
+  "metallic": 0.2,
+  "roughness": 0.2,
+  "specularLevel": 0.5
+}

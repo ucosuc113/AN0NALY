@@ -1,0 +1,25 @@
+{
+  "name": "vidrio",
+  "type": "lit",
+  "surface": "transparent",
+  "albedo": [
+    0.70141,
+    0.85431,
+    1.0,
+    0.18
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.0,
+  "roughness": 0.04,
+  "specularLevel": 0.5
+}

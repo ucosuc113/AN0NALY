@@ -1,0 +1,25 @@
+{
+  "name": "led_rojo",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.34919,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    2.0,
+    0.4956,
+    0.3034
+  ],
+  "metallic": 0.0,
+  "roughness": 0.3,
+  "specularLevel": 0.5
+}

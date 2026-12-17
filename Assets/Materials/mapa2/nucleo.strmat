@@ -1,0 +1,25 @@
+{
+  "name": "nucleo",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.62621,
+    0.38109,
+    0.1517,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    1.6,
+    1.0148,
+    0.39648
+  ],
+  "metallic": 0.6,
+  "roughness": 0.3,
+  "specularLevel": 0.5
+}
