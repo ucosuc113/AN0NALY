@@ -14,19 +14,7 @@ using namespace strace;
 namespace anomaly {
 
 namespace {
-
-// Hasta donde llega el rayo del puntero, en metros. La sala entera entra de
-// sobra en 6; el numero no esta para limitar el alcance sino para que el
-// descarte por caja tire la mitad de la escena antes de mirar un triangulo.
-constexpr float kPickDistance = 6.0f;
-
-// Ni el objeto que se esta arrastrando ni el que esta bajo el puntero se
-// guardan como `Interactable*`: se guarda su `GameObject*` y el interactuable
-// se vuelve a buscar en el registro cada vez. Es una busqueda en un mapa de
-// siete entradas, o sea nada, y compra que un script que muere en medio de un
-// arrastre - Detener en modo Play, con la palanca agarrada - se lleve su
-// entrada del registro y aqui simplemente no se encuentre nada, en vez de
-// dejar un puntero a un objeto ya borrado.
+constexpr float kPickDistance = 12.0f;
 struct PointerState {
     GameObject* hovered = nullptr;
     GameObject* draggingNode = nullptr;
@@ -50,19 +38,6 @@ void SetHovered(GameObject* node, Interactable* target) {
     state.hovered = node;
     if (target) target->OnPointerEnter();
 }
-
-// El primer acierto del rayo que le interesa al juego.
-//
-// RaycastAll y no Raycast, y hace falta: entre el ojo y un boton hay geometria
-// de verdad que el rayo acierta antes -los cristales de las tapas, el vidrio de
-// la ventana- y el motor tiene razon en informarla. Quien decide si se comen el
-// clic es el juego, y lo que el juego decide aqui es que no: se recorren los
-// aciertos en orden de distancia y gana el primero que resuelve a un
-// interactuable.
-//
-// Que eso no deje apretar un boton tapado no lo arregla esta funcion, y no
-// hace falta que lo arregle: un boton tapado esta `Locked` en el panel, asi
-// que su interactuable contesta que no.
 Interactable* FirstInteractable(const Ray& ray, GameObject*& outNode, RaycastHit& outHit) {
     RaycastOptions options;
     options.maxDistance = kPickDistance;

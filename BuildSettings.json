@@ -16,6 +16,8 @@
       "scale": 1.0,
       "shadowAA": "",
       "shadows": "",
+      "ssao": "",
+      "ssr": "",
       "surface": 1.0
     },
     "targetSdk": 0,
@@ -61,6 +63,11 @@
       "enabled": true,
       "name": "Escena Principal",
       "path": "Scenes/Escena Principal.strscene"
+    },
+    {
+      "enabled": true,
+      "name": "Instalacion 2",
+      "path": "Scenes/Instalacion 2.strscene"
     }
   ],
   "web": {
@@ -81,5 +88,20 @@
     "runInBackground": true,
     "vsync": true,
     "width": 1920
+  },
+  "windows": {
+    "quality": {
+      "aa": "",
+      "cheapShading": false,
+      "enabled": false,
+      "lighting": "",
+      "luzPartida": false,
+      "prepass": true,
+      "scale": 1.0,
+      "shadowAA": "",
+      "shadows": "",
+      "ssao": "",
+      "ssr": ""
+    }
   }
 }

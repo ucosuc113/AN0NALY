@@ -1,20 +1,3 @@
-// Una pieza que lleva la camara a otra vista, y a CUAL depende de desde donde se
-// la mire. Port de `Proyectos godot/AN0MALY/scripts/focus_target.gd` (y del
-// `mesh_interactable.gd` de la puerta, que es el caso de una sola ruta).
-//
-// Es lo que permite anidar enfoques. La mesa de la sala de emergencia:
-//
-//     desde "Room"       -> "Emergency"        (la vista general del cuartito)
-//     desde "Emergency"  -> "EmergencyPanel"   (ya adentro, a la consola)
-//
-// Desde cualquier otra vista la pieza no responde - y sigue tapando el rayo,
-// que es lo correcto: es geometria.
-//
-// LAS RUTAS SALEN DEL NOMBRE, como el numero de fase de `PhaseButton`: en el
-// original eran dos arreglos `@export` apareados y aqui un script no lleva
-// campos. Los tres monitores tienen un hijo que se llama igual (MonitorFocus),
-// asi que para ellos manda el nombre del PADRE.
-
 #include "../Services/ViewTravel.h"
 #include "../Data/EmergencyLayout.h"
 #include "../Services/GameWorld.h"
@@ -45,7 +28,12 @@ struct Route {
 std::vector<Route> RoutesFor(const GameObject& node) {
     const std::string& name = node.name;
     const std::string parent = node.parent ? node.parent->name : std::string();
-    // El ventanal (window_crystal.gd): desde la sala, a mirar el reactor.
+    if (parent == "Pantallas") {
+        if (name == "Pantalla_Colision") return {{"Room", "Mesa"}, {"Monitores", "Mesa"}};
+        if (name.rfind("Monitor", 0) == 0) return {{"Room", "Monitores"}};
+        if (name.rfind("Pantalla_Iny", 0) == 0) return {{"Room", "Inyectores"}};
+        if (name == "Pantalla_Imanes") return {{"Room", "Imanes"}};
+    }
     if (name == "Crystal") return {{"Room", "WindowNear"}};
     if (name == "DoorFocus") return {{"Room", kViewRoom}};
     if (name == "ConsoleFocus") return {{"Room", kViewRoom}, {kViewRoom, kViewPanel}};

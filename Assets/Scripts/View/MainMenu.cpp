@@ -147,6 +147,8 @@ public:
                 m_phase = Phase::Gone;
                 SceneService::LoadScene("Instalacion 2");
             } else if (m_choice == 0) {
+                m_phase = Phase::Gone;
+            } else {
                 m_phase = Phase::Hidden;
                 GameFlow::AskCrt(m_choice == 1   ? GameFlow::CrtRequest::Settings
                                  : m_choice == 2 ? GameFlow::CrtRequest::Endings
@@ -156,7 +158,6 @@ public:
 
         if (m_phase == Phase::Waiting || m_phase == Phase::Appearing || m_phase == Phase::Idle ||
             m_phase == Phase::Leaving) {
-            // El menu tiene el cursor: nada del mundo se ilumina ni se clica.
             Pointer::BlockThisFrame();
             DrawMenu(dt);
         }
