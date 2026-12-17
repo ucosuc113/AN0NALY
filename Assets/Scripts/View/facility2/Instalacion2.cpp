@@ -1,3 +1,5 @@
+#include "Mapa2.h"
+
 #include "../../Services/GameFlow.h"
 #include "../../Services/HudOverlays.h"
 #include "../../Services/Pointer.h"
@@ -35,26 +37,13 @@ constexpr float kRoomLight = 0.5f;
 const wchar_t* const kOff = L"Assets/Materials/mapa2/apagado.strmat";
 const wchar_t* const kGlow[] = {L"panel_luz", L"led_violeta", L"led_ambar", L"led_verde", L"nucleo"};
 
-struct View {
-    const char* name;
-    DirectX::XMFLOAT3 eye, target;
-};
-
-const View kViews[] = {
-    {"Room", {0.0f, 0.42f, -10.9f}, {0.0f, -0.035f, -5.9f}},
-    {"Mesa", {0.0f, 0.30f, -4.05f}, {0.0f, -0.28f, -2.05f}},
-    {"Monitores", {0.0f, 0.60f, -4.6f}, {0.0f, 0.72f, -2.42f}},
-    {"Inyectores", {0.15f, 0.37f, -5.45f}, {-2.35f, 0.25f, -5.45f}},
-    {"Imanes", {-0.1f, 0.30f, -7.07f}, {2.35f, 0.25f, -7.07f}},
-};
-
 struct Fixture {
     GameObject* node;
     float intensity;
     bool fill;
 };
 
-} // namespace
+}
 
 class Instalacion2 : public IScript {
 public:
@@ -63,12 +52,14 @@ public:
         ScreenFlash::Set({0.0f, 0.0f, 0.0f}, 1.0f);
         Sfx::Install();
         Settings::Install();
+        mapa2::Reset();
 
         InputActions& input = InputService::Actions();
         input.BindMouseButton("pointer_click", MouseButton::Left);
         input.BindKey("view_back", Key::Escape);
         input.BindKey("view_back", Key::Backspace);
         input.BindKey("view_back", Key::Space);
+        input.BindKey("map_toggle", Key::Space);
 
         GameObject* camera = FindActiveCamera(SceneService::MutableRoots());
         if (!camera) {
@@ -76,7 +67,8 @@ public:
             return;
         }
         Views::ClearRegistered();
-        for (const View& v : kViews) Views::Register(v.name, v.eye, v.target);
+        for (const mapa2::Spot& spot : mapa2::kSpots) Views::Register(spot.id, spot.eye, spot.target);
+        for (const mapa2::Spot& spot : mapa2::kViews) Views::Register(spot.id, spot.eye, spot.target);
         Views::SetContext(camera, gameObject);
 
         CutPower();
@@ -87,6 +79,7 @@ public:
     void OnDestroy() override {
         if (m_hum) Sfx::Stop(m_hum);
         m_hum = 0;
+        mapa2::Reset();
         Pointer::Clear();
         Views::ClearContext();
         Views::ClearRegistered();
@@ -97,17 +90,31 @@ public:
     void OnUpdate(float dt) override {
         Sfx::Update();
         ApplyLamps();
+        mapa2::Tick();
 
+        InputActions& input = InputService::Actions();
         const bool paused = GameFlow::Paused();
-        if (!paused) {
-            Views::Update(dt);
-            if (InputService::Actions().Pressed("view_back") && !Views::AtHome()) view_travel::Back();
+        const bool space = input.Pressed("map_toggle");
+
+        if (!paused) Views::Update(dt);
+
+        if (mapa2::IsOpen()) {
+            if (space || input.Pressed("view_back")) mapa2::Hide();
+        } else if (!paused) {
+            const bool place = mapa2::IsPlace(Views::Current());
+            if (place && space) {
+                mapa2::Show();
+            } else if (input.Pressed("view_back") && !Views::AtHome()) {
+                view_travel::Back();
+            }
         }
-        if (paused || GameFlow::Current() != GameFlow::Stage::Playing) Pointer::BlockThisFrame();
+
+        if (paused || mapa2::IsOpen() || GameFlow::Current() != GameFlow::Stage::Playing) Pointer::BlockThisFrame();
         Pointer::Update(FindActiveCamera(SceneService::Roots()));
 
         DrawHoverOutline(*gameObject, dt);
         DrawBackBar(dt);
+        mapa2::Draw(dt);
         view_travel::Draw(dt);
     }
 
