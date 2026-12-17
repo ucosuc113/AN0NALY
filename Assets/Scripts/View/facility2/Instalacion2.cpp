@@ -53,6 +53,7 @@ public:
         Sfx::Install();
         Settings::Install();
         mapa2::Reset();
+        m_focusRoot = nullptr;
 
         InputActions& input = InputService::Actions();
         input.BindMouseButton("pointer_click", MouseButton::Left);
@@ -108,6 +109,8 @@ public:
                 view_travel::Back();
             }
         }
+        
+        UpdateFocusGroups();
 
         if (paused || mapa2::IsOpen() || GameFlow::Current() != GameFlow::Stage::Playing) Pointer::BlockThisFrame();
         Pointer::Update(FindActiveCamera(SceneService::Roots()));
@@ -156,6 +159,15 @@ private:
             lamp.node->light->intensity = lamp.intensity * m_power;
         }
     }
+    
+    void UpdateFocusGroups() {
+        if (!m_focusRoot) m_focusRoot = FindByPath(SceneService::MutableRoots(), "Enfoque");
+        if (!m_focusRoot) return;
+        const std::string& current = Views::Current();
+        for (const auto& group : m_focusRoot->children) {
+            if (group && group->active != (group->name == current)) group->active = group->name == current;
+        }
+    }
 
     Co Enter() {
         co_await WaitSeconds(kDarkHold);
@@ -193,6 +205,7 @@ private:
 
     std::vector<Fixture> m_lamps;
     float m_power = 1.0f;
+    GameObject* m_focusRoot = nullptr;
     VoiceId m_hum = 0;
 };
 

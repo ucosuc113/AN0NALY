@@ -39,7 +39,7 @@
   "input": {
     "cursor": "visible"
   },
-  "platform": "windows",
+  "platform": "android",
   "product": {
     "company": "",
     "copyright": "",
@@ -51,8 +51,8 @@
     "aa": "off",
     "lighting": "soft",
     "mipmaps": false,
-    "shadowAA": "x4",
-    "shadows": "high",
+    "shadowAA": "off",
+    "shadows": "medium",
     "ssao": true,
     "ssaoRadius": 1.3799999952316284,
     "ssaoStrength": 1.1299999952316284,

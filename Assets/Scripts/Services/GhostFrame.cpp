@@ -19,7 +19,6 @@ namespace anomaly::ghost_frame {
 
 namespace {
 
-// Lo que la caja sobresale del objeto, para no coincidir con sus caras.
 constexpr float kMargin = 0.012f;
 constexpr const wchar_t* kMaterial = L"Assets/Materials/HoverFrame.strmat";
 
@@ -43,7 +42,6 @@ struct Box {
     float half[3]{};
 };
 
-// La caja de las mallas en los ejes de `frame` (asi gira con el objeto).
 bool Fit(const std::vector<const GameObject*>& meshes, FXMMATRIX frame, Box& out) {
     const XMMATRIX back = XMMatrixInverse(nullptr, frame);
     XMVECTOR lo = XMVectorReplicate(1e9f), hi = XMVectorReplicate(-1e9f);
@@ -71,15 +69,24 @@ bool Fit(const std::vector<const GameObject*>& meshes, FXMMATRIX frame, Box& out
     }
     return true;
 }
-
-// El ventanal es un cristal plano: un rectangulo metido hacia dentro, como el
-// de window_crystal.gd (4 cm a los lados y abajo, 7 arriba).
 bool FitPane(const std::vector<const GameObject*>& meshes, Box& out) {
     if (!Fit(meshes, XMMatrixIdentity(), out)) return false;
     out.center.y -= 0.015f;
     out.half[0] = std::max(out.half[0] - 0.04f, 0.01f);
     out.half[1] = std::max(out.half[1] - 0.055f, 0.01f);
     out.half[2] = 0.004f;
+    return true;
+}
+
+bool FitCube(const GameObject& node, Box& out) {
+    const XMMATRIX m = ComputeWorldMatrix(node);
+    XMStoreFloat3(&out.center, XMVector3TransformCoord(XMVectorZero(), m));
+    for (int i = 0; i < 3; ++i) {
+        const float scale = XMVectorGetX(XMVector3Length(m.r[i]));
+        if (scale < 1e-6f) return false;
+        XMStoreFloat3(&out.axis[i], XMVectorScale(m.r[i], 1.0f / scale));
+        out.half[i] = scale * 0.5f;
+    }
     return true;
 }
 
@@ -98,7 +105,7 @@ GameObject* GhostOf(GameObject& owner) {
     return owner.children.back().get();
 }
 
-} // namespace
+}
 
 void Show(GameObject& owner, const GameObject* target, float intensity) {
     GameObject* ghost = GhostOf(owner);
@@ -107,13 +114,15 @@ void Show(GameObject& owner, const GameObject* target, float intensity) {
 
     std::vector<const GameObject*> meshes;
     Collect(*target, meshes);
-    if (meshes.empty()) return;
+    const bool cube = target->primitive == PrimitiveType::Cube && !MeshOf(*target);
+    if (meshes.empty() && !cube) return;
 
     Box box;
-    if (target->name == "Crystal") {
+    if (cube) {
+        if (!FitCube(*target, box)) return;
+    } else if (target->name == "Crystal") {
         if (!FitPane(meshes, box)) return;
     } else {
-        // Con una sola malla, los ejes de ella: la caja queda mas cenida.
         const GameObject& frame = meshes.size() == 1 ? *meshes.front() : *target;
         if (!Fit(meshes, ComputeWorldMatrix(frame), box)) return;
         for (float& half : box.half) half += kMargin;
@@ -121,13 +130,10 @@ void Show(GameObject& owner, const GameObject* target, float intensity) {
 
     XMMATRIX world = XMMatrixIdentity();
     for (int i = 0; i < 3; ++i) world.r[i] = XMVectorScale(XMLoadFloat3(&box.axis[i]), box.half[i] * 2.0f);
-    // Un nodo reflejado no se puede guardar como giro; la caja es simetrica.
     if (XMVectorGetX(XMMatrixDeterminant(world)) < 0.0f) world.r[0] = XMVectorNegate(world.r[0]);
     world.r[3] = XMVectorSetW(XMLoadFloat3(&box.center), 1.0f);
     if (!DecomposeTo(world * XMMatrixInverse(nullptr, ComputeWorldMatrix(owner)), ghost->transform)) return;
 
-    // Los datos de la caja van en el material (solo hay una). El primer
-    // fotograma todavia no esta cargado y el shader, sin intensidad, no pinta.
     MaterialCache* materials = SceneService::Materials();
     if (Material* material = materials ? materials->GetMutable(kMaterial) : nullptr) {
         material->userParams[0] = {box.center.x, box.center.y, box.center.z, intensity};
@@ -138,4 +144,4 @@ void Show(GameObject& owner, const GameObject* target, float intensity) {
     ghost->active = true;
 }
 
-} // namespace anomaly::ghost_frame
+}

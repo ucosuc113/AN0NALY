@@ -56,19 +56,15 @@ struct BarState {
 
 void DrawHoverOutline(GameObject& owner, float dt) {
     static OutlineState state;
-
-    // El interactuable suele ser un hijo sin malla (el mando, el foco): lo que
-    // se contornea es el primer antepasado que si la tiene.
     const GameObject* hovered =
         GameFlow::Paused() || Views::Cinematic() || view_travel::Busy() ? nullptr : Pointer::Hovered();
     DirectX::XMFLOAT3 lo{}, hi{};
-    while (hovered && !SubtreeBoundsWorld(*hovered, lo, hi)) hovered = hovered->parent;
-    // El monitor del arranque no lleva marco: tiene su propio resaltado dentro
-    // de la pantalla. Lo senalado es su malla, hija de "StaticBody3D".
+    while (hovered && !(hovered->primitive == PrimitiveType::Cube && hovered->meshPath.empty()) &&
+           !SubtreeBoundsWorld(*hovered, lo, hi))
+        hovered = hovered->parent;
     for (const GameObject* node = hovered; node; node = node->parent) {
         if (node->name == "StaticBody3D") hovered = nullptr;
     }
-    // El monitor que ya se esta mirando no se contornea.
     if (hovered && hovered->name == Views::Current()) hovered = nullptr;
 
     if (hovered && hovered != state.target) {
@@ -77,9 +73,6 @@ void DrawHoverOutline(GameObject& owner, float dt) {
     }
     state.amount = hovered ? std::min(state.amount + dt / 0.2f, 1.0f) : std::max(state.amount - dt / 0.16f, 0.0f);
     if (state.amount <= 0.0f) state.target = nullptr;
-
-    // Entra con un pequeno rebote (TRANS_BACK), como el original. Dibujarlo es
-    // cosa de la grafica: aqui solo se coloca la caja.
     const float x = state.amount - 1.0f;
     const float back = 1.0f + 2.7f * x * x * x + 1.7f * x * x;
     ghost_frame::Show(owner, state.target, state.amount > 0.0f ? std::max(back, 0.01f) : 0.0f);

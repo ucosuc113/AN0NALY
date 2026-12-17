@@ -45,7 +45,7 @@ inline const Block kBlocks[] = {
 inline constexpr int kBlockCount = sizeof(kBlocks) / sizeof(kBlocks[0]);
 
 inline const Spot kSpots[] = {
-    {"Room", "ROOM VIEW", 0, {0.0f, 0.42f, -10.9f}, {0.0f, -0.035f, -5.9f}},
+    {"Room", "ROOM VIEW", 0, {0.0f, 0.55f, -9.2f}, {0.0f, -0.05f, -3.0f}},
     {"Rear", "REAR VIEW", 0, {0.0f, 0.45f, -4.4f}, {0.0f, 0.1f, -12.0f}},
     {"EmergenciaSala", "EMERGENCY ROOM", 1, {-1.8f, 0.45f, -13.6f}, {1.5f, 0.1f, -15.2f}},
     {"PotenciaSala", "POWER ROOM", 2, {-3.0f, 0.42f, -10.2f}, {-7.5f, 0.1f, -10.2f}},

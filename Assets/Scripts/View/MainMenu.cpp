@@ -88,6 +88,10 @@ public:
         m_time = 0.0f;
         m_hum = 0;
         m_music = 0;
+        m_musicFacility = 0;
+        m_musicFading = false;
+        m_musicWanted = false;
+        m_musicFadeAge = 0.0f;
         for (int i = 0; i < kButtonCount; ++i) {
             m_hoverT[i] = 0.0f;
             m_flash[i] = 0.0f;
@@ -115,6 +119,16 @@ public:
 
     void OnUpdate(float dt) override {
         if (!m_wanted) return;
+
+        if (m_musicFading) {
+            m_musicFadeAge += dt;
+            if (m_musicFadeAge >= kMusicFadeOut + 0.15f) {
+                if (m_music) AudioService::StopTrack();
+                m_music = 0;
+                m_musicFading = false;
+                if (m_musicWanted) StartMusic();
+            }
+        }
 
         if (GameFlow::DirectStartPending()) ScreenFlash::Set({0.0f, 0.0f, 0.0f}, 1.0f);
 
@@ -169,11 +183,24 @@ private:
     // Suena desde la primera vez que el monitor sale de cuadro y sigue igual en
     // SETTINGS/ENDINGS; se va al entrar al juego.
     void StartMusic() {
-        if (m_music) return;
+        m_musicWanted = true;
+        if (m_musicFading || m_music) return;
+        const int facility = GameFlow::SelectedFacility() == 2 ? 2 : 1;
         std::wstring path = SceneService::ProjectRoot();
         if (!path.empty() && path.back() != L'/' && path.back() != L'\\') path += L'/';
-        m_music = AudioService::PlayTrackFile(path + L"Assets/Audio/MenuMusic.ogg", -60.0f, true);
+        const wchar_t* file = facility == 2 ? L"Assets/Audio/Instalacion2/01_menu_anillo_en_reposo.ogg"
+                                            : L"Assets/Audio/MenuMusic.ogg";
+        m_music = AudioService::PlayTrackFile(path + file, -60.0f, true);
+        m_musicFacility = facility;
         if (m_music) AudioService::SetVoiceVolumeDb(m_music, kMusicDb, kMusicFadeIn);
+    }
+
+    void FadeMusicOut() {
+        m_musicWanted = false;
+        if (!m_music || m_musicFading) return;
+        AudioService::SetVoiceVolumeDb(m_music, -60.0f, kMusicFadeOut);
+        m_musicFading = true;
+        m_musicFadeAge = 0.0f;
     }
 
     void SetWorldActive(bool active) {
@@ -282,6 +309,7 @@ private:
             m_choice = clickedIndex;
             m_phase = Phase::Leaving;
             m_time = 0.0f;
+            if (clickedIndex == 3) FadeMusicOut();
             if (clickedIndex == 0) {
                 if (m_music) AudioService::SetVoiceVolumeDb(m_music, -60.0f, kMusicFadeOut);
                 StartCoroutine(Enter(), gameObject);
@@ -301,6 +329,7 @@ private:
                                             m_phase == Phase::Idle, dt);
         if (choice < 0) return;
         m_choice = choice == 0 ? kEnterChamber : choice;
+        if (m_choice == 3) FadeMusicOut();
         m_phase = Phase::Leaving;
         m_time = 0.0f;
     }
@@ -406,6 +435,10 @@ private:
     Phase m_phase = Phase::Off;
     int m_choice = 0;
     VoiceId m_music = 0;
+    int m_musicFacility = 0;
+    bool m_musicFading = false;
+    bool m_musicWanted = false;
+    float m_musicFadeAge = 0.0f;
     float m_time = 0.0f;
     VoiceId m_hum = 0;
     float m_hoverT[kButtonCount] = {};
