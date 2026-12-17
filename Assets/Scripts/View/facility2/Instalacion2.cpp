@@ -1,6 +1,10 @@
 #include "Mapa2.h"
+#include "FocusNav.h"
+
+#include "../../Services/Accent.h"
 
 #include "../../Services/GameFlow.h"
+#include "../../Services/SplitView.h"
 #include "../../Services/HudOverlays.h"
 #include "../../Services/Pointer.h"
 #include "../../Services/ScreenFlash.h"
@@ -32,7 +36,7 @@ namespace {
 constexpr float kDarkHold = 0.8f;
 constexpr int kWarmFrames = 4;
 constexpr float kHumDb = -16.0f;
-constexpr float kRoomLight = 0.5f;
+constexpr float kRoomLight = 1.0f;
 
 const wchar_t* const kOff = L"Assets/Materials/mapa2/apagado.strmat";
 const wchar_t* const kGlow[] = {L"panel_luz", L"led_violeta", L"led_ambar", L"led_verde", L"nucleo"};
@@ -53,6 +57,7 @@ public:
         Sfx::Install();
         Settings::Install();
         mapa2::Reset();
+        accent::UseBlue();
         m_focusRoot = nullptr;
 
         InputActions& input = InputService::Actions();
@@ -61,6 +66,10 @@ public:
         input.BindKey("view_back", Key::Backspace);
         input.BindKey("view_back", Key::Space);
         input.BindKey("map_toggle", Key::Space);
+        input.BindKey("view_prev", Key::A);
+        input.BindKey("view_prev", Key::Left);
+        input.BindKey("view_next", Key::D);
+        input.BindKey("view_next", Key::Right);
 
         GameObject* camera = FindActiveCamera(SceneService::MutableRoots());
         if (!camera) {
@@ -71,6 +80,7 @@ public:
         for (const mapa2::Spot& spot : mapa2::kSpots) Views::Register(spot.id, spot.eye, spot.target);
         for (const mapa2::Spot& spot : mapa2::kViews) Views::Register(spot.id, spot.eye, spot.target);
         Views::SetContext(camera, gameObject);
+        focusnav::InstallStrips();
 
         CutPower();
         StartCoroutine(Enter(), gameObject);
@@ -81,6 +91,8 @@ public:
         if (m_hum) Sfx::Stop(m_hum);
         m_hum = 0;
         mapa2::Reset();
+        accent::UseOrange();
+        SplitView::Reset();
         Pointer::Clear();
         Views::ClearContext();
         Views::ClearRegistered();
@@ -112,10 +124,13 @@ public:
         
         UpdateFocusGroups();
 
-        if (paused || mapa2::IsOpen() || GameFlow::Current() != GameFlow::Stage::Playing) Pointer::BlockThisFrame();
+        const bool overStrip = SplitView::IsOpen() && InputService::Actions().CursorY() >= SplitView::PaneTop();
+        if (paused || overStrip || mapa2::IsOpen() || GameFlow::Current() != GameFlow::Stage::Playing) Pointer::BlockThisFrame();
         Pointer::Update(FindActiveCamera(SceneService::Roots()));
 
         DrawHoverOutline(*gameObject, dt);
+        SplitView::Draw(UiService::Frame(), dt);
+        focusnav::Update(dt, mapa2::IsOpen());
         DrawBackBar(dt);
         mapa2::Draw(dt);
         view_travel::Draw(dt);

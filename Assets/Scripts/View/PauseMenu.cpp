@@ -1,36 +1,10 @@
-// El menu de pausa (pause_menu.gd), con sus tres paginas y sus animaciones.
-//
-//   ESC / P -> la escena se oscurece con lineas de barrido -> una linea se abre
-//   desde el centro y se despliega en un marco -> el texto y los botones se
-//   materializan con tramado.
-//
-// Paginas: MAIN (RESUME / SETTINGS / MAIN MENU), SETTINGS (el marco crece, con
-// las mismas pestanas que el CRT) y CONFIRM (volver al menu pierde la partida).
-//
-// LOS TIEMPOS SON LOS DEL ORIGINAL. Cada animacion es una fase con su reloj y
-// los valores (oscurecido, marco, cabecera, cuerpo, botones) se calculan de el
-// cada frame: no hay tweens sueltos que puedan quedar a medias.
-//
-// QUE PAUSA Y QUE NO. El original congela el arbol entero; aqui se para lo que
-// un script puede parar: el panel y la crisis (`GameFlow::Paused`), el puntero
-// y el audio, y con el las cinematicas que esperan la pista. Las corrutinas con
-// `WaitSeconds` siguen: pararlas pide una escala de tiempo en `GameTime`, que
-// es del motor.
-//
-// EL AUDIO SE PARA SONIDO POR SONIDO, no el mezclador entero: con
-// `AudioService::SetPaused` el menu quedaba mudo. Se pausa lo que ya sonaba
-// (la pista incluida, asi que su reloj se detiene) y lo que el menu dispara
-// despues se oye.
-//
-// Esc: en una vista vuelve a la sala; en la sala abre la pausa. P la abre
-// siempre. Dentro, Esc vuelve una pagina o cierra.
-
 #include "../Data/SettingsTabs.h"
 #include "../Services/GameFlow.h"
 #include "../Services/Pointer.h"
 #include "../Services/Settings.h"
 #include "../Services/Sfx.h"
 #include "../Services/Views.h"
+#include "../Services/Accent.h"
 
 #include "Engine/Audio/AudioMixer.h"
 #include "Engine/Audio/AudioService.h"
@@ -59,7 +33,7 @@ namespace {
 const UiColor kFrame{0.3f, 0.3f, 0.33f, 1.0f};
 const UiColor kTitle{0.96f, 0.95f, 0.92f, 1.0f};
 const UiColor kDim{0.42f, 0.42f, 0.45f, 1.0f};
-const UiColor kAccent{1.0f, 0.52f, 0.14f, 1.0f};
+const UiColor& kAccent = anomaly::accent::Slot();
 const UiColor kIdle{0.5f, 0.5f, 0.53f, 1.0f};
 const UiColor kPrimaryIdle{0.72f, 0.72f, 0.74f, 1.0f};
 

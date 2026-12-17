@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../../Services/Accent.h"
 #include "../../Data/MapBitmap2.h"
 #include "../../Services/GameFlow.h"
 #include "../../Services/Sfx.h"
@@ -45,10 +46,10 @@ inline const Block kBlocks[] = {
 inline constexpr int kBlockCount = sizeof(kBlocks) / sizeof(kBlocks[0]);
 
 inline const Spot kSpots[] = {
-    {"Room", "ROOM VIEW", 0, {0.0f, 0.55f, -9.2f}, {0.0f, -0.05f, -3.0f}},
+    {"Room", "ROOM VIEW", 0, {0.0f, 0.50f, -9.0f}, {0.0f, -0.22f, -3.0f}},
     {"Rear", "REAR VIEW", 0, {0.0f, 0.45f, -4.4f}, {0.0f, 0.1f, -12.0f}},
     {"EmergenciaSala", "EMERGENCY ROOM", 1, {-1.8f, 0.45f, -13.6f}, {1.5f, 0.1f, -15.2f}},
-    {"PotenciaSala", "POWER ROOM", 2, {-3.0f, 0.42f, -10.2f}, {-7.5f, 0.1f, -10.2f}},
+    {"PotenciaSala", "POWER ROOM", 2, {-7.0f, 0.45f, -10.6f}, {-4.6f, 0.05f, -8.0f}},
     {"Puerta", "DOOR", 3, {3.6f, 0.42f, -10.5f}, {20.0f, 0.2f, -10.5f}},
     {"Pasillo", "CORRIDOR", 3, {30.0f, 0.42f, -10.5f}, {46.0f, 0.2f, -10.5f}},
     {"Esquina", "CORNER", 3, {55.3f, 0.42f, -10.5f}, {55.3f, 0.2f, -3.0f}},
@@ -178,10 +179,10 @@ inline void Draw(float dt) {
     const float cy = input.CursorY();
     const bool live = s.open && r >= 0.95f;
 
-    const UiColor ice{0.35f, 0.75f, 1.0f, 1.0f};
-    const UiColor iceDim{0.16f, 0.36f, 0.5f, 1.0f};
+    const UiColor ice = accent::Slot();
+    const UiColor iceDim{ice.r * 0.45f, ice.g * 0.45f, ice.b * 0.45f, 1.0f};
     const UiColor white{0.96f, 0.97f, 1.0f, 1.0f};
-    const UiColor violet{0.62f, 0.35f, 1.0f, 1.0f};
+    const UiColor violet = accent::Slot();
     const UiColor ink{0.02f, 0.04f, 0.06f, 1.0f};
     auto tint = [&](const UiColor& c, float k, float al) { return UiColor{c.r, c.g, c.b, c.a * k * al}; };
     auto inside = [&](float x, float y, float w, float h) { return cx >= x && cx < x + w && cy >= y && cy < y + h; };

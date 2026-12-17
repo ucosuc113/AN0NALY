@@ -1,4 +1,5 @@
 #include "MenuWidgets.h"
+#include "Accent.h"
 
 #include "../Core/Endings.h"
 #include "GameWorld.h"
@@ -22,7 +23,7 @@ namespace {
 const UiColor kIdle{0.5f, 0.5f, 0.53f, 1.0f};
 const UiColor kPrimaryIdle{0.72f, 0.72f, 0.74f, 1.0f};
 const UiColor kHover{0.96f, 0.95f, 0.92f, 1.0f};
-const UiColor kAccent{1.0f, 0.52f, 0.14f, 1.0f};
+const UiColor& kAccent = anomaly::accent::Slot();
 const UiColor kDim{0.36f, 0.36f, 0.39f, 1.0f};
 
 struct Anim {

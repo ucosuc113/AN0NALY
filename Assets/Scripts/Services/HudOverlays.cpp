@@ -1,5 +1,6 @@
 #include "HudOverlays.h"
 #include "SafeArea.h"
+#include "Accent.h"
 
 #include "GameFlow.h"
 #include "GhostFrame.h"
@@ -31,7 +32,7 @@ namespace anomaly {
 
 namespace {
 
-const UiColor kAccent{1.0f, 0.52f, 0.14f, 1.0f};
+const UiColor& kAccent = anomaly::accent::Slot();
 
 UiColor Alpha(const UiColor& c, float a) { return UiColor{c.r, c.g, c.b, c.a * a}; }
 UiColor Mix(const UiColor& a, const UiColor& b, float t) {
@@ -78,28 +79,26 @@ void DrawHoverOutline(GameObject& owner, float dt) {
     ghost_frame::Show(owner, state.target, state.amount > 0.0f ? std::max(back, 0.01f) : 0.0f);
 }
 
-void DrawMonitorNav(float dt) {
-    static const char* const kViews[3] = {"MonitorIzq", "MonitorCentral", "MonitorDer"};
+int DrawNavArrows(float dt, bool wanted, bool hasPrev, bool hasNext, float areaHeight) {
     static float reveal = 0.0f, hover[2] = {}, flash[2] = {}, time = 0.0f;
     static bool wasOver[2] = {};
-    int current = -1;
-    for (int i = 0; i < 3; ++i) {
-        if (Views::Current() == kViews[i]) current = i;
-    }
-    const bool wanted = current >= 0 && GameFlow::Current() == GameFlow::Stage::Playing &&
-                        !GameFlow::Paused() && !Views::Cinematic() && !view_travel::Busy();
     reveal = wanted ? std::min(reveal + dt / 0.3f, 1.0f) : std::max(reveal - dt / 0.16f, 0.0f);
     time += dt;
-    if (reveal <= 0.0f) return;
+    if (reveal <= 0.0f) return 0;
 
     constexpr float kW = 15.0f, kH = 44.0f, kSide = 5.0f;
     InputActions& input = InputService::Actions();
     const float mx = input.CursorX(), my = input.CursorY();
-    const float y = std::floor((UiService::Height() - kH) * 0.5f);
+    const float y = std::floor((areaHeight - kH) * 0.5f);
     UiDrawList& ui = UiService::Frame();
 
     int go = 0;
     for (int side = 0; side < 2; ++side) {
+        if (!(side == 0 ? hasPrev : hasNext)) {
+            wasOver[side] = false;
+            hover[side] = 0.0f;
+            continue;
+        }
         const SafeArea safe = SafeArea::Get();
         float x = side == 0 ? safe.left + kSide : safe.right - kSide - kW;
         const bool over = wanted && reveal >= 1.0f && mx >= x - 4.0f && mx < x + kW + 4.0f &&
@@ -142,11 +141,20 @@ void DrawMonitorNav(float dt) {
             ui.AddRect(UiRect{x + 5.0f + column + bob, y + std::floor((kH - tall) * 0.5f), 1.0f, tall}, glyph);
         }
     }
+    if (go != 0) Sfx::Play("menu_click");
+    return go;
+}
 
-    if (go != 0) {
-        Sfx::Play("menu_click");
-        view_travel::Go(kViews[(current + go + 3) % 3]);
+void DrawMonitorNav(float dt) {
+    static const char* const kViews[3] = {"MonitorIzq", "MonitorCentral", "MonitorDer"};
+    int current = -1;
+    for (int i = 0; i < 3; ++i) {
+        if (Views::Current() == kViews[i]) current = i;
     }
+    const bool wanted = current >= 0 && GameFlow::Current() == GameFlow::Stage::Playing &&
+                        !GameFlow::Paused() && !Views::Cinematic() && !view_travel::Busy();
+    const int go = DrawNavArrows(dt, wanted, true, true, UiService::Height());
+    if (go != 0) view_travel::Go(kViews[(current + go + 3) % 3]);
 }
 
 void DrawBackBar(float dt) {

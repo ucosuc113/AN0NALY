@@ -2,6 +2,7 @@
 #include "../Data/EmergencyLayout.h"
 #include "../Services/GameWorld.h"
 #include "../Services/Views.h"
+#include "facility2/FocusNav.h"
 
 #include "Engine/Diagnostics/Log.h"
 #include "Engine/Scene/SceneQuery.h"
@@ -24,10 +25,6 @@ using namespace anomaly::emergency;
 
 namespace {
 
-constexpr float kAspect = 1.6f;
-constexpr float kMargin = 1.2f;
-constexpr float kMaxPitch = 50.0f;
-
 struct Route {
     const char* from;
     const char* to;
@@ -49,34 +46,6 @@ std::vector<Route> RoutesFor(const GameObject& node) {
 
 bool InFocusGroup(const GameObject& node) {
     return node.parent && node.parent->parent && node.parent->parent->name == "Enfoque";
-}
-
-bool FramingFor(const GameObject& box, DirectX::XMFLOAT3& eye, DirectX::XMFLOAT3& target) {
-    using namespace DirectX;
-    const GameObject* camera = FindActiveCamera(SceneService::Roots());
-    const float fovY = camera && camera->camera ? camera->camera->fovYDegrees : 52.0f;
-    const XMMATRIX m = ComputeWorldMatrix(box);
-    const float w = XMVectorGetX(XMVector3Length(m.r[0]));
-    const float h = XMVectorGetX(XMVector3Length(m.r[1]));
-    const float d = XMVectorGetX(XMVector3Length(m.r[2]));
-    if (w < 1e-4f || h < 1e-4f || d < 1e-4f) return false;
-    XMVECTOR look = XMVector3Normalize(m.r[2]);
-    const float lx = XMVectorGetX(look), ly = XMVectorGetY(look), lz = XMVectorGetZ(look);
-    const float maxPitch = XMConvertToRadians(kMaxPitch);
-    if (std::asin(std::clamp(-ly, -1.0f, 1.0f)) > maxPitch) {
-        const float flat = std::sqrt(lx * lx + lz * lz);
-        if (flat > 1e-4f) {
-            look = XMVectorSet(lx / flat * std::cos(maxPitch), -std::sin(maxPitch),
-                               lz / flat * std::cos(maxPitch), 0.0f);
-        }
-    }
-    const XMVECTOR center = XMVector3TransformCoord(XMVectorZero(), m);
-    const float tanV = std::tan(XMConvertToRadians(fovY) * 0.5f);
-    const float tanH = tanV * kAspect;
-    const float dist = std::max(w * 0.5f * kMargin / tanH, h * 0.5f * kMargin / tanV) + d * 0.5f;
-    XMStoreFloat3(&target, center);
-    XMStoreFloat3(&eye, center - look * dist);
-    return true;
 }
 
 } // namespace
@@ -119,10 +88,7 @@ public:
     void OnClicked(const RaycastHit&) override {
         if (Views::Cinematic()) return;
         if (m_dynamic) {
-            DirectX::XMFLOAT3 eye{}, target{};
-            if (!FramingFor(*gameObject, eye, target)) return;
-            Views::Register(gameObject->name, eye, target, m_from);
-            view_travel::Go(gameObject->name);
+            focusnav::Enter(*gameObject);
             return;
         }
         if (const char* to = Target()) view_travel::Go(to);

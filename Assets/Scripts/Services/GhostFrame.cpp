@@ -1,4 +1,5 @@
 #include "GhostFrame.h"
+#include "Accent.h"
 
 #include "TransformMath.h"
 
@@ -135,7 +136,10 @@ void Show(GameObject& owner, const GameObject* target, float intensity) {
     if (!DecomposeTo(world * XMMatrixInverse(nullptr, ComputeWorldMatrix(owner)), ghost->transform)) return;
 
     MaterialCache* materials = SceneService::Materials();
-    if (Material* material = materials ? materials->GetMutable(kMaterial) : nullptr) {
+        if (Material* material = materials ? materials->GetMutable(kMaterial) : nullptr) {
+        material->albedoColor.x = accent::Slot().r;
+        material->albedoColor.y = accent::Slot().g;
+        material->albedoColor.z = accent::Slot().b;
         material->userParams[0] = {box.center.x, box.center.y, box.center.z, intensity};
         for (int i = 0; i < 3; ++i) {
             material->userParams[1 + i] = {box.axis[i].x, box.axis[i].y, box.axis[i].z, box.half[i]};
