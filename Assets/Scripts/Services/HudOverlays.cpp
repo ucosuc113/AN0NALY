@@ -213,7 +213,7 @@ void DrawBackBar(float dt) {
     ui.AddRect(UiRect{x, y + kH - 1.0f, kW, 1.0f}, frame);
     ui.AddRect(UiRect{x, y, 1.0f, kH}, frame);
     ui.AddRect(UiRect{x + kW - 1.0f, y, 1.0f, kH}, frame);
-    // El grosor de la tecla, que desaparece al hundirse.
+
     if (!sunk) ui.AddRect(UiRect{x + 1.0f, y + kH, kW - 2.0f, 1.0f}, UiColor{0, 0, 0, 0.6f * a});
 
     const UiColor orange = Alpha(kAccent, a);
@@ -259,6 +259,11 @@ void DrawBackBar(float dt) {
     ui.AddRect(UiRect{kx - 2.0f, ty + 8.0f, kw + 4.0f, 1.0f}, dim);
     ui.AddText(kx, ty, key, dim, 1);
 }
+
+static bool s_mapGlow = false;
+
+void SetMapButtonGlow(bool on) { s_mapGlow = on; }
+
 
 bool DrawMapButton(float dt, bool wanted) {
     static BarState state;
@@ -312,6 +317,12 @@ bool DrawMapButton(float dt, bool wanted) {
         ui.AddRect(UiRect{x + run.x, y + run.y, static_cast<float>(run.n), 1.0f}, Alpha(lit, a));
     }
     if (!sunk) ui.AddRect(UiRect{x + 1.0f, y + kH, kW - 2.0f, 1.0f}, UiColor{0, 0, 0, 0.6f * a});
+    if (s_mapGlow) {
+        const float pulse = 0.5f + 0.5f * std::sin(state.time * 3.6f);
+        ui.AddRect(UiRect{x, y, kW, kH}, UiColor{1.0f, 0.74f, 0.20f, (0.08f + 0.22f * pulse) * a});
+        ui.AddRectOutline(UiRect{x - 2.0f, y - 2.0f, kW + 4.0f, kH + 4.0f}, UiColor{1.0f, 0.80f, 0.30f, (0.45f + 0.55f * pulse) * a}, 1.0f);
+    }
+
 
     const float ty = y + 4.0f;
     const std::string key = "SPACE";

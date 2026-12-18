@@ -7698,7 +7698,7 @@
               ],
               "primitive": "Empty",
               "rotation": [
-                0.000009999999747378752,
+                9.999999747378752e-06,
                 -180,
                 -180
               ],
@@ -8419,7 +8419,7 @@
                   ],
                   "primitive": "Empty",
                   "rotation": [
-                    0.000009999999747378752,
+                    9.999999747378752e-06,
                     -180,
                     -180
                   ],
@@ -8670,9 +8670,9 @@
           ],
           "primitive": "Empty",
           "rotation": [
-            0.000009999999747378752,
+            9.999999747378752e-06,
             180,
-            -0.000009999999747378752
+            -9.999999747378752e-06
           ],
           "scale": [
             1,
@@ -10729,7 +10729,7 @@
               ],
               "primitive": "Empty",
               "rotation": [
-                0.000009999999747378752,
+                9.999999747378752e-06,
                 180,
                 180
               ],
@@ -11450,7 +11450,7 @@
                   ],
                   "primitive": "Empty",
                   "rotation": [
-                    0.000009999999747378752,
+                    9.999999747378752e-06,
                     180,
                     180
                   ],
@@ -12713,7 +12713,7 @@
                   "mesh": "Assets/Meshes/mapa2/p_Extremo_Capsula.strmesh",
                   "name": "Extremo_Der.Capsula.12",
                   "position": [
-                    0.000009999999747378752,
+                    9.999999747378752e-06,
                     0,
                     12.5
                   ],
@@ -13141,9 +13141,9 @@
           ],
           "primitive": "Empty",
           "rotation": [
-            0.000009999999747378752,
+            9.999999747378752e-06,
             180,
-            -0.000009999999747378752
+            -9.999999747378752e-06
           ],
           "scale": [
             1,
@@ -16806,7 +16806,7 @@
               ],
               "primitive": "Empty",
               "rotation": [
-                0.000009999999747378752,
+                9.999999747378752e-06,
                 180,
                 180
               ],
@@ -17446,7 +17446,7 @@
               ],
               "primitive": "Empty",
               "rotation": [
-                0.000009999999747378752,
+                9.999999747378752e-06,
                 180,
                 180
               ],
@@ -18811,7 +18811,7 @@
                           ],
                           "primitive": "Empty",
                           "rotation": [
-                            0.000009999999747378752,
+                            9.999999747378752e-06,
                             180,
                             180
                           ],
@@ -19489,7 +19489,7 @@
                   ],
                   "primitive": "Empty",
                   "rotation": [
-                    0.000009999999747378752,
+                    9.999999747378752e-06,
                     180,
                     180
                   ],
@@ -20119,7 +20119,7 @@
               ],
               "primitive": "Empty",
               "rotation": [
-                0.000009999999747378752,
+                9.999999747378752e-06,
                 180,
                 180
               ],
@@ -20907,7 +20907,7 @@
               ],
               "primitive": "Empty",
               "rotation": [
-                0.000009999999747378752,
+                9.999999747378752e-06,
                 180,
                 180
               ],
@@ -22272,7 +22272,7 @@
                           ],
                           "primitive": "Empty",
                           "rotation": [
-                            0.000009999999747378752,
+                            9.999999747378752e-06,
                             180,
                             180
                           ],
@@ -22950,7 +22950,7 @@
                   ],
                   "primitive": "Empty",
                   "rotation": [
-                    0.000009999999747378752,
+                    9.999999747378752e-06,
                     180,
                     180
                   ],
@@ -23759,7 +23759,7 @@
           ]
         },
         {
-          "active": true,
+          "active": false,
           "children": [],
           "faceCulling": true,
           "mesh": "Assets/Meshes/mapa2/p_Compuerta_Emergencia.strmesh",
@@ -27639,6 +27639,174 @@
               "name": "cromo"
             }
           ]
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "name": "Compuerta_Hoja",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "rotation": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "scale": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "staticForLighting": false,
+          "primitive": "Empty",
+          "mesh": "Assets/Meshes/mapa2/p_Compuerta_Hoja.strmesh",
+          "castShadows": true,
+          "submeshMaterials": [
+            {
+              "material": "Assets/Materials/mapa2/compuerta.strmat",
+              "name": "compuerta"
+            },
+            {
+              "material": "Assets/Materials/mapa2/casco.strmat",
+              "name": "casco"
+            },
+            {
+              "material": "Assets/Materials/mapa2/casco_osc.strmat",
+              "name": "casco_osc"
+            },
+            {
+              "material": "Assets/Materials/mapa2/vidrio_azul.strmat",
+              "name": "vidrio_azul"
+            },
+            {
+              "material": "Assets/Materials/mapa2/led_rojo.strmat",
+              "name": "led_rojo"
+            }
+          ]
+        },
+        {
+          "active": true,
+          "castShadows": false,
+          "children": [],
+          "faceCulling": true,
+          "name": "Compuerta_Ranura",
+          "position": [
+            0.67,
+            -0.24,
+            -12.935
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "staticForLighting": false,
+          "primitive": "Empty",
+          "mesh": "Assets/Meshes/mapa2/p_Compuerta_Ranura.strmesh",
+          "submeshMaterials": [
+            {
+              "material": "Assets/Materials/mapa2/casco.strmat",
+              "name": "casco"
+            },
+            {
+              "material": "Assets/Materials/mapa2/casco_osc.strmat",
+              "name": "casco_osc"
+            },
+            {
+              "material": "Assets/Materials/mapa2/cromo.strmat",
+              "name": "cromo"
+            },
+            {
+              "material": "Assets/Materials/mapa2/negro.strmat",
+              "name": "negro"
+            },
+            {
+              "material": "Assets/Materials/mapa2/led_ambar.strmat",
+              "name": "led_ambar"
+            },
+            {
+              "material": "Assets/Materials/mapa2/esfera.strmat",
+              "name": "esfera"
+            }
+          ]
+        },
+        {
+          "active": true,
+          "castShadows": false,
+          "children": [],
+          "faceCulling": true,
+          "material": "Assets/Materials/mapa2/led_rojo.strmat",
+          "name": "Compuerta_Luz",
+          "position": [
+            0.67,
+            0.03,
+            -12.94
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            2,
+            2,
+            2
+          ],
+          "staticForLighting": false,
+          "mesh": "Assets/Meshes/mapa2/p_Compuerta_Lampara.strmesh",
+          "submeshMaterials": [
+            {
+              "material": "Assets/Materials/mapa2/cromo.strmat",
+              "name": "cromo"
+            }
+          ]
+        },
+        {
+          "active": true,
+          "children": [],
+          "faceCulling": true,
+          "mesh": "Assets/Meshes/mapa2/p_M_vpalanca.strmesh",
+          "name": "Compuerta_Palanca",
+          "position": [
+            0.67,
+            -0.4,
+            -12.926
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            -90.0,
+            180.0,
+            0.0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "staticForLighting": false,
+          "submeshMaterials": [
+            {
+              "material": "Assets/Materials/mapa2/goma.strmat",
+              "name": "goma"
+            },
+            {
+              "material": "Assets/Materials/mapa2/cromo.strmat",
+              "name": "cromo"
+            },
+            {
+              "material": "Assets/Materials/mapa2/rojo.strmat",
+              "name": "rojo"
+            }
+          ]
         }
       ],
       "faceCulling": true,
@@ -27749,7 +27917,7 @@
           "staticForLighting": false,
           "submeshMaterials": [
             {
-              "material": "Assets/Materials/mapa2/pantalla_negra.strmat",
+              "material": "Assets/Materials/Screen.strmat",
               "name": "pantalla_negra"
             }
           ]
@@ -32406,6 +32574,34 @@
                 "FocusTarget"
               ],
               "staticForLighting": false
+            },
+            {
+              "active": true,
+              "castShadows": false,
+              "children": [],
+              "faceCulling": true,
+              "material": "Assets/Materials/mapa2/foco_fantasma.strmat",
+              "name": "Compuerta",
+              "position": [
+                0.15,
+                -0.1,
+                -12.9
+              ],
+              "primitive": "Cube",
+              "rotation": [
+                0,
+                180,
+                0
+              ],
+              "scale": [
+                1.4,
+                1.35,
+                0.16
+              ],
+              "staticForLighting": false,
+              "scripts": [
+                "FocusTarget"
+              ]
             }
           ],
           "faceCulling": true,

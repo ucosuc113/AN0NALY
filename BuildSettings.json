@@ -39,7 +39,7 @@
   "input": {
     "cursor": "visible"
   },
-  "platform": "android",
+  "platform": "web",
   "product": {
     "company": "",
     "copyright": "",

@@ -8,6 +8,7 @@
 #include "Engine/UI/UiService.h"
 
 #include <vector>
+#include <cmath>
 
 using namespace strace;
 
@@ -38,10 +39,10 @@ void SetHovered(GameObject* node, Interactable* target) {
     state.hovered = node;
     if (target) target->OnPointerEnter();
 }
-Interactable* FirstInteractable(const Ray& ray, GameObject*& outNode, RaycastHit& outHit) {
+Interactable* FirstInteractable(const Ray& ray, GameObject*& outNode, RaycastHit& outHit, bool precise = true) {
     RaycastOptions options;
     options.maxDistance = kPickDistance;
-    options.trianglePrecision = true;
+    options.trianglePrecision = precise;
 
     std::vector<RaycastHit> hits;
     SceneService::RaycastAll(ray, hits, options);
@@ -69,7 +70,7 @@ Interactable* FirstInteractable(const Ray& ray, GameObject*& outNode, RaycastHit
     return nullptr;
 }
 
-} // namespace
+}
 
 namespace {
 bool g_blocked = false;
@@ -86,10 +87,6 @@ void Pointer::Update(const GameObject* camera, float originY, float height) {
     InputActions& input = InputService::Actions();
     const bool held = input.CurrentFrame().MouseButtonDown(MouseButton::Left);
 
-    // Soltar el arrastre no depende de que el cursor siga dentro ni de que
-    // haya camara: si el boton ya no esta apretado, la palanca encaja. Sin
-    // esto, sacar el raton del panel con el boton apretado dejaria una palanca
-    // pegada al puntero para siempre.
     if (state.draggingNode && !held) {
         if (Interactable* dragged = Dragged(state)) dragged->OnDragEnd();
         state.draggingNode = nullptr;
@@ -108,15 +105,9 @@ void Pointer::Update(const GameObject* camera, float originY, float height) {
     const float h = height > 0.0f ? height : UiService::Height() - originY;
     if (w <= 0.0f || h <= 0.0f) return;
 
-    // El cursor, en coordenadas DE ESE RECTANGULO. Es el `pos - pane_top()` del
-    // original, y es la mitad de lo que hace que un clic en la franja acierte:
-    // la otra mitad es que la matriz de abajo sea la de esa camara.
     const float cursorX = input.CursorX();
     const float cursorY = input.CursorY() - originY;
 
-    // La MISMA matriz con la que se dibujo el viewport. Ver el comentario de
-    // ScreenPointToRay: si no es la misma, el clic agarra lo de al lado y
-    // parece un problema de precision.
     const DirectX::XMMATRIX viewProj = ComputeGameCameraView(*camera) *
                                        ComputeGameCameraProjection(*camera->camera, ProjectType::Project3D,
                                                                    w / h);
@@ -126,20 +117,58 @@ void Pointer::Update(const GameObject* camera, float originY, float height) {
     state.lastRay = ray;
     state.hadRay = true;
 
-    // Con un arrastre en curso no hay hover ni picking: el puntero es del que
-    // lo agarro hasta que lo suelte.
+
     if (state.draggingNode) {
         if (Interactable* dragged = Dragged(state)) {
             dragged->OnDrag(ray);
         } else {
-            state.draggingNode = nullptr; // se murio con el arrastre agarrado
+            state.draggingNode = nullptr;
         }
         return;
     }
 
     GameObject* node = nullptr;
     RaycastHit hit{};
-    Interactable* target = FirstInteractable(ray, node, hit);
+    static float s_lastX = -1.0e9f;
+    static float s_lastY = -1.0e9f;
+    static int s_since = 1000;
+    static GameObject* s_node = nullptr;
+    static RaycastHit s_hit{};
+    Interactable* target = nullptr;
+    const bool still = std::fabs(cursorX - s_lastX) < 0.5f && std::fabs(cursorY - s_lastY) < 0.5f && s_since < 12;
+    if (still && (!s_node || GameWorld::Find(s_node))) {
+        ++s_since;
+        node = s_node;
+        hit = s_hit;
+        target = node ? GameWorld::Find(node) : nullptr;
+    } else {
+        target = FirstInteractable(ray, node, hit);
+        if (!target) {
+            static const float kRings[] = {5.0f, 10.0f};
+            static const float kDirs[][2] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {0.7f, 0.7f}, {-0.7f, 0.7f}, {0.7f, -0.7f}, {-0.7f, -0.7f}};
+            for (const float radius : kRings) {
+                for (const auto& dir : kDirs) {
+                    Ray near;
+                    if (!ScreenPointToRay(cursorX + dir[0] * radius, cursorY + dir[1] * radius, w, h, viewProj, near)) continue;
+                    GameObject* nearNode = nullptr;
+                    RaycastHit nearHit{};
+                    Interactable* found = FirstInteractable(near, nearNode, nearHit, false);
+                    if (found && found->InteractEnabled()) {
+                        target = found;
+                        node = nearNode;
+                        hit = nearHit;
+                        break;
+                    }
+                }
+                if (target) break;
+            }
+        }
+        s_lastX = cursorX;
+        s_lastY = cursorY;
+        s_since = 0;
+        s_node = node;
+        s_hit = hit;
+    }
     if (target && !target->InteractEnabled()) {
         // Apagado: sigue tapando el rayo (por eso no se busca detras), pero no
         // se ilumina ni responde.

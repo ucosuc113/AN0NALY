@@ -5,6 +5,7 @@
 #include "../../Services/GameFlow.h"
 #include "../../Services/Sfx.h"
 #include "../../Services/ViewTravel.h"
+#include "Fase1.h"
 #include "../../Services/Views.h"
 
 #include "Engine/Input/InputService.h"
@@ -113,6 +114,7 @@ inline int FindSpot(const std::string& id) {
     return -1;
 }
 
+inline const std::string& GuidePlace() { return anomaly::fase1::GuidePlace(); }
 inline bool IsPlace(const std::string& view) { return FindSpot(view) >= 0; }
 
 inline bool IsOpen() { return St().open; }
@@ -185,6 +187,9 @@ inline void Draw(float dt) {
     const UiColor violet = accent::Slot();
     const UiColor ink{0.02f, 0.04f, 0.06f, 1.0f};
     auto tint = [&](const UiColor& c, float k, float al) { return UiColor{c.r, c.g, c.b, c.a * k * al}; };
+    const int target = FindSpot(GuidePlace());
+    const float gpulse = 0.5f + 0.5f * std::sin(s.time * 3.6f);
+    const UiColor goldLine{1.0f, 0.80f, 0.30f, 1.0f};
     auto inside = [&](float x, float y, float w, float h) { return cx >= x && cx < x + w && cy >= y && cy < y + h; };
 
     ui.AddRect(UiRect{0.0f, 0.0f, W, H}, UiColor{0.01f, 0.02f, 0.035f, 0.9f * backdrop});
@@ -241,6 +246,10 @@ inline void Draw(float dt) {
         const float y1 = Y(b.z0);
         const bool selected = b.group == s.group;
         const bool hovered = b.group == hoverGroup;
+        if (target >= 0 && kSpots[target].group == b.group) {
+            ui.AddRect(UiRect{x0, y0, x1 - x0 + 1.0f, y1 - y0 + 1.0f}, tint(goldLine, 0.10f + 0.22f * gpulse, midFade));
+            ui.AddRectOutline(UiRect{x0, y0, x1 - x0 + 1.0f, y1 - y0 + 1.0f}, tint(goldLine, 0.45f + 0.55f * gpulse, midFade), 1.0f);
+        }
         if (selected) {
             ui.AddRect(UiRect{x0, y0, x1 - x0 + 1.0f, y1 - y0 + 1.0f}, tint(ice, 0.12f, midFade));
             ui.AddRectOutline(UiRect{x0, y0, x1 - x0 + 1.0f, y1 - y0 + 1.0f}, tint(white, 1.0f, midFade), 1.0f);
@@ -293,6 +302,7 @@ inline void Draw(float dt) {
                 }
             }
         }
+        if (i == target) ui.AddRectOutline(UiRect{px - 5.0f, py - 5.0f, 11.0f, 11.0f}, tint(goldLine, 0.45f + 0.55f * gpulse, midFade), 1.0f);
         if (i == hoverSpot) ui.AddRectOutline(UiRect{px - 4.0f, py - 4.0f, 9.0f, 9.0f}, tint(white, 1.0f, midFade), 1.0f);
         if (i == cur) {
             const float pulse = 0.5f + 0.5f * std::sin(s.time * 5.0f);
@@ -317,7 +327,11 @@ inline void Draw(float dt) {
         const float by = listY + static_cast<float>(k / 2) * 15.0f + botOff;
         ++k;
         const bool hovered = i == hoverSpot;
-        const UiColor frame = i == cur ? violet : UiColor{0.7f, 0.74f, 0.8f, 1.0f};
+        UiColor frame = i == cur ? violet : UiColor{0.7f, 0.74f, 0.8f, 1.0f};
+        if (i == target) {
+            frame = UiColor{1.0f, 0.74f + 0.1f * gpulse, 0.2f + 0.2f * gpulse, 1.0f};
+            ui.AddRectOutline(UiRect{bx - 2.0f, by - 2.0f, kColW + 4.0f, 17.0f}, tint(goldLine, 0.3f + 0.7f * gpulse, bot), 1.0f);
+        }
         if (hovered) {
             ui.AddRect(UiRect{bx, by, kColW, 13.0f}, tint(frame, 1.0f, bot));
         } else {

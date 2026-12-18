@@ -1,5 +1,6 @@
 #include "Mapa2.h"
 #include "FocusNav.h"
+#include "Fase1.h"
 
 #include "../../Services/Accent.h"
 
@@ -62,7 +63,6 @@ public:
 
         InputActions& input = InputService::Actions();
         input.BindMouseButton("pointer_click", MouseButton::Left);
-        input.BindKey("view_back", Key::Escape);
         input.BindKey("view_back", Key::Backspace);
         input.BindKey("view_back", Key::Space);
         input.BindKey("map_toggle", Key::Space);
@@ -83,6 +83,7 @@ public:
         focusnav::InstallStrips();
 
         CutPower();
+        fase1::Init();
         StartCoroutine(Enter(), gameObject);
         Log::Info(L"[i2] instalacion II arrancada");
     }
@@ -91,6 +92,7 @@ public:
         if (m_hum) Sfx::Stop(m_hum);
         m_hum = 0;
         mapa2::Reset();
+        fase1::Shutdown();
         accent::UseOrange();
         SplitView::Reset();
         Pointer::Clear();
@@ -104,6 +106,7 @@ public:
         Sfx::Update();
         ApplyLamps();
         mapa2::Tick();
+        fase1::Update(dt);
 
         InputActions& input = InputService::Actions();
         const bool paused = GameFlow::Paused();

@@ -1,0 +1,14 @@
+#pragma once
+
+#include "Engine/Audio/AudioMixer.h"
+
+namespace anomaly::sfxfile {
+
+void Play(const char* name, float volumeDb = 0.0f);
+strace::VoiceId Loop(const char* name, float volumeDb = 0.0f);
+void Stop(strace::VoiceId voice);
+void Volume(strace::VoiceId voice, float volumeDb);
+int Loaded();
+int Missing();
+
+}

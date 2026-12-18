@@ -4,6 +4,7 @@
 #include "../Services/Settings.h"
 #include "../Services/Sfx.h"
 #include "../Services/Views.h"
+#include "facility2/Fase1.h"
 #include "../Services/Accent.h"
 
 #include "Engine/Audio/AudioMixer.h"
@@ -350,8 +351,8 @@ private:
         const bool live = m_step == Step::Idle;
 
         if (m_step != Step::Grow) DrawBody(ui, ox, oy, pw, ph, body);
+        if (m_step != Step::Grow && m_page == Page::Main) DrawObjective(ui, oy + ph + 6, body);
 
-        // Botones: 47/61/75 en MAIN, 60/76 en CONFIRM, 113 en SETTINGS.
         const std::vector<Item> items = Items();
         const Item* pressed = nullptr;
         for (size_t i = 0; i < items.size() && m_step != Step::Grow; ++i) {
@@ -369,6 +370,7 @@ private:
             else if (id == "menu") SetPage(Page::Confirm);
             else if (id == "back" || id == "cancel") SetPage(Page::Main);
             else if (id == "confirm") {
+                GameFlow::SelectFacility(anomaly::fase1::Active() ? 2 : 1);
                 m_loaded = false;
                 Begin(Step::Leaving);
             }
@@ -448,7 +450,36 @@ private:
         return clicked;
     }
 
-    // Lo que cambia con la pagina: subtitulo, aviso, ajustes y pie.
+    void DrawObjective(UiDrawList& ui, int top, float reveal) {
+        const std::string& title = anomaly::fase1::ObjectiveTitle();
+        if (title.empty() || reveal <= 0.0f) return;
+        const std::string& body = anomaly::fase1::ObjectiveText();
+        std::vector<std::string> lines;
+        size_t at = 0;
+        while (at < body.size()) {
+            size_t end = std::min(body.size(), at + 56);
+            if (end < body.size()) {
+                const size_t space = body.rfind(' ', end);
+                if (space != std::string::npos && space > at) end = space;
+            }
+            lines.push_back(body.substr(at, end - at));
+            at = end;
+            while (at < body.size() && body[at] == ' ') ++at;
+        }
+        const int pw = 310;
+        const int ph = 22 + (int)lines.size() * 9;
+        const int x = ((int)UiService::Width() - pw) / 2;
+        const UiColor gold{1.0f, 0.80f, 0.30f, 1.0f};
+        ui.AddRect(UiRect{(float)x, (float)top, (float)pw, (float)ph}, UiColor{0.02f, 0.03f, 0.05f, 0.85f * reveal});
+        ui.AddRect(UiRect{(float)x, (float)top, (float)pw, 1.0f}, UiColor{gold.r, gold.g, gold.b, reveal});
+        ui.AddText((float)x + 6.0f, (float)top + 5.0f, title, UiColor{gold.r, gold.g, gold.b, reveal}, 1);
+        int y = top + 17;
+        for (const std::string& line : lines) {
+            ui.AddText((float)x + 6.0f, (float)y, line, UiColor{0.92f, 0.94f, 0.98f, reveal}, 1);
+            y += 9;
+        }
+    }
+
     void DrawBody(UiDrawList& ui, int ox, int oy, int pw, int ph, float reveal) {
         const int y = oy + 29;
         if (m_page == Page::Settings) {
