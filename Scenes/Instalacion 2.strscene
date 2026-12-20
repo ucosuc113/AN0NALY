@@ -33031,6 +33031,414 @@
             1
           ],
           "staticForLighting": false
+        },
+        {
+          "active": true,
+          "faceCulling": true,
+          "name": "Mesa_Encendido",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "staticForLighting": false,
+          "children": [
+            {
+              "active": true,
+              "castShadows": false,
+              "faceCulling": true,
+              "material": "Assets/Materials/mapa2/foco_fantasma.strmat",
+              "name": "Pantalla_Colision",
+              "position": [
+                0,
+                -0.2965799868106842,
+                -2.3554799556732178
+              ],
+              "primitive": "Cube",
+              "rotation": [
+                69.4,
+                0,
+                0
+              ],
+              "scale": [
+                0.86,
+                0.22,
+                0.12
+              ],
+              "scripts": [
+                "FocusTarget"
+              ],
+              "staticForLighting": false
+            }
+          ]
+        },
+        {
+          "active": true,
+          "faceCulling": true,
+          "name": "Mesa_Refri",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "staticForLighting": false,
+          "children": [
+            {
+              "active": true,
+              "castShadows": false,
+              "faceCulling": true,
+              "material": "Assets/Materials/mapa2/foco_fantasma.strmat",
+              "name": "Pantalla_Mesa_Refri",
+              "position": [
+                -1.4500000476837158,
+                -0.2965799868106842,
+                -2.3554799556732178
+              ],
+              "primitive": "Cube",
+              "rotation": [
+                69.4,
+                0,
+                0
+              ],
+              "scale": [
+                0.62,
+                0.22,
+                0.12
+              ],
+              "scripts": [
+                "FocusTarget"
+              ],
+              "staticForLighting": false
+            }
+          ]
+        },
+        {
+          "active": true,
+          "faceCulling": true,
+          "name": "Mesa_Potencia",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "staticForLighting": false,
+          "children": [
+            {
+              "active": true,
+              "castShadows": false,
+              "faceCulling": true,
+              "material": "Assets/Materials/mapa2/foco_fantasma.strmat",
+              "name": "Pantalla_Mesa_Potencia",
+              "position": [
+                1.4500000476837158,
+                -0.2965799868106842,
+                -2.3554799556732178
+              ],
+              "primitive": "Cube",
+              "rotation": [
+                69.4,
+                0,
+                0
+              ],
+              "scale": [
+                0.62,
+                0.22,
+                0.12
+              ],
+              "scripts": [
+                "FocusTarget"
+              ],
+              "staticForLighting": false
+            }
+          ]
+        },
+        {
+          "active": true,
+          "faceCulling": true,
+          "name": "Bomba1",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "staticForLighting": false,
+          "children": [
+            {
+              "active": true,
+              "castShadows": false,
+              "faceCulling": true,
+              "material": "Assets/Materials/mapa2/foco_fantasma.strmat",
+              "name": "Pantalla_Bomba1",
+              "position": [
+                51.349998474121094,
+                -0.3325499892234802,
+                3.5782299041748047
+              ],
+              "primitive": "Cube",
+              "rotation": [
+                72.7,
+                0,
+                0
+              ],
+              "scale": [
+                0.66,
+                0.21,
+                0.12
+              ],
+              "scripts": [
+                "FocusTarget"
+              ],
+              "staticForLighting": false
+            }
+          ]
+        },
+        {
+          "active": true,
+          "faceCulling": true,
+          "name": "Bomba2",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "staticForLighting": false,
+          "children": [
+            {
+              "active": true,
+              "castShadows": false,
+              "faceCulling": true,
+              "material": "Assets/Materials/mapa2/foco_fantasma.strmat",
+              "name": "Pantalla_Bomba2",
+              "position": [
+                52.599998474121094,
+                -0.3325499892234802,
+                3.5782299041748047
+              ],
+              "primitive": "Cube",
+              "rotation": [
+                72.7,
+                0,
+                0
+              ],
+              "scale": [
+                0.66,
+                0.21,
+                0.12
+              ],
+              "scripts": [
+                "FocusTarget"
+              ],
+              "staticForLighting": false
+            }
+          ]
+        },
+        {
+          "active": true,
+          "faceCulling": true,
+          "name": "Bomba3",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "staticForLighting": false,
+          "children": [
+            {
+              "active": true,
+              "castShadows": false,
+              "faceCulling": true,
+              "material": "Assets/Materials/mapa2/foco_fantasma.strmat",
+              "name": "Pantalla_Bomba3",
+              "position": [
+                53.849998474121094,
+                -0.3325499892234802,
+                3.5782299041748047
+              ],
+              "primitive": "Cube",
+              "rotation": [
+                72.7,
+                0,
+                0
+              ],
+              "scale": [
+                0.66,
+                0.21,
+                0.12
+              ],
+              "scripts": [
+                "FocusTarget"
+              ],
+              "staticForLighting": false
+            }
+          ]
+        },
+        {
+          "active": true,
+          "faceCulling": true,
+          "name": "Bomba4",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "staticForLighting": false,
+          "children": [
+            {
+              "active": true,
+              "castShadows": false,
+              "faceCulling": true,
+              "material": "Assets/Materials/mapa2/foco_fantasma.strmat",
+              "name": "Pantalla_Bomba4",
+              "position": [
+                55.099998474121094,
+                -0.3325499892234802,
+                3.5782299041748047
+              ],
+              "primitive": "Cube",
+              "rotation": [
+                72.7,
+                0,
+                0
+              ],
+              "scale": [
+                0.66,
+                0.21,
+                0.12
+              ],
+              "scripts": [
+                "FocusTarget"
+              ],
+              "staticForLighting": false
+            }
+          ]
+        },
+        {
+          "active": true,
+          "faceCulling": true,
+          "name": "Imanes_Descarga",
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "primitive": "Empty",
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "staticForLighting": false,
+          "children": [
+            {
+              "active": true,
+              "castShadows": false,
+              "faceCulling": true,
+              "material": "Assets/Materials/mapa2/foco_fantasma.strmat",
+              "name": "Pantalla_Imanes",
+              "position": [
+                2.3529999256134033,
+                0.30000001192092896,
+                -7.070000171661377
+              ],
+              "primitive": "Cube",
+              "rotation": [
+                0,
+                90,
+                0
+              ],
+              "scale": [
+                0.72,
+                0.32,
+                0.12
+              ],
+              "scripts": [
+                "FocusTarget"
+              ],
+              "staticForLighting": false
+            }
+          ]
         }
       ],
       "faceCulling": true,

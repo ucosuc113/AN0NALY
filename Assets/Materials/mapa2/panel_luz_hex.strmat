@@ -1,0 +1,21 @@
+{
+  "name": "panel_luz_hex",
+  "type": "shader",
+  "surface": "opaque",
+  "albedo": [1.0, 1.0, 1.0, 1.0],
+  "specular": [0, 0, 0],
+  "shininess": 8.0,
+  "emissive": [2.0, 2.0, 2.0],
+  "metallic": 0.1,
+  "roughness": 0.5,
+  "specularLevel": 0.5,
+  "albedoTexture": "Assets/Textures/mapa2/hex_luz_albedo.png",
+  "maps": {
+    "emission": "Assets/Textures/mapa2/hex_luz_emision.png"
+  },
+  "shader": "Assets/Shaders/HexPanel.hlsl",
+  "userParams": [
+    [0.0, -35.0, 35.0, 0.3],
+    [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]
+  ]
+}

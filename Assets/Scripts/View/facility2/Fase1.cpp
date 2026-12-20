@@ -1,6 +1,9 @@
 #include "Fase1.h"
 #include "FocusNav.h"
 #include "Mapa2.h"
+#include "Fase2.h"
+#include "Chip.h"
+#include "Pantallas.h"
 
 #include "../../Services/GameFlow.h"
 #include "../../Services/GameWorld.h"
@@ -12,7 +15,7 @@
 #include "../../Services/TransformMath.h"
 #include "../../Services/Views.h"
 #include "../../Services/ViewTravel.h"
-
+#include "../../Services/GhostFrame.h"
 #include "Engine/Diagnostics/Log.h"
 #include "Engine/Project.h"
 #include "Engine/Rendering/Camera.h"
@@ -166,8 +169,12 @@ constexpr float kScale = 8.0f;
 
 SceneRun g_scene;
 float g_scale = 1.0f;
+float g_skip = 1.0f;
+int g_skipStep = -1;
+float g_skipTime = 0.0f;
 float g_wantVacuum = 0.0f;
 float g_tempWatch = 0.0f;
+float g_magnetHeat = 0.0f;
 GameObject* g_lamp = nullptr;
 GameObject* g_portal = nullptr;
 float g_clock = 0.0f;
@@ -197,9 +204,19 @@ void StopLoop(VoiceId& voice) {
     voice = kInvalidVoice;
 }
 
-bool Running(int pump) { return g_sim.pump[pump] && g_sim.blade[1] && g_sim.cut && !g_sim.tripped[pump]; }
+bool GridUp() { return g_sim.blade[2]; }
+
+bool Running(int pump) {
+    return g_sim.pump[pump] && g_sim.blade[1] && g_sim.blade[2] && g_sim.cut && !g_sim.tripped[pump];
+}
 
 int BladesClosed() { return int(g_sim.blade[0]) + int(g_sim.blade[1]) + int(g_sim.blade[2]); }
+
+bool Holding() {
+    const Sim& s = g_sim;
+    return s.blade[1] && s.blade[2] && s.cut && s.cryo[0] && s.cryo[1] && s.valve[2] && s.helio == 3 && Running(2) && Running(3) &&
+           s.flow[2] >= 2 && s.flow[3] >= 2 && s.vacuum >= kVacuumTotal - 0.5f;
+}
 
 void Beep(bool fast) { sfxfile::Play(fast ? "beep_warn_rapido" : "beep_warn", -14.0f); }
 
@@ -207,7 +224,11 @@ void SetBlade(int i, bool closed) {
     if (g_sim.blade[i] == closed) return;
     g_sim.blade[i] = closed;
     sfxfile::Play(closed ? "cuchilla_cierra" : "cuchilla_abre", -4.0f);
-    Say(std::string("Power line ") + std::to_string(i + 1) + (closed ? " connected" : " disconnected"), closed);
+    if (i == 2) {
+        Say(closed ? "Grid restored" : "Grid down: everything is off", closed);
+    } else {
+        Say(std::string("Power line ") + std::to_string(i + 1) + (closed ? " connected" : " disconnected"), closed);
+    }
     Log::Info(L"[f1] cuchilla " + std::to_wstring(i + 1) + (closed ? L" cerrada" : L" abierta"));
 }
 
@@ -322,7 +343,7 @@ float PressureOf(float v) {
 
 void UpdateVacuum(float dt) {
     Sim& s = g_sim;
-    const bool powered = s.blade[0] && s.cut && s.vacuumSwitch;
+    const bool powered = s.blade[0] && s.blade[2] && s.cut && s.vacuumSwitch;
     if (!powered) {
         if (s.vacuum > 0.0f) s.vacuum = std::max(0.0f, s.vacuum - 3.0f * dt);
         if (s.vacuum < kVacuumTotal - 0.5f && s.lamp1) {
@@ -384,12 +405,16 @@ void UpdateCryo(float dt) {
     Sim& s = g_sim;
     if (s.done) {
         s.cooling = false;
+        const bool holding = Holding();
+        const float goal = holding ? 1.9f + g_magnetHeat : 300.0f;
+        const float rate = holding ? 0.12f : 0.0002f;
+        s.temp += (goal - s.temp) * (1.0f - std::exp(-dt * rate));
         return;
     }
     const int d = s.helio;
     bool ok = false;
     float f = 0.0f;
-    if (s.blade[1] && s.cut && s.cryo[0] && s.cryo[1] && s.lamp1 && d > 0) {
+    if (s.blade[1] && s.blade[2] && s.cut && s.cryo[0] && s.cryo[1] && s.lamp1 && d > 0) {
         if (d == 1) {
             ok = s.valve[0] && (Running(0) || Running(1));
             f = (Running(0) ? s.flow[0] : 0) + (Running(1) ? s.flow[1] : 0);
@@ -674,7 +699,7 @@ void BindGeneric() {
     for (const auto& child : root->children) {
         if (!child || child->meshPath.empty()) continue;
         const std::string name = child->name;
-        if (g_bound.count(name) || name.rfind("Compuerta", 0) == 0) continue;
+        if (g_bound.count(name) || name.rfind("Compuerta", 0) == 0 || fase2::Owns(name)) continue;
         const std::string mesh = WideToUtf8(child->meshPath);
         const bool table = name.rfind("Mesa_", 0) == 0 || name.rfind("Fase", 0) == 0 || name.rfind("Haz_", 0) == 0 ||
                            name.rfind("Disparo", 0) == 0;
@@ -782,7 +807,7 @@ void BuildControls() {
         SetVacuumSwitch(v == 1);
         return true;
     });
-    Bind("Compuerta_Palanca", Kind::Lever, 1, 0.18f, [&s] { return s.gate ? 0 : 1; }, [](int v) {
+    Bind("Compuerta_Palanca", Kind::Lever, 1, 0.32f, [&s] { return s.gate ? 0 : 1; }, [](int v) {
         SetGate(v == 0);
         return true;
     });
@@ -827,13 +852,49 @@ void BuildControls() {
     g_portal = FindByPath(SceneService::MutableRoots(), "Visibilidad/Abertura_Puerta_Emergencia");
     if (GameObject* leaf = Mando("Compuerta_Hoja")) {
         const float baseY = leaf->transform.position[1];
-        auto shown = std::make_shared<float>(1.0f);
-        g_animators.push_back([leaf, baseY, shown, &s](float dt) {
+        struct Door {
+            float pos = 1.0f;
+            float vel = 0.0f;
+            float prevGoal = 1.0f;
+            bool falling = false;
+        };
+        auto door = std::make_shared<Door>();
+        g_animators.push_back([leaf, baseY, door, &s](float dt) {
             const float goal = s.gate ? 1.0f : 0.0f;
-            *shown += (goal - *shown) * (1.0f - std::exp(-5.0f * dt));
-            leaf->transform.position[1] = baseY + kDoorTravel * *shown;
-            leaf->active = *shown < 0.98f;
-            if (g_portal) g_portal->active = *shown > 0.02f;
+            Door& d = *door;
+            if (goal > 0.5f) {
+                // Subir es un motor: suave y sin rebote.
+                d.falling = false;
+                d.vel = 0.0f;
+                d.pos += (1.0f - d.pos) * (1.0f - std::exp(-5.0f * dt));
+            } else {
+                // Bajar es caer: sale con un empujon ligero (ease in), acelera con la gravedad y
+                // al llegar al suelo choca fuerte, rebota un poco y vuelve a caer, cada vez con
+                // menos fuerza hasta quedarse quieta. Unidades: recorrido completo = 1.
+                if (d.prevGoal > 0.5f && d.pos > 0.0f) {
+                    d.falling = true;
+                    d.vel = -0.6f;
+                }
+                if (d.falling) {
+                    d.vel -= 16.0f * dt;
+                    d.pos += d.vel * dt;
+                    if (d.pos <= 0.0f) {
+                        d.pos = 0.0f;
+                        const float hit = -d.vel;
+                        if (hit > 0.5f) {
+                            d.vel = hit * 0.28f;
+                            Views::Shake(0.004f + 0.018f * std::min(hit / 5.5f, 1.0f), 0.2f + 0.3f * std::min(hit / 5.5f, 1.0f));
+                        } else {
+                            d.vel = 0.0f;
+                            d.falling = false;
+                        }
+                    }
+                }
+            }
+            d.prevGoal = goal;
+            leaf->transform.position[1] = baseY + kDoorTravel * d.pos;
+            leaf->active = d.pos < 0.98f;
+            if (g_portal) g_portal->active = d.pos > 0.02f;
         });
     }
     g_lamp = Mando("Compuerta_Luz");
@@ -845,11 +906,18 @@ void BuildSteps() {
     Sim& s = g_sim;
     g_steps.clear();
 
+    Step grid;
+    grid.title = "RESTORE THE GRID";
+    grid.text = "Everything is dark. In the power room, close the third switch to bring the grid up.";
+    grid.tasks.push_back({"Potencia_Lineas", "Potencia_Cuchilla3", 0.07f, [&s] { return s.blade[2]; }});
+    grid.brief = "Close the third switch";
+    g_steps.push_back(grid);
+
     Step power;
     power.title = "POWER UP";
-    power.text = "Connect power lines 1 and 2 on the desk.";
+    power.text = "The monitors have no signal. In the power room, close switches 1 and 2.";
     for (int i = 0; i < 2; ++i) {
-        power.tasks.push_back({"Mesa_Potencia", "Mesa_Linea" + std::to_string(i + 1), 0.05f, [i, &s] { return s.blade[i]; }});
+        power.tasks.push_back({"Potencia_Lineas", "Potencia_Cuchilla" + std::to_string(i + 1), 0.07f, [i, &s] { return s.blade[i]; }});
     }
     power.brief = "Connect lines 1 and 2";
     g_steps.push_back(power);
@@ -961,6 +1029,7 @@ const char* ZoneName(const std::string& box) {
     if (box == "Mesa_Encendido") return "START-UP";
     if (box == "Compuerta") return "GATE";
     if (box == "Monitor2") return "MONITORS";
+    if (box == "Potencia_Lineas") return "SWITCHES";
     return "";
 }
 
@@ -1060,20 +1129,6 @@ std::string RouteHint(const Task& task) {
     return std::string("Press BACK or the MAP button and go to ") + SpotLabel(group) + ", " + ZoneName(task.box) + " zone";
 }
 
-void Wrap(const std::string& text, size_t width, std::vector<std::string>& out) {
-    size_t at = 0;
-    while (at < text.size()) {
-        size_t end = std::min(text.size(), at + width);
-        if (end < text.size()) {
-            const size_t space = text.rfind(' ', end);
-            if (space != std::string::npos && space > at) end = space;
-        }
-        out.push_back(text.substr(at, end - at));
-        at = end;
-        while (at < text.size() && text[at] == ' ') ++at;
-    }
-}
-
 void UpdateGuide() {
     const int index = CurrentStep();
     const bool finished = index >= static_cast<int>(g_steps.size());
@@ -1099,24 +1154,12 @@ void UpdateGuide() {
     SetMapButtonGlow(!g_place.empty());
 }
 
-void Panel(UiDrawList& ui, float x, float y, const std::vector<std::pair<std::string, UiColor>>& rows, float alpha) {
-    float widest = 0.0f;
-    for (const auto& row : rows) widest = std::max(widest, static_cast<float>(MeasureTextWidth(row.first, 1)));
-    const float boxW = widest + 10.0f;
-    const float boxH = 9.0f * static_cast<float>(rows.size()) + 5.0f;
-    ui.AddRect(UiRect{x, y, boxW, boxH}, UiColor{0.02f, 0.03f, 0.05f, 0.82f * alpha});
-    ui.AddRect(UiRect{x, y, 1.0f, boxH}, UiColor{1.0f, 0.80f, 0.30f, 0.9f * alpha});
-    float ty = y + 3.0f;
-    for (const auto& row : rows) {
-        ui.AddText(x + 5.0f, ty, row.first, UiColor{row.second.r, row.second.g, row.second.b, row.second.a * alpha}, 1);
-        ty += 9.0f;
-    }
-}
-
 void DrawGuide(float dt) {
     if (g_toast.left > 0.0f) g_toast.left -= dt;
     if (g_hintLeft > 0.0f) g_hintLeft -= dt;
     const bool shown = !GameFlow::Paused() && GameFlow::Current() == GameFlow::Stage::Playing && !Views::Cinematic();
+    GameObject* guideOwner = FindByPath(SceneService::MutableRoots(), "Mandos");
+    if (guideOwner) ghost_frame::ShowGuide(*guideOwner, nullptr);
     if (!shown) return;
 
     UiDrawList& ui = UiService::Frame();
@@ -1124,10 +1167,21 @@ void DrawGuide(float dt) {
     const float h = UiService::Height();
     const int index = g_curIndex;
     const bool finished = index >= static_cast<int>(g_steps.size());
-    const Step* step = finished ? nullptr : &g_steps[static_cast<size_t>(index)];
 
     const GameObject* camera = FindActiveCamera(SceneService::Roots());
-    if (g_curTask && camera && camera->camera && !view_travel::Busy() && h > 0.0f) {
+    bool guided = false;
+    if (g_curTask && guideOwner && !view_travel::Busy()) {
+        const GameObject* guideTarget = nullptr;
+        const GameObject* box = focusnav::FindBox(g_curTask->box);
+        const std::string& current = Views::Current();
+        if (current == g_curTask->box) {
+            if (!g_curTask->node.empty()) guideTarget = Mando(g_curTask->node);
+        } else if (box && box->parent && box->parent->name == current) {
+            guideTarget = box;
+        }
+        if (guideTarget) guided = ghost_frame::ShowGuide(*guideOwner, guideTarget);
+    }
+    if (!guided && g_curTask && camera && camera->camera && !view_travel::Busy() && h > 0.0f) {
         const dx::XMMATRIX vp = ComputeGameCameraView(*camera) *
                                 ComputeGameCameraProjection(*camera->camera, ProjectType::Project3D, w / h);
         float x0 = 0, y0 = 0, x1 = 0, y1 = 0;
@@ -1135,53 +1189,21 @@ void DrawGuide(float dt) {
     }
 
     const UiColor gold{1.0f, 0.80f, 0.30f, 1.0f};
-    const UiColor white{0.92f, 0.94f, 0.98f, 1.0f};
     float y = SafeArea::Get().top + 7.0f;
     const float x = 6.0f;
 
-    if (g_hintLeft > 0.0f) {
-        const float alpha = std::min(1.0f, g_hintLeft);
-        std::vector<std::pair<std::string, UiColor>> rows;
-        if (finished) {
-            rows.push_back({"PHASE 1 COMPLETE", gold});
-        } else {
-            rows.push_back({"STEP " + std::to_string(index + 1) + "/" + std::to_string(g_steps.size()), gold});
-            std::vector<std::string> lines;
-            Wrap(step->brief, 30, lines);
-            if (g_curTask) {
-                const std::string route = RouteHint(*g_curTask);
-                if (!route.empty()) Wrap(route, 30, lines);
-            }
-            for (const std::string& line : lines) rows.push_back({line, white});
-        }
-        Panel(ui, x, y, rows, alpha);
-        y += 9.0f * static_cast<float>(rows.size()) + 8.0f;
+    if (finished && g_hintLeft > 0.0f) {
+        chip::Draw(ui, x, y, "PHASE 1 COMPLETE", gold, std::min(1.0f, g_hintLeft));
+        y += chip::kHeight + 4.0f;
     }
 
     if (g_toast.left > 0.0f && !g_toast.text.empty()) {
-        std::vector<std::pair<std::string, UiColor>> rows;
-        std::vector<std::string> lines;
-        Wrap(g_toast.text, 30, lines);
         const UiColor c = g_toast.good ? UiColor{0.45f, 1.0f, 0.55f, 1.0f} : UiColor{1.0f, 0.45f, 0.35f, 1.0f};
-        for (const std::string& line : lines) rows.push_back({line, c});
-        Panel(ui, x, y, rows, std::min(1.0f, g_toast.left));
+        chip::Draw(ui, x, y, g_toast.text, c, std::min(1.0f, g_toast.left));
     }
 }
 
-void MakeMonitors() {
-    const char* names[5] = {"Monitor1", "Monitor2", "Monitor3", "Monitor4", "Monitor5"};
-    for (int i = 0; i < 5; ++i) {
-        Monitor& m = g_monitors[i];
-        m = Monitor{};
-        if (i != 2) continue;
-        m.node = FindByPath(SceneService::MutableRoots(), std::string("Pantallas/") + names[i]);
-        if (!m.node) continue;
-        m.id = Screens::Create(std::string("F1_") + names[i], 180, 50);
-        if (m.id == kNoScreen) continue;
-        Screens::SetClearColor(m.id, UiColor::Rgb(0.0f, 0.0f, 0.0f));
-        m.submesh = ScreenQuadSubmesh(*m.node);
-    }
-}
+void MakeMonitors() {}
 
 void MonText(UiDrawList& ui, int x, int y, const std::string& text, const UiColor& color) {
     ui.AddText(static_cast<float>(x), static_cast<float>(y), text, color, 1);
@@ -1192,33 +1214,209 @@ void MonBar(UiDrawList& ui, int x, int y, int w, int h, float frac, const UiColo
     ui.AddRect(UiRect{float(x + 1), float(y + 1), float((w - 2) * Clamp01(frac)), float(h - 2)}, color);
 }
 
-void DrawMonitors() {
-    Monitor& m = g_monitors[2];
-    if (m.id == kNoScreen || !m.node) return;
-    if (!m.shown) {
-        Screens::Show(m.id, m.node, m.submesh);
-        m.shown = true;
+bool ScreenPower() { return GridUp() && g_sim.cut; }
+
+void TimeTag(UiDrawList& ui, int width) {
+    if (g_scale < 1.5f) return;
+    const std::string tag = "TIME x8";
+    const bool on = std::fmod(g_clock, 1.0f) < 0.7f;
+    ui.AddText(static_cast<float>(width - 4 - MeasureTextWidth(tag, 1)), 2.0f, tag,
+               on ? UiColor{1.0f, 0.80f, 0.30f, 1.0f} : UiColor{0.6f, 0.5f, 0.2f, 1.0f}, 1);
+}
+
+std::string FitText(std::string text, int pixels) {
+    while (!text.empty() && MeasureTextWidth(text, 1) > pixels) text.pop_back();
+    return text;
+}
+
+std::string StatusLine() {
+    const Sim& s = g_sim;
+    char buf[96];
+    if (s.done) return "PHASE 1 COMPLETE";
+    if (!s.blade[2]) return "CLOSE SWITCH 3 IN THE POWER ROOM";
+    if (!s.blade[0] || !s.blade[1]) return "CLOSE SWITCHES 1 AND 2";
+    if (s.gate && !s.lamp1) {
+        if (s.vacuumSwitch && s.vacuum >= kRotaryEnd - 0.01f) return "LEAK: CLOSE THE REAR GATE";
+        return "CLOSE THE REAR GATE";
     }
-    const bool power = BladesClosed() > 0 && g_sim.cut;
+    if (!s.vacuumSwitch && !s.lamp1) return "START THE VACUUM";
+    if (!s.lamp1) {
+        std::snprintf(buf, sizeof(buf), "VACUUM %d%%  WAIT %d S", static_cast<int>(100.0f * s.vacuum / kVacuumTotal),
+                      static_cast<int>(std::ceil(kVacuumTotal - s.vacuum)));
+        return buf;
+    }
+    int pumps = 0;
+    bool flows = true;
+    bool valves = true;
+    for (int i = 0; i < 4; ++i) {
+        pumps += s.pump[i] ? 1 : 0;
+        flows = flows && (s.flow[i] == 2 || s.flow[i] == 3);
+    }
+    for (int i = 0; i < 3; ++i) valves = valves && s.valve[i];
+    if (!s.lamp2) {
+        if (pumps < 4) return "START ALL FOUR PUMPS";
+        if (!flows) return "SET EVERY FLOW TO MARK 3";
+        if (!valves) return "OPEN THE THREE VALVES";
+        const int want = s.temp <= 4.7f ? 3 : (s.temp <= 88.0f ? 2 : 1);
+        if (s.helio < want) {
+            if (s.lock > 0.0f) {
+                std::snprintf(buf, sizeof(buf), "HELIUM LOCKED  WAIT %d S", static_cast<int>(std::ceil(s.lock)));
+                return buf;
+            }
+            std::snprintf(buf, sizeof(buf), "HELIUM WHEEL TO NOTCH %d", want);
+            return buf;
+        }
+        if (s.cooling) {
+            std::snprintf(buf, sizeof(buf), "COOLING %.1f K TO %.1f K", s.temp, HelioTarget(s.helio));
+            return buf;
+        }
+        return "NO FLOW: CHECK PUMPS AND VALVES";
+    }
+    if (!s.lamp3) {
+        std::snprintf(buf, sizeof(buf), "HOLDING  %d OF %d S", static_cast<int>(s.stable), static_cast<int>(kStableSeconds));
+        return buf;
+    }
+    return "STABLE";
+}
+
+void DrawTemperatureScreen() {
+    const Sim& s = g_sim;
+    const bool power = GridUp() && (s.blade[0] || s.blade[1]) && s.cut;
     if (!power) return;
+    UiDrawList* list = pantallas::Claim("Monitor3");
+    if (!list) return;
+    UiDrawList& ui = *list;
+    if (s.done) {
+        fase2::DrawMonitor(ui);
+        return;
+    }
     const UiColor head{0.45f, 0.85f, 1.0f, 1.0f};
     const UiColor ok{0.45f, 1.0f, 0.55f, 1.0f};
     const UiColor bad{1.0f, 0.4f, 0.32f, 1.0f};
     const UiColor dim{0.62f, 0.7f, 0.78f, 1.0f};
     const UiColor gold{1.0f, 0.80f, 0.30f, 1.0f};
-    const Sim& s = g_sim;
-    UiDrawList& ui = Screens::Frame(m.id);
     char buf[64];
-    MonText(ui, 4, 3, "TUBE TEMPERATURE", head);
+    MonText(ui, 4, 2, "TUBE TEMPERATURE", head);
+    TimeTag(ui, 180);
     std::snprintf(buf, sizeof(buf), "%.1f K", s.temp);
-    ui.AddText(4.0f, 14.0f, buf, s.lamp2 ? ok : gold, 2);
-    MonText(ui, 104, 14, "GRADIENT", dim);
+    ui.AddText(4.0f, 11.0f, buf, s.lamp2 ? ok : gold, 2);
+    MonText(ui, 104, 11, "GRADIENT", dim);
     std::snprintf(buf, sizeof(buf), "%.0f K", s.gradient);
-    MonText(ui, 104, 24, buf, s.gradient > kGradientLimit ? bad : gold);
+    MonText(ui, 104, 21, buf, s.gradient > kGradientLimit ? bad : gold);
     std::snprintf(buf, sizeof(buf), "NOTCH %d   GOAL %.1f K", s.helio, HelioTarget(s.helio));
-    MonText(ui, 4, 32, s.helio > 0 ? buf : "HELIUM IDLE", dim);
-    MonBar(ui, 4, 42, 172, 6, s.gradient / 100.0f, s.gradient > kGradientLimit ? bad : gold);
-    ui.AddRect(UiRect{float(4 + 170 * kGradientLimit / 100.0f), 41.0f, 1.0f, 8.0f}, bad);
+    MonText(ui, 4, 28, s.helio > 0 ? buf : "HELIUM IDLE", dim);
+    MonBar(ui, 4, 37, 172, 5, s.temp / 600.0f, s.lamp2 ? ok : gold);
+    MonText(ui, 4, 43, "0.0 K", dim);
+    const std::string top = "600.0 K";
+    MonText(ui, 176 - MeasureTextWidth(top, 1), 43, top, dim);
+}
+
+void DrawVacuumScreen() {
+    if (!ScreenPower()) return;
+    int w = 0;
+    int h = 0;
+    if (!pantallas::Size("Pantalla_Iny2", w, h)) return;
+    UiDrawList* list = pantallas::Claim("Pantalla_Iny2");
+    if (!list) return;
+    UiDrawList& ui = *list;
+    const Sim& s = g_sim;
+    const UiColor head{0.45f, 0.85f, 1.0f, 1.0f};
+    const UiColor ok{0.45f, 1.0f, 0.55f, 1.0f};
+    const UiColor dim{0.62f, 0.7f, 0.78f, 1.0f};
+    const UiColor gold{1.0f, 0.80f, 0.30f, 1.0f};
+    const UiColor bad{1.0f, 0.4f, 0.32f, 1.0f};
+    char buf[64];
+    MonText(ui, 4, 2, "INJECTOR 2  VACUUM", head);
+    TimeTag(ui, w);
+    std::snprintf(buf, sizeof(buf), "%.1e", PressureOf(s.vacuum));
+    ui.AddText(4.0f, 13.0f, buf, s.lamp1 ? ok : gold, 2);
+    MonText(ui, 4, 30, "MBAR", dim);
+    const bool pumpsOn = s.vacuumSwitch && s.blade[0];
+    const bool leak = s.gate && s.vacuum >= kRotaryEnd - 0.01f && !s.lamp1;
+    std::string stage = "PUMPS OFF";
+    if (s.lamp1) {
+        stage = "HIGH VACUUM";
+    } else if (pumpsOn) {
+        stage = s.vacuum < kRotaryEnd ? "ROTARY PUMP" : (s.vacuum < kTurboEnd ? "TURBO PUMP" : "ION PUMP");
+    }
+    MonText(ui, w - 4 - MeasureTextWidth(stage, 1), 30, stage, leak ? bad : dim);
+    const int barW = w - 8;
+    MonBar(ui, 4, 40, barW, 6, s.vacuum / kVacuumTotal, leak ? bad : (s.lamp1 ? ok : gold));
+    ui.AddRect(UiRect{static_cast<float>(4 + barW * kRotaryEnd / kVacuumTotal), 39.0f, 1.0f, 8.0f}, dim);
+    ui.AddRect(UiRect{static_cast<float>(4 + barW * kTurboEnd / kVacuumTotal), 39.0f, 1.0f, 8.0f}, dim);
+    std::string line = "STANDBY";
+    if (s.lamp1) {
+        line = "VACUUM COMPLETE";
+    } else if (leak) {
+        line = "LEAK: CLOSE THE GATE";
+    } else if (pumpsOn) {
+        std::snprintf(buf, sizeof(buf), "%d%%   WAIT %d S", static_cast<int>(100.0f * s.vacuum / kVacuumTotal),
+                      static_cast<int>(std::ceil(kVacuumTotal - s.vacuum)));
+        line = buf;
+    }
+    MonText(ui, 4, h - 10, FitText(line, w - 8), leak ? bad : (s.lamp1 ? ok : gold));
+}
+
+void DrawOverviewScreen() {
+    if (!ScreenPower()) return;
+    int w = 0;
+    int h = 0;
+    if (!pantallas::Size("Pantalla_Colision", w, h)) return;
+    UiDrawList* list = pantallas::Claim("Pantalla_Colision");
+    if (!list) return;
+    UiDrawList& ui = *list;
+    const Sim& s = g_sim;
+    const UiColor head{0.45f, 0.85f, 1.0f, 1.0f};
+    const UiColor ok{0.45f, 1.0f, 0.55f, 1.0f};
+    const UiColor dim{0.62f, 0.7f, 0.78f, 1.0f};
+    const UiColor gold{1.0f, 0.80f, 0.30f, 1.0f};
+    const UiColor line{0.35f, 0.5f, 0.62f, 1.0f};
+    char buf[64];
+    const int total = static_cast<int>(g_steps.size());
+    const int index = std::min(g_curIndex, total);
+    std::snprintf(buf, sizeof(buf), "PHASE 1  %d/%d", std::min(index + 1, total), total);
+    MonText(ui, 4, 2, buf, head);
+    const int headW = MeasureTextWidth(buf, 1) + 12;
+    const std::string title = index < total ? g_steps[static_cast<size_t>(index)].title : "COMPLETE";
+    MonText(ui, w - 4 - MeasureTextWidth(FitText(title, w - 8 - headW), 1), 2, FitText(title, w - 8 - headW), gold);
+
+    const float pulse = 0.5f + 0.5f * std::sin(g_clock * 6.0f);
+    const float segW = static_cast<float>(w - 8) / static_cast<float>(std::max(total, 1));
+    for (int i = 0; i < total; ++i) {
+        const float x = 4.0f + segW * static_cast<float>(i);
+        const bool done = i < index || s.done;
+        ui.AddRectOutline(UiRect{x, 12.0f, segW - 2.0f, 5.0f}, line, 1.0f);
+        if (done) ui.AddRect(UiRect{x + 1.0f, 13.0f, segW - 4.0f, 3.0f}, ok);
+        if (i == index && !s.done) ui.AddRect(UiRect{x + 1.0f, 13.0f, segW - 4.0f, 3.0f}, UiColor{1.0f, 0.8f, 0.3f, 0.3f + 0.6f * pulse});
+    }
+
+    const int col = (w - 8) / 3;
+    const int xa = 4;
+    const int xb = 4 + col;
+    const int xc = 4 + 2 * col;
+    MonText(ui, xa, 21, "VACUUM", dim);
+    MonText(ui, xb, 21, "TEMPERATURE", dim);
+    MonText(ui, xc, 21, "HELIUM", dim);
+    std::snprintf(buf, sizeof(buf), "%.1e", PressureOf(s.vacuum));
+    MonText(ui, xa, 30, buf, s.lamp1 ? ok : gold);
+    std::snprintf(buf, sizeof(buf), "%.1f K", s.temp);
+    MonText(ui, xb, 30, buf, s.lamp2 ? ok : gold);
+    std::snprintf(buf, sizeof(buf), "NOTCH %d/3", s.helio);
+    MonText(ui, xc, 30, buf, s.helio == 3 ? ok : gold);
+    MonBar(ui, xa, 39, col - 6, 4, s.vacuum / kVacuumTotal, s.lamp1 ? ok : gold);
+    MonBar(ui, xb, 39, col - 6, 4, 1.0f - s.temp / 300.0f, s.lamp2 ? ok : gold);
+    MonBar(ui, xc, 39, col - 6, 4, static_cast<float>(s.helio) / 3.0f, s.helio == 3 ? ok : gold);
+
+    ui.AddRect(UiRect{0.0f, static_cast<float>(h - 12), static_cast<float>(w), 12.0f}, UiColor{0.0f, 0.0f, 0.0f, 0.7f});
+    const std::string status = FitText(StatusLine(), w - 16);
+    ui.AddRect(UiRect{4.0f, static_cast<float>(h - 8), 3.0f, 3.0f}, UiColor{1.0f, 0.8f, 0.3f, 0.35f + 0.65f * pulse});
+    MonText(ui, 11, h - 9, status, s.done || s.lamp3 ? ok : gold);
+}
+
+void DrawMonitors() {
+    DrawTemperatureScreen();
+    DrawVacuumScreen();
+    DrawOverviewScreen();
 }
 
 bool StartScene(int kind) {
@@ -1317,24 +1515,6 @@ void UpdateScene(float dt) {
     if (finish) c.linger = 1.4f;
 }
 
-void DrawSceneCaption() {
-    if (g_scene.phase != 2 || GameFlow::Paused()) return;
-    UiDrawList& ui = UiService::Frame();
-    char buf[96];
-    const char* lapse = g_scale > 1.5f ? "TIME x8   " : "";
-    if (g_scene.kind == 1) {
-        std::snprintf(buf, sizeof(buf), "%sVACUUM %.1e mbar", lapse, PressureOf(g_sim.vacuum));
-    } else {
-        std::snprintf(buf, sizeof(buf), "%sTEMPERATURE %.1f K", lapse, g_sim.temp);
-    }
-    const float tw = static_cast<float>(MeasureTextWidth(buf, 1)) + 12.0f;
-    const float x = std::floor((UiService::Width() - tw) * 0.5f);
-    const float y = SafeArea::Get().top + 7.0f;
-    ui.AddRect(UiRect{x, y, tw, 12.0f}, UiColor{0.02f, 0.03f, 0.05f, 0.82f});
-    ui.AddRect(UiRect{x, y, tw, 1.0f}, UiColor{1.0f, 0.80f, 0.30f, 0.9f});
-    ui.AddText(x + 6.0f, y + 3.0f, buf, UiColor{1.0f, 0.80f, 0.30f, 1.0f}, 1);
-}
-
 void StopMonitors() {
     for (Monitor& m : g_monitors) {
         if (m.node && m.shown) Screens::Hide(m.node);
@@ -1356,6 +1536,7 @@ void Init() {
     g_scale = 1.0f;
     g_wantVacuum = 0.0f;
     g_tempWatch = 0.0f;
+    g_magnetHeat = 0.0f;
     g_seen.clear();
     g_place.clear();
     g_objTitle.clear();
@@ -1365,6 +1546,8 @@ void Init() {
     g_hintStep = -1;
     g_hintLeft = 0.0f;
     g_clock = 0.0f;
+    g_skip = 1.0f;
+    g_skipStep = -1;
     BuildControls();
     BuildSteps();
     MakeMonitors();
@@ -1391,7 +1574,14 @@ void Update(float dt) {
     }
 
     UpdateScene(dt);
-    const float sdt = dt * g_scale;
+    if (g_skip > 1.0f) {
+        if (g_skipStep >= 0) {
+            if (CurrentStep() != g_skipStep) g_skip = 1.0f;
+        } else if ((g_skipTime -= dt) <= 0.0f) {
+            g_skip = 1.0f;
+        }
+    }
+    const float sdt = dt * g_scale * g_skip;
     UpdateVacuum(sdt);
     UpdatePumps(sdt);
     UpdateCryo(sdt);
@@ -1399,12 +1589,11 @@ void Update(float dt) {
     UpdateLoops();
     for (auto& animate : g_animators) animate(dt);
     if (g_lamp) {
-        g_lamp->materialPath = g_sim.gate ? L"Assets/Materials/mapa2/led_rojo.strmat" : L"Assets/Materials/mapa2/led_verde.strmat";
+        g_lamp->materialPath = !g_sim.blade[2] ? L"Assets/Materials/mapa2/apagado.strmat" : g_sim.gate ? L"Assets/Materials/mapa2/led_rojo.strmat" : L"Assets/Materials/mapa2/led_verde.strmat";
     }
     DrawMonitors();
     UpdateGuide();
     DrawGuide(dt);
-    DrawSceneCaption();
 }
 
 void Shutdown() {
@@ -1437,7 +1626,87 @@ void Shutdown() {
 }
 
 bool Done() { return g_sim.done; }
+bool Mains() { return g_sim.blade[2]; }
 bool Active() { return g_ready; }
+
+float Temperature() { return g_sim.temp; }
+
+bool CryoHolding() { return g_sim.done && Holding(); }
+
+void SetMagnetHeat(float kelvin) { g_magnetHeat = std::max(0.0f, kelvin); }
+
+void KickTemperature(float kelvin) { g_sim.temp = std::min(300.0f, g_sim.temp + kelvin); }
+
+int PumpFlow(int pump) { return pump >= 0 && pump < 4 ? g_sim.flow[pump] : 0; }
+
+bool LineClosed(int line) { return line >= 0 && line < 3 && g_sim.blade[line]; }
+
+void OpenLine(int line) {
+    if (line >= 0 && line < 3) SetBlade(line, false);
+}
+
+bool EmergencyOk() { return g_sim.cut && g_sim.cryo[0] && g_sim.cryo[1]; }
+
+bool CutClosed() { return g_sim.cut; }
+
+void CloseLine(int line) {
+    if (line >= 0 && line < 3) SetBlade(line, true);
+}
+
+void FixEmergency() {
+    SetCut(true);
+    SetCryoValve(0, true);
+    SetCryoValve(1, true);
+}
+
+void SetPumpFlow(int pump, int level) {
+    if (pump >= 0 && pump < 4) SetFlow(pump, level);
+}
+
+void Hurry(float scale, float seconds) {
+    g_skip = scale;
+    g_skipStep = -1;
+    g_skipTime = seconds;
+}
+
+bool SkipStep() {
+    if (!g_ready || g_sim.done) return false;
+    const int index = CurrentStep();
+    if (index >= static_cast<int>(g_steps.size())) return false;
+    Sim& s = g_sim;
+    switch (index) {
+    case 0: SetBlade(2, true); break;
+    case 1: SetBlade(0, true); SetBlade(1, true); break;
+    case 2: SetGate(false); break;
+    case 3: SetVacuumSwitch(true); break;
+    case 4:
+        for (int i = 0; i < 4; ++i) SetPump(i, true);
+        break;
+    case 5:
+        for (int i = 0; i < 4; ++i) SetFlow(i, 3);
+        break;
+    case 6:
+        for (int i = 0; i < 3; ++i) SetValve(i, true);
+        break;
+    case 7:
+    case 8:
+    case 9: SetHelio(index - 6); break;
+    default: break;
+    }
+    if (g_steps[static_cast<size_t>(index)].wait && !StepComplete(g_steps[static_cast<size_t>(index)])) {
+        g_skip = 40.0f;
+        g_skipStep = index;
+    }
+    Say("Skipped: " + g_steps[static_cast<size_t>(index)].title, true);
+    (void)s;
+    return true;
+}
+
+float LoadUnits() {
+    int pumps = 0;
+    for (int i = 0; i < 4; ++i) pumps += Running(i) ? 1 : 0;
+    return static_cast<float>(BladesClosed()) + 0.5f * static_cast<float>(pumps) + (g_sim.vacuumSwitch ? 1.0f : 0.0f);
+}
 
 const std::string& GuidePlace() { return g_place; }
 

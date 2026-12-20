@@ -149,7 +149,7 @@ const std::vector<std::string>& GameWorld::InteractableScripts() {
     static const std::vector<std::string> names = {"PhaseButton", "LeverHandle", "PanelDesk",
                                                    "CrtTerminal", "MonitorRight",
                                                    "MonitorCentral", "MonitorLeft",
-                                                   "EmergencyButton", "FocusTarget", "MapaBoton", "MandoFase1"};
+                                                   "EmergencyButton", "FocusTarget", "MapaBoton", "MandoFase1", "MandoFase2"};
     return names;
 }
 

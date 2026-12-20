@@ -50,7 +50,7 @@ Interactable* FirstInteractable(const Ray& ray, GameObject*& outNode, RaycastHit
     const auto isInteractable = HasAnyScript(GameWorld::InteractableScripts());
     for (const RaycastHit& hit : hits) {
         // La caja del marco es un dibujo: el raton la atraviesa.
-        if (hit.object && hit.object->name == ghost_frame::kName) continue;
+        if (hit.object && (hit.object->name == ghost_frame::kName || hit.object->name == ghost_frame::kGuideName)) continue;
         GameObject* node = ResolveInteractable(hit.object, isInteractable);
         if (!node) continue;
         // El motor resuelve un acierto en una malla hacia sus HIJOS (para el

@@ -40,6 +40,7 @@ struct ViewsState {
 
     DirectX::XMFLOAT3 dollyTarget{0.0f, 0.0f, 0.0f};
     float dollyTime = 0.0f;
+    bool dollyLinear = false;
     float dollyT = 0.0f;
 
     float shakeAmount = 0.0f;
@@ -94,9 +95,8 @@ void Apply() {
     for (int i = 0; i < 3; ++i) state.camera->transform.rotation[i] = (&state.base.rotation.x)[i];
     CameraAxes(*state.camera, right, up, forward);
 
-    const float k = state.dollyTime > 0.0f ? EaseValue(Transition::Sine, Easing::InOut,
-                                                       state.dollyT / state.dollyTime)
-                                           : 0.0f;
+    const float u = state.dollyTime > 0.0f ? state.dollyT / state.dollyTime : 0.0f;
+    const float k = state.dollyLinear ? u : EaseValue(Transition::Sine, Easing::InOut, u);
     const DirectX::XMFLOAT3& d = state.dollyTarget;
     const DirectX::XMFLOAT3& s = state.shakeOffset;
 
@@ -212,11 +212,12 @@ void Views::ClearRegistered() {
     State().parents.clear();
 }
 
-void Views::Dolly(const DirectX::XMFLOAT3& localOffset, float seconds) {
+void Views::Dolly(const DirectX::XMFLOAT3& localOffset, float seconds, bool linear) {
     ViewsState& state = State();
     if (seconds <= 0.0f) return;
     state.dollyTarget = localOffset;
     state.dollyTime = seconds;
+    state.dollyLinear = linear;
     state.dollyT = 0.0f;
 }
 
@@ -224,7 +225,8 @@ void Views::StopDolly() {
     ViewsState& state = State();
 
     if (state.dollyTime > 0.0f && state.camera) {
-        const float k = EaseValue(Transition::Sine, Easing::InOut, state.dollyT / state.dollyTime);
+        const float u = state.dollyT / state.dollyTime;
+        const float k = state.dollyLinear ? u : EaseValue(Transition::Sine, Easing::InOut, u);
         DirectX::XMFLOAT3 right{1.0f, 0.0f, 0.0f}, up{0.0f, 1.0f, 0.0f}, forward{0.0f, 0.0f, 1.0f};
         CameraAxes(*state.camera, right, up, forward);
         const DirectX::XMFLOAT3& d = state.dollyTarget;

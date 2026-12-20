@@ -29,7 +29,7 @@ public:
 
     static void ClearRegistered();
 
-    static void Dolly(const DirectX::XMFLOAT3& localOffset, float seconds);
+    static void Dolly(const DirectX::XMFLOAT3& localOffset, float seconds, bool linear = false);
     static void StopDolly();
 
     // Sacudida que decae. `amount` en metros, como el `strength` del original.

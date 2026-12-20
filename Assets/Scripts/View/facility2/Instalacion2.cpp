@@ -1,8 +1,12 @@
 #include "Mapa2.h"
 #include "FocusNav.h"
 #include "Fase1.h"
+#include "Fase2.h"
+#include "Glow.h"
+#include "Pantallas.h"
 
 #include "../../Services/Accent.h"
+#include "../../Services/GhostFrame.h"
 
 #include "../../Services/GameFlow.h"
 #include "../../Services/SplitView.h"
@@ -25,7 +29,9 @@
 #include "Engine/Scripting/IScript.h"
 #include "Engine/Scripting/ScriptRegistry.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
@@ -38,14 +44,17 @@ constexpr float kDarkHold = 0.8f;
 constexpr int kWarmFrames = 4;
 constexpr float kHumDb = -16.0f;
 constexpr float kRoomLight = 1.0f;
+constexpr float kPilot = 0.14f;
 
 const wchar_t* const kOff = L"Assets/Materials/mapa2/apagado.strmat";
 const wchar_t* const kGlow[] = {L"panel_luz", L"led_violeta", L"led_ambar", L"led_verde", L"nucleo"};
+const wchar_t* const kHexOff = L"panel_apagado";
 
 struct Fixture {
     GameObject* node;
     float intensity;
     bool fill;
+    bool pilot;
 };
 
 }
@@ -66,6 +75,9 @@ public:
         input.BindKey("view_back", Key::Backspace);
         input.BindKey("view_back", Key::Space);
         input.BindKey("map_toggle", Key::Space);
+#ifndef NDEBUG
+        input.BindKey("dev_skip", Key::F1);
+#endif
         input.BindKey("view_prev", Key::A);
         input.BindKey("view_prev", Key::Left);
         input.BindKey("view_next", Key::D);
@@ -82,8 +94,11 @@ public:
         Views::SetContext(camera, gameObject);
         focusnav::InstallStrips();
 
+        glow::Clear();
         CutPower();
         fase1::Init();
+        fase2::Init();
+        pantallas::Init();
         StartCoroutine(Enter(), gameObject);
         Log::Info(L"[i2] instalacion II arrancada");
     }
@@ -91,8 +106,13 @@ public:
     void OnDestroy() override {
         if (m_hum) Sfx::Stop(m_hum);
         m_hum = 0;
+        ghost_frame::Forget();
+        glow::SetHexProgress(0.0f);
         mapa2::Reset();
+        pantallas::Shutdown();
+        fase2::Shutdown();
         fase1::Shutdown();
+        glow::Clear();
         accent::UseOrange();
         SplitView::Reset();
         Pointer::Clear();
@@ -104,13 +124,25 @@ public:
 
     void OnUpdate(float dt) override {
         Sfx::Update();
+        UpdatePower(dt);
         ApplyLamps();
         mapa2::Tick();
         fase1::Update(dt);
+        fase2::Update(dt);
+        pantallas::Update(dt, fase1::Mains());
 
         InputActions& input = InputService::Actions();
         const bool paused = GameFlow::Paused();
         const bool space = input.Pressed("map_toggle");
+#ifndef NDEBUG
+        if (input.Pressed("dev_skip") && !paused && GameFlow::Current() == GameFlow::Stage::Playing) {
+            if (!fase1::Done()) {
+                fase1::SkipStep();
+            } else {
+                fase2::SkipStep();
+            }
+        }
+#endif
 
         if (!paused) Views::Update(dt);
 
@@ -120,11 +152,20 @@ public:
             const bool place = mapa2::IsPlace(Views::Current());
             if (place && space) {
                 mapa2::Show();
-            } else if (input.Pressed("view_back") && !Views::AtHome()) {
+            } else if (input.Pressed("view_back") && !Views::AtHome() && !Views::Cinematic()) {
                 view_travel::Back();
             }
         }
-        
+        {
+            static float testClock = 0.0f;
+            testClock += dt;
+            if (std::getenv("CAM_TEST")) {
+                if (testClock > 3.0f && testClock < 3.1f) {
+                    Views::Register("TestCam", {1.0f, -0.25f, -8.1f}, {2.3f, -0.6f, -8.9f}, std::string());
+                    Views::GoTo("TestCam");
+                }
+            }
+        }
         UpdateFocusGroups();
 
         const bool overStrip = SplitView::IsOpen() && InputService::Actions().CursorY() >= SplitView::PaneTop();
@@ -155,22 +196,76 @@ private:
                     continue;
                 }
                 m_lamps.push_back({child.get(), child->light->intensity * kRoomLight,
-                                   name.find("_relleno") != std::string::npos});
+                                   name.find("_relleno") != std::string::npos, name.rfind("Potencia_luz", 0) == 0});
             }
         }
-        for (const char* path : {"Mapa/Acelerador", "Maquina"}) {
-            if (GameObject* node = FindByPath(SceneService::MutableRoots(), path)) Darken(*node);
+        if (GameObject* node = FindByPath(SceneService::MutableRoots(), "Mapa/Acelerador")) Darken(*node, 0);
+        if (GameObject* node = FindByPath(SceneService::MutableRoots(), "Maquina")) Darken(*node, 1);
+        if (GameObject* map = FindByPath(SceneService::MutableRoots(), "Mapa")) {
+            for (const auto& child : map->children) {
+                if (child && child->name != "Acelerador" && child->name != "Potencia") Darken(*child, 2);
+            }
         }
+        if (GameObject* node = FindByPath(SceneService::MutableRoots(), "Mandos/Compuerta_Ranura")) Darken(*node, 2);
     }
 
-    static void Darken(GameObject& node) {
-        for (auto& sub : node.submeshMaterials) {
-            for (const wchar_t* glow : kGlow) {
-                if (sub.materialPath.find(glow) != std::wstring::npos) sub.materialPath = kOff;
+    static void Darken(GameObject& node, int group) {
+        for (size_t i = 0; i < node.submeshMaterials.size(); ++i) {
+            auto& sub = node.submeshMaterials[i];
+            if (group == 0 && (sub.materialPath.find(kHexOff) != std::wstring::npos ||
+                               sub.materialPath.find(L"panel_luz") != std::wstring::npos)) {
+                DirectX::XMFLOAT3 lo{}, hi{};
+                if (SubtreeBoundsWorld(node, lo, hi)) glow::NoteHexBounds(lo.y, hi.y);
+                sub.materialPath = glow::HexMaterial();
+                continue;
+            }
+            for (const wchar_t* lit : kGlow) {
+                if (sub.materialPath.find(lit) != std::wstring::npos) {
+                    glow::Remember(group, &node, i, sub.materialPath);
+                    sub.materialPath = kOff;
+                    break;
+                }
             }
         }
         for (const auto& child : node.children) {
-            if (child) Darken(*child);
+            if (child) Darken(*child, group);
+        }
+    }
+
+    void UpdatePower(float dt) {
+        const bool mains = fase1::Mains();
+        if (mains && !m_mains) {
+            m_mains = true;
+            m_flick = 0.0f;
+            glow::Restore(2, 0.0f, 1.01f);
+            Sfx::Play("lights_boom", -4.0f);
+            Sfx::Play("lights_on", -6.0f);
+            if (!m_hum) m_hum = Sfx::Loop("fluoro_hum", kHumDb);
+        } else if (!mains && m_mains) {
+            m_mains = false;
+            glow::Dim(2);
+            if (m_hum) Sfx::Stop(m_hum);
+            m_hum = 0;
+        }
+        if (!m_mains) {
+            m_power = std::max(0.0f, m_power - dt * 8.0f);
+            return;
+        }
+        m_flick += dt;
+        if (Settings::ReduceFlashing()) {
+            const float k = std::min(1.0f, m_flick / 0.6f);
+            m_power = 0.5f - 0.5f * std::cos(k * 3.14159265f);
+            return;
+        }
+        static const float kSteps[][2] = {{0.05f, 1.0f}, {0.04f, 0.15f}, {0.03f, 1.0f}, {0.03f, 0.45f}};
+        float edge = 0.0f;
+        m_power = 1.0f;
+        for (const auto& step : kSteps) {
+            edge += step[0];
+            if (m_flick < edge) {
+                m_power = step[1];
+                break;
+            }
         }
     }
 
@@ -178,7 +273,8 @@ private:
         const bool extra = Settings::On("extra_lights");
         for (const Fixture& lamp : m_lamps) {
             lamp.node->active = !lamp.fill || extra;
-            lamp.node->light->intensity = lamp.intensity * m_power;
+            const float level = lamp.pilot ? std::max(m_power, kPilot) : m_power;
+            lamp.node->light->intensity = lamp.intensity * level;
         }
     }
     
@@ -194,39 +290,19 @@ private:
     Co Enter() {
         co_await WaitSeconds(kDarkHold);
         for (int frame = 0; frame < kWarmFrames; ++frame) co_await NextFrame();
-
-        const bool gentle = Settings::ReduceFlashing();
-        if (gentle) {
-            m_power = 0.0f;
-            ScreenFlash::Set({0.0f, 0.0f, 0.0f}, 0.0f);
-        } else {
-            ScreenFlash::Set({1.0f, 1.0f, 1.0f}, 1.0f);
+        for (float t = 0.0f; t < 1.2f; t += GameTime::Delta()) {
+            ScreenFlash::Set({0.0f, 0.0f, 0.0f}, 1.0f - t / 1.2f);
+            co_await NextFrame();
         }
-        Sfx::Play("lights_boom");
-        Sfx::Play("lights_on", -6.0f);
-
-        if (gentle) {
-            for (float t = 0.0f; t < 0.6f; t += GameTime::Delta()) {
-                m_power = 0.5f - 0.5f * std::cos(t / 0.6f * 3.14159265f);
-                co_await NextFrame();
-            }
-        } else {
-            co_await WaitSeconds(0.05f);
-            co_await ScreenFlash::AlphaTo(0.0f, 0.3f);
-            static const float kSteps[][2] = {{0.05f, 1.0f}, {0.04f, 0.15f}, {0.03f, 1.0f}, {0.03f, 0.45f}};
-            for (const auto& step : kSteps) {
-                m_power = step[1];
-                co_await WaitSeconds(step[0]);
-            }
-        }
-        m_power = 1.0f;
-        m_hum = Sfx::Loop("fluoro_hum", kHumDb);
+        ScreenFlash::Set({0.0f, 0.0f, 0.0f}, 0.0f);
         GameFlow::Set(GameFlow::Stage::Playing);
-        Log::Info(L"[i2] sala a la vista");
+        Log::Info(L"[i2] sala a oscuras, esperando la red");
     }
 
     std::vector<Fixture> m_lamps;
-    float m_power = 1.0f;
+    float m_power = 0.0f;
+    float m_flick = 0.0f;
+    bool m_mains = false;
     GameObject* m_focusRoot = nullptr;
     VoiceId m_hum = 0;
 };

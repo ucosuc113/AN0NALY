@@ -7,6 +7,7 @@
 #include "../../Services/ViewTravel.h"
 #include "Fase1.h"
 #include "../../Services/Views.h"
+#include "Fase2.h"
 
 #include "Engine/Input/InputService.h"
 #include "Engine/UI/PixelFont.h"
@@ -114,7 +115,10 @@ inline int FindSpot(const std::string& id) {
     return -1;
 }
 
-inline const std::string& GuidePlace() { return anomaly::fase1::GuidePlace(); }
+inline const std::string& GuidePlace() {
+    const std::string& second = anomaly::fase2::GuidePlace();
+    return second.empty() ? anomaly::fase1::GuidePlace() : second;
+}
 inline bool IsPlace(const std::string& view) { return FindSpot(view) >= 0; }
 
 inline bool IsOpen() { return St().open; }

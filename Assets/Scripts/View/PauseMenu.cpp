@@ -467,15 +467,19 @@ private:
             while (at < body.size() && body[at] == ' ') ++at;
         }
         const int pw = 310;
-        const int ph = 22 + (int)lines.size() * 9;
+        const int ph = 20 + (int)lines.size() * 9;
         const int x = ((int)UiService::Width() - pw) / 2;
-        const UiColor gold{1.0f, 0.80f, 0.30f, 1.0f};
-        ui.AddRect(UiRect{(float)x, (float)top, (float)pw, (float)ph}, UiColor{0.02f, 0.03f, 0.05f, 0.85f * reveal});
-        ui.AddRect(UiRect{(float)x, (float)top, (float)pw, 1.0f}, UiColor{gold.r, gold.g, gold.b, reveal});
-        ui.AddText((float)x + 6.0f, (float)top + 5.0f, title, UiColor{gold.r, gold.g, gold.b, reveal}, 1);
+        const UiColor edge{kAccent.r, kAccent.g, kAccent.b, 0.55f};
+        Box(ui, x, top, pw, ph, UiColor{0.0f, 0.0f, 0.0f, 0.35f}, reveal);
+        Box(ui, x, top, 6, 1, edge, reveal);
+        Box(ui, x, top, 1, 6, edge, reveal);
+        Box(ui, x + pw - 6, top + ph - 1, 6, 1, edge, reveal);
+        Box(ui, x + pw - 1, top + ph - 6, 1, 6, edge, reveal);
+        Box(ui, x + 7, top + 7, 3, 3, kAccent, reveal);
+        Text(ui, title, x + 15, top + 5, kAccent, reveal);
         int y = top + 17;
         for (const std::string& line : lines) {
-            ui.AddText((float)x + 6.0f, (float)y, line, UiColor{0.92f, 0.94f, 0.98f, reveal}, 1);
+            Text(ui, line, x + 15, y, kDim, reveal);
             y += 9;
         }
     }

@@ -22,6 +22,7 @@ namespace {
 
 constexpr float kMargin = 0.012f;
 constexpr const wchar_t* kMaterial = L"Assets/Materials/HoverFrame.strmat";
+constexpr const wchar_t* kGuideMaterial = L"Assets/Materials/GuideFrame.strmat";
 
 const MeshData* MeshOf(const GameObject& node) {
     MeshCache* meshes = SceneService::Meshes();
@@ -91,14 +92,14 @@ bool FitCube(const GameObject& node, Box& out) {
     return true;
 }
 
-GameObject* GhostOf(GameObject& owner) {
+GameObject* GhostOf(GameObject& owner, const char* name, const wchar_t* material) {
     for (const auto& child : owner.children) {
-        if (child && child->name == kName) return child.get();
+        if (child && child->name == name) return child.get();
     }
     auto node = std::make_unique<GameObject>();
-    node->name = kName;
+    node->name = name;
     node->primitive = PrimitiveType::Cube;
-    node->materialPath = kMaterial;
+    node->materialPath = material;
     node->castShadows = false;
     node->active = false;
     node->parent = &owner;
@@ -108,24 +109,25 @@ GameObject* GhostOf(GameObject& owner) {
 
 }
 
-void Show(GameObject& owner, const GameObject* target, float intensity) {
-    GameObject* ghost = GhostOf(owner);
+static bool Draw(GameObject& owner, const GameObject* target, float intensity, const char* name, const wchar_t* materialPath,
+          const XMFLOAT3& tint, int* loadTries = nullptr) {
+    GameObject* ghost = GhostOf(owner, name, materialPath);
     ghost->active = false;
-    if (!target || intensity <= 0.0f) return;
+    if (!target || intensity <= 0.0f) return false;
 
     std::vector<const GameObject*> meshes;
     Collect(*target, meshes);
     const bool cube = target->primitive == PrimitiveType::Cube && !MeshOf(*target);
-    if (meshes.empty() && !cube) return;
+    if (meshes.empty() && !cube) return false;
 
     Box box;
     if (cube) {
-        if (!FitCube(*target, box)) return;
+        if (!FitCube(*target, box)) return false;
     } else if (target->name == "Crystal") {
-        if (!FitPane(meshes, box)) return;
+        if (!FitPane(meshes, box)) return false;
     } else {
         const GameObject& frame = meshes.size() == 1 ? *meshes.front() : *target;
-        if (!Fit(meshes, ComputeWorldMatrix(frame), box)) return;
+        if (!Fit(meshes, ComputeWorldMatrix(frame), box)) return false;
         for (float& half : box.half) half += kMargin;
     }
 
@@ -133,19 +135,40 @@ void Show(GameObject& owner, const GameObject* target, float intensity) {
     for (int i = 0; i < 3; ++i) world.r[i] = XMVectorScale(XMLoadFloat3(&box.axis[i]), box.half[i] * 2.0f);
     if (XMVectorGetX(XMMatrixDeterminant(world)) < 0.0f) world.r[0] = XMVectorNegate(world.r[0]);
     world.r[3] = XMVectorSetW(XMLoadFloat3(&box.center), 1.0f);
-    if (!DecomposeTo(world * XMMatrixInverse(nullptr, ComputeWorldMatrix(owner)), ghost->transform)) return;
+    if (!DecomposeTo(world * XMMatrixInverse(nullptr, ComputeWorldMatrix(owner)), ghost->transform)) return false;
 
     MaterialCache* materials = SceneService::Materials();
-        if (Material* material = materials ? materials->GetMutable(kMaterial) : nullptr) {
-        material->albedoColor.x = accent::Slot().r;
-        material->albedoColor.y = accent::Slot().g;
-        material->albedoColor.z = accent::Slot().b;
-        material->userParams[0] = {box.center.x, box.center.y, box.center.z, intensity};
-        for (int i = 0; i < 3; ++i) {
-            material->userParams[1 + i] = {box.axis[i].x, box.axis[i].y, box.axis[i].z, box.half[i]};
-        }
+    Material* material = materials ? materials->GetMutable(materialPath) : nullptr;
+    if (!material) {
+        if (loadTries && (*loadTries)++ >= 30) return false;
+        ghost->active = true;
+        return false;
+    }
+    material->albedoColor.x = tint.x;
+    material->albedoColor.y = tint.y;
+    material->albedoColor.z = tint.z;
+    material->userParams[0] = {box.center.x, box.center.y, box.center.z, intensity};
+    for (int i = 0; i < 3; ++i) {
+        material->userParams[1 + i] = {box.axis[i].x, box.axis[i].y, box.axis[i].z, box.half[i]};
     }
     ghost->active = true;
+    return true;
+}
+
+GameObject* g_owner = nullptr;
+
+void Show(GameObject& owner, const GameObject* target, float intensity) {
+    g_owner = &owner;
+    const auto& c = accent::Slot();
+    Draw(owner, target, intensity, kName, kMaterial, XMFLOAT3{c.r, c.g, c.b});
+}
+
+void Forget() { g_owner = nullptr; }
+
+bool ShowGuide(GameObject& requested, const GameObject* target) {
+    GameObject& owner = g_owner ? *g_owner : requested;
+    static int tries = 0;
+    return Draw(owner, target, 1.0f, kGuideName, kGuideMaterial, XMFLOAT3{1.0f, 0.80f, 0.30f}, &tries);
 }
 
 }
