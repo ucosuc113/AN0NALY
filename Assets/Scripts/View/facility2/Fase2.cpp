@@ -298,6 +298,8 @@ std::vector<Rig> g_rigs;
 std::vector<Spin> g_spins;
 std::vector<Part> g_parts;
 std::vector<Lamp> g_leds;
+std::vector<float> g_trace;
+float g_traceClock = 0.0f;
 GameObject* g_owner = nullptr;
 GameObject* g_camera = nullptr;
 float g_fov = 0.0f;
@@ -1644,48 +1646,272 @@ void DrawGuide(float dt) {
     }
 }
 
-void PaintStatus(UiDrawList& ui, int width, int height) {
-    const Sim& s = g_s;
-    const UiColor head{0.45f, 0.85f, 1.0f, 1.0f};
-    const UiColor ok{0.45f, 1.0f, 0.55f, 1.0f};
-    const UiColor bad{1.0f, 0.4f, 0.32f, 1.0f};
-    const UiColor dim{0.62f, 0.7f, 0.78f, 1.0f};
-    const UiColor gold{1.0f, 0.80f, 0.30f, 1.0f};
+const UiColor kHead{0.45f, 0.85f, 1.0f, 1.0f};
+const UiColor kOk{0.45f, 1.0f, 0.55f, 1.0f};
+const UiColor kBad{1.0f, 0.4f, 0.32f, 1.0f};
+const UiColor kDim{0.62f, 0.7f, 0.78f, 1.0f};
+const UiColor kWarn{1.0f, 0.80f, 0.30f, 1.0f};
+const UiColor kFrame{0.35f, 0.5f, 0.62f, 1.0f};
+
+constexpr float kInductance = 0.0987f;
+constexpr float kVacuumPermeability = 1.2566371e-6f;
+constexpr float kBendRadius = 2804.0f;
+
+void Put(UiDrawList& ui, float x, float y, const std::string& text, const UiColor& color, int scale = 1) {
+    ui.AddText(x, y, text, color, scale);
+}
+
+void PutRight(UiDrawList& ui, float right, float y, const std::string& text, const UiColor& color) {
+    ui.AddText(right - static_cast<float>(MeasureTextWidth(text, 1)), y, text, color, 1);
+}
+
+template <typename... Args>
+std::string Format(const char* pattern, Args... args) {
     char buf[64];
-    const float temp = fase1::Temperature();
-    ui.AddText(4.0f, 2.0f, "SUPERCONDUCTING MAGNETS", head, 1);
-    std::snprintf(buf, sizeof(buf), "%.2f T", s.B);
-    ui.AddText(4.0f, 11.0f, buf, s.frozen ? ok : gold, 2);
-    ui.AddText(104.0f, 11.0f, "CURRENT", dim, 1);
-    std::snprintf(buf, sizeof(buf), "%.2f kA", s.B / kTeslaPerKa);
-    ui.AddText(104.0f, 21.0f, buf, dim, 1);
-    std::snprintf(buf, sizeof(buf), "TEMP %.2f K   LIMIT %.1f K", temp, kQuenchTemp);
-    ui.AddText(4.0f, 29.0f, buf, temp > kQuenchTemp - 0.03f ? bad : (temp > kWarnTemp ? gold : ok), 1);
-    const float pulse = 0.5f + 0.5f * std::sin(g_clock * 6.0f);
-    const float pipY = height >= 70 ? 44.0f : 39.0f;
+    std::snprintf(buf, sizeof(buf), pattern, args...);
+    return buf;
+}
+
+void Fill(UiDrawList& ui, float x, float y, float w, float h, const UiColor& color) {
+    ui.AddRect(UiRect{x, y, w, h}, color);
+}
+
+float CoilKiloAmps() { return g_s.B / kTeslaPerKa; }
+
+float RampAmpsPerSecond() { return g_s.frozen ? 0.0f : g_s.dB / kTeslaPerKa * 1000.0f; }
+
+float StoredMegaJoules() {
+    const float amps = CoilKiloAmps() * 1000.0f;
+    return 0.5f * kInductance * amps * amps * 1e-6f;
+}
+
+float FieldMegaPascals() { return g_s.B * g_s.B / (2.0f * kVacuumPermeability) * 1e-6f; }
+
+float BeamTeV() { return 0.299792f * g_s.B * kBendRadius * 0.001f; }
+
+int ChecksClosed() {
+    if (g_s.seq || g_s.done) return static_cast<int>(g_checks.size());
+    int closed = 0;
+    for (const Check& c : g_checks) closed += c.ok ? 1 : 0;
+    return closed;
+}
+
+UiColor Blink(const UiColor& color) {
+    return std::fmod(g_clock, 0.9f) < 0.6f ? color : UiColor{color.r * 0.45f, color.g * 0.45f, color.b * 0.45f, 1.0f};
+}
+
+std::string NextAction() {
+    const Sim& s = g_s;
+    if (s.done) return "FIELD LOCKED";
+    if (s.seq) return "SEQUENCE RUNNING";
+    for (const Check& c : g_checks) {
+        if (c.ok) continue;
+        const auto is = [&c](const char* head) { return c.label.rfind(head, 0) == 0; };
+        if (is("SUPPLY")) return "CLOSE SWITCHES";
+        if (is("BANK")) {
+            if (!s.group) return "RECTIFIER ON";
+            if (!s.charge) return "TURN CHARGE";
+            return Format("CHARGING %d S", static_cast<int>(std::ceil((kBankReady - s.bank) / kChargeRate)));
+        }
+        if (is("BUS")) return Voltage() < 1.0f ? "TAP UP" : "TAP DOWN";
+        if (is("TRANSFER")) return "CLOSE TRANSFER";
+        if (is("POWER SPLIT")) return "MAG3 RF0 COOL2";
+        if (is("SECTORS")) return "TUNE SECTORS";
+        if (is("PROTECTION")) return "PRESS REARM";
+        if (is("EMERGENCY")) return "CHECK EMERGENCY";
+        return "CHECK COOLING";
+    }
+    return "PULL EXCITATION";
+}
+
+void Action(UiDrawList& ui, float x, float y) {
+    const bool ready = g_s.done || (!g_s.seq && AllOk());
+    Put(ui, x, y, "> " + NextAction(), ready ? kOk : Blink(kWarn));
+}
+
+void VoltGauge(UiDrawList& ui, float x, float y, float w) {
+    const auto at = [x, w](float v) { return x + w * Clamp01((v - 0.9f) / 0.2f); };
+    ui.AddRectOutline(UiRect{x, y, w, 7.0f}, kFrame, 1.0f);
+    Fill(ui, at(1.0f - kBandHalf), y + 1.0f, at(1.0f + kBandHalf) - at(1.0f - kBandHalf), 5.0f, UiColor{0.16f, 0.45f, 0.24f, 1.0f});
+    if (PowerOn()) Fill(ui, std::floor(at(Voltage())) - 1.0f, y - 1.0f, 2.0f, 9.0f, std::fabs(Voltage() - 1.0f) <= kBandHalf ? kOk : kBad);
+}
+
+void BankGauge(UiDrawList& ui, float x, float y, float w) {
+    ui.AddRectOutline(UiRect{x, y, w, 7.0f}, kFrame, 1.0f);
+    Fill(ui, x + 1.0f, y + 1.0f, (w - 2.0f) * Clamp01(g_s.bank), 5.0f, g_s.bank >= kBankReady ? kOk : kWarn);
+    Fill(ui, x + std::floor(w * kBankReady), y - 1.0f, 1.0f, 9.0f, kDim);
+}
+
+std::string BankState() {
+    if (g_s.bank >= kBankReady) return "OK";
+    if (g_s.group && g_s.charge && PowerOn()) return Format("%d S", static_cast<int>(std::ceil((kBankReady - g_s.bank) / kChargeRate)));
+    return g_s.dump > 0.0f ? "DUMP" : "IDLE";
+}
+
+void PaintPower(UiDrawList& ui, int width, int height) {
+    const Sim& s = g_s;
+    const float right = static_cast<float>(width - 4);
+    const bool live = PowerOn();
+    const bool busOk = live && std::fabs(Voltage() - 1.0f) <= kBandHalf;
+    const std::string bus = live ? Format("BUS %.3f", Voltage()) : "BUS DEAD";
+    const std::string bank = Format("BANK %d%%", static_cast<int>(s.bank * 100.0f));
+    const int total = s.split[0] + s.split[1] + s.split[2];
+    const std::string xfer = s.transfer ? "XFER SHUT" : "XFER OPEN";
+    const std::string tap = Format("TAP %d", s.tap + 1);
+    const UiColor split = SplitOk() ? kOk : (total > kBudget ? kBad : kWarn);
+    if (width >= 140) {
+        Put(ui, 4.0f, 2.0f, "POWER BUS", kHead);
+        PutRight(ui, right, 2.0f, Format("LOAD %.1f U", LoadTotal()), kDim);
+        Put(ui, 4.0f, 11.0f, bus, busOk ? kOk : kBad);
+        VoltGauge(ui, 64.0f, 11.0f, 52.0f);
+        PutRight(ui, right, 11.0f, tap, kDim);
+        Put(ui, 4.0f, 20.0f, bank, s.bank >= kBankReady ? kOk : kWarn);
+        BankGauge(ui, 64.0f, 20.0f, 52.0f);
+        PutRight(ui, right, 20.0f, BankState(), kDim);
+        Put(ui, 4.0f, 29.0f, Format("SPLIT MAG%d RF%d COOL%d", s.split[0], s.split[1], s.split[2]), split);
+        PutRight(ui, right, 29.0f, Format("%d/%d", total, kBudget), split);
+        Put(ui, 4.0f, 38.0f, xfer, s.transfer ? kOk : kDim);
+        PutRight(ui, right, 38.0f, s.armed ? "QPS ARMED" : "QPS OFF", s.armed ? kOk : kWarn);
+        Action(ui, 4.0f, static_cast<float>(height - 9));
+    } else {
+        Put(ui, 4.0f, 3.0f, "POWER BUS", kHead);
+        Put(ui, 4.0f, 14.0f, bus, busOk ? kOk : kBad);
+        PutRight(ui, right, 14.0f, tap, kDim);
+        VoltGauge(ui, 4.0f, 23.0f, right - 4.0f);
+        Put(ui, 4.0f, 33.0f, bank, s.bank >= kBankReady ? kOk : kWarn);
+        PutRight(ui, right, 33.0f, BankState(), kDim);
+        BankGauge(ui, 4.0f, 42.0f, right - 4.0f);
+        Put(ui, 4.0f, 53.0f, Format("SPLIT %d/%d/%d", s.split[0], s.split[1], s.split[2]), split);
+        PutRight(ui, right, 53.0f, Format("%d/%d", total, kBudget), split);
+        Put(ui, 4.0f, 63.0f, xfer, s.transfer ? kOk : kDim);
+        Action(ui, 4.0f, static_cast<float>(height - 10));
+    }
+}
+
+void Trace(UiDrawList& ui, float x, float y, float w, float h) {
+    const float target = g_s.excite ? kAmps[g_s.lever] * kTeslaPerKa : 0.0f;
+    const bool zoom = g_s.lever > 0 || g_s.done;
+    const float low = zoom ? target - 1.0f : 0.0f;
+    const float high = zoom ? target + 1.0f : 9.5f;
+    const auto at = [=](float v) { return std::floor(y + h - 2.0f - (h - 3.0f) * Clamp01((v - low) / (high - low))); };
+    ui.AddRectOutline(UiRect{x, y, w, h}, kFrame, 1.0f);
+    if (zoom) {
+        for (float px = x + 2.0f; px < x + w - 2.0f; px += 4.0f) Fill(ui, px, at(target), 2.0f, 1.0f, kOk);
+    }
+    const int room = static_cast<int>(w) - 2;
+    const int count = static_cast<int>(g_trace.size());
+    const int shown = std::min(count, room);
+    float last = 0.0f;
+    for (int i = 0; i < shown; ++i) {
+        const float now = at(g_trace[static_cast<size_t>(count - shown + i)]);
+        const float from = i == 0 ? now : last;
+        Fill(ui, x + 1.0f + static_cast<float>(room - shown + i), std::min(from, now), 1.0f, std::fabs(now - from) + 1.0f, kWarn);
+        last = now;
+    }
+}
+
+void PaintMagnet(UiDrawList& ui, int width, int height) {
+    const Sim& s = g_s;
+    const float right = static_cast<float>(width - 4);
+    Put(ui, 4.0f, 2.0f, "DIPOLE 8.33 T NBTI", kHead);
     for (int k = 0; k < kNotches; ++k) {
-        const float x = 4.0f + 35.0f * static_cast<float>(k);
-        const bool lit = s.stable > k || s.frozen;
-        const bool now = !lit && s.lever == k + 1;
-        ui.AddRectOutline(UiRect{x, pipY, 32.0f, 9.0f}, UiColor{0.35f, 0.5f, 0.62f, 1.0f}, 1.0f);
-        if (lit) ui.AddRect(UiRect{x + 1.0f, pipY + 1.0f, 30.0f, 7.0f}, ok);
-        if (now) ui.AddRect(UiRect{x + 1.0f, pipY + 1.0f, 30.0f, 7.0f}, UiColor{1.0f, 0.8f, 0.3f, 0.35f + 0.5f * pulse});
+        const float x = right - 44.0f + 9.0f * static_cast<float>(k);
+        ui.AddRectOutline(UiRect{x, 2.0f, 8.0f, 6.0f}, kFrame, 1.0f);
+        if (s.stable > k || s.frozen) Fill(ui, x + 1.0f, 3.0f, 6.0f, 4.0f, kOk);
+        else if (s.lever == k + 1) Fill(ui, x + 1.0f, 3.0f, 6.0f, 4.0f, Blink(kWarn));
     }
-    if (height >= 70) {
-        int closed = 0;
-        for (const Check& c : g_checks) closed += c.ok ? 1 : 0;
-        ui.AddText(4.0f, 60.0f, "L1", s.excite ? ok : dim, 1);
-        ui.AddText(22.0f, 60.0f, "L2", s.stable == kNotches ? ok : dim, 1);
-        ui.AddText(40.0f, 60.0f, "L3", s.frozen ? ok : dim, 1);
-        std::snprintf(buf, sizeof(buf), "INTERLOCKS %d/%d", closed, static_cast<int>(g_checks.size()));
-        ui.AddText(86.0f, 60.0f, buf, closed == static_cast<int>(g_checks.size()) ? ok : dim, 1);
+    Put(ui, 4.0f, 11.0f, Format("%.2f T", s.B), s.frozen ? kOk : kWarn, 2);
+    Put(ui, 86.0f, 11.0f, Format("I %.2f KA", CoilKiloAmps()), kDim);
+    Put(ui, 86.0f, 20.0f, Format("%+.0f A/S", RampAmpsPerSecond()), kDim);
+    Trace(ui, 4.0f, 29.0f, 100.0f, 20.0f);
+    Put(ui, 110.0f, 31.0f, Format("E %.2f MJ", StoredMegaJoules()), kDim);
+    Put(ui, 110.0f, 40.0f, Format("P %.1f MPA", FieldMegaPascals()), kDim);
+    if (height < 70) return;
+    Put(ui, 4.0f, 52.0f, Format("COIL %+.1f V", kInductance * RampAmpsPerSecond()), kDim);
+    PutRight(ui, right, 52.0f, Format("HEAT +%.2f K", MagnetHeat()), kDim);
+    Put(ui, 4.0f, 61.0f, Format("BEAM %.2f TEV/C", BeamTeV()), s.frozen ? kOk : kDim);
+    PutRight(ui, right, 61.0f, "R 2804 M", kDim);
+    Put(ui, 4.0f, 70.0f, "L1", s.excite ? kOk : kDim);
+    Put(ui, 22.0f, 70.0f, "L2", s.stable == kNotches ? kOk : kDim);
+    Put(ui, 40.0f, 70.0f, "L3", s.frozen ? kOk : kDim);
+    PutRight(ui, right, 70.0f, Format("INTERLOCKS %d/%d", ChecksClosed(), static_cast<int>(g_checks.size())),
+             AllOk() ? kOk : kWarn);
+}
+
+void PaintCryo(UiDrawList& ui, int width) {
+    const float right = static_cast<float>(width - 4);
+    const float temp = fase1::Temperature();
+    const bool held = fase1::CryoHolding();
+    const UiColor state = !held || temp > kHoldTemp ? kBad : (temp > kColdTemp && !g_s.excite ? kWarn : kOk);
+    Put(ui, 4.0f, 2.0f, "HE II CRYOSTAT", kHead);
+    PutRight(ui, right, 2.0f, held ? "1.3 BAR" : "NOT HELD", held ? kDim : Blink(kBad));
+    Put(ui, 4.0f, 11.0f, Format("%.2f K", temp), state, 2);
+    PutRight(ui, right, 11.0f, "TO LAMBDA 2.17", kDim);
+    PutRight(ui, right, 20.0f, Format("%+d mK", static_cast<int>(std::lround((kHoldTemp - temp) * 1000.0f))), state);
+    const auto at = [right](float t) { return 4.0f + (right - 4.0f) * Clamp01((t - 1.8f) / 0.5f); };
+    ui.AddRectOutline(UiRect{4.0f, 28.0f, right - 4.0f, 5.0f}, kFrame, 1.0f);
+    Fill(ui, 5.0f, 29.0f, std::max(0.0f, at(temp) - 6.0f), 3.0f, state);
+    Fill(ui, at(kHoldTemp), 27.0f, 1.0f, 7.0f, kBad);
+    const bool peakOk = PredictedPeak() <= kPredictLimit;
+    Fill(ui, at(PredictedPeak()), 27.0f, 1.0f, 7.0f, peakOk ? kWarn : Blink(kBad));
+    Put(ui, 4.0f, 35.0f, Format("PEAK AT 8.33 T %.2f K", PredictedPeak()), peakOk ? kDim : kBad);
+    const bool pumps = fase1::PumpFlow(2) >= 3 && fase1::PumpFlow(3) >= 3;
+    Put(ui, 4.0f, 43.0f, Format("PUMP3 MARK %d  PUMP4 MARK %d", fase1::PumpFlow(2), fase1::PumpFlow(3)), pumps ? kDim : kWarn);
+}
+
+void PaintInterlocks(UiDrawList& ui, int width) {
+    static const char* const kShort[] = {"SUPPLY", "BANK", "BUS V", "XFER", "SPLIT", "SECTOR", "QPS", "EMERG", "CRYO"};
+    const float right = static_cast<float>(width - 4);
+    const bool all = AllOk();
+    Put(ui, 4.0f, 2.0f, "INTERLOCK CHAIN", kHead);
+    PutRight(ui, right, 2.0f, Format("%d/%d", ChecksClosed(), static_cast<int>(g_checks.size())), all ? kOk : kWarn);
+    for (size_t i = 0; i < g_checks.size() && i < 9; ++i) {
+        const float x = 4.0f + 60.0f * static_cast<float>(i % 3);
+        const float y = 12.0f + 9.0f * static_cast<float>(i / 3);
+        const bool ok = g_checks[i].ok || g_s.seq || g_s.done;
+        Fill(ui, x, y + 1.0f, 4.0f, 4.0f, ok ? kOk : Blink(kBad));
+        Put(ui, x + 7.0f, y, kShort[i], ok ? kDim : kBad);
     }
-    (void)width;
+    Action(ui, 4.0f, 41.0f);
+}
+
+void PaintOverview(UiDrawList& ui, int width, int height) {
+    const Sim& s = g_s;
+    const float right = static_cast<float>(width - 4);
+    Put(ui, 4.0f, 2.0f, "PHASE 2  MAGNET EXCITATION", kHead);
+    PutRight(ui, right, 2.0f, Format("%d/%d", ChecksClosed(), static_cast<int>(g_checks.size())), AllOk() ? kOk : kWarn);
+    const std::string names[5] = {"BANK", "BUS", "XFER", "kA", "FIELD"};
+    const std::string values[5] = {Format("%d%%", static_cast<int>(s.bank * 100.0f)), Format("%.3f", Voltage()),
+                                   s.transfer ? "SHUT" : "OPEN", Format("%.2f", CoilKiloAmps()), Format("%.2fT", s.B)};
+    const bool good[5] = {s.bank >= kBankReady || s.seq || s.done, PowerOn() && std::fabs(Voltage() - 1.0f) <= kBandHalf,
+                          s.transfer, s.excite && s.stable > 0, s.frozen};
+    const float cell = std::floor((right - 4.0f) / 5.0f);
+    for (int i = 0; i < 5; ++i) {
+        const float x = 4.0f + cell * static_cast<float>(i);
+        ui.AddRectOutline(UiRect{x, 12.0f, cell - 3.0f, 20.0f}, good[i] ? kOk : kFrame, 1.0f);
+        Put(ui, x + 3.0f, 14.0f, names[i], kDim);
+        Put(ui, x + 2.0f, 23.0f, values[i], good[i] ? kOk : kWarn);
+        if (i < 4) Fill(ui, x + cell - 3.0f, 21.0f, 3.0f, 2.0f, good[i] ? kOk : kFrame);
+    }
+    const float temp = fase1::Temperature();
+    Put(ui, 4.0f, 35.0f, Format("HE II %.2f K", temp), temp <= kHoldTemp ? kOk : kBad);
+    PutRight(ui, right, 35.0f, Format("MARGIN %+d mK", static_cast<int>(std::lround((kHoldTemp - temp) * 1000.0f))), kDim);
+    Action(ui, 4.0f, static_cast<float>(height - 10));
 }
 
 void DrawScreens() {
-    if (!fase1::Done() || !PowerOn()) return;
-    if (UiDrawList* ui = pantallas::Claim("Pantalla_Imanes")) PaintStatus(*ui, 180, 80);
+    if (!fase1::Done()) return;
+    if (UiDrawList* ui = pantallas::Claim("Monitor2")) PaintCryo(*ui, 180);
+    if (UiDrawList* ui = pantallas::Claim("Monitor4")) PaintInterlocks(*ui, 180);
+    int w = 0;
+    int h = 0;
+    if (pantallas::Size("Pantalla_Imanes", w, h)) {
+        if (UiDrawList* ui = pantallas::Claim("Pantalla_Imanes")) PaintMagnet(*ui, w, h);
+    }
+    for (const char* name : {"Pantalla_Mesa_Potencia", "Pantalla_Potencia"}) {
+        if (!pantallas::Size(name, w, h)) continue;
+        if (UiDrawList* ui = pantallas::Claim(name)) PaintPower(*ui, w, h);
+    }
 }
 
 }
@@ -1725,6 +1951,8 @@ void Init() {
     g_spins.clear();
     g_parts.clear();
     g_leds.clear();
+    g_trace.clear();
+    g_traceClock = 0.0f;
     g_owner = FindByPath(SceneService::MutableRoots(), "Mandos");
     g_wallSaved = false;
     g_cinema = false;
@@ -1761,6 +1989,12 @@ void Update(float dt) {
     UpdateProtection();
     UpdateLoops();
     UpdatePhysics(dt);
+    g_traceClock += std::min(dt, 0.25f);
+    while (g_traceClock >= 0.08f) {
+        g_traceClock -= 0.08f;
+        g_trace.push_back(g_s.B);
+        if (g_trace.size() > 120) g_trace.erase(g_trace.begin());
+    }
     UpdateSequence(dt);
     g_checks = BuildChecks();
     UpdateLights(dt);
@@ -1815,7 +2049,9 @@ void Shutdown() {
     g_ready = false;
 }
 
-void DrawMonitor(UiDrawList& ui) { PaintStatus(ui, 180, 50); }
+void DrawMonitor(UiDrawList& ui) { PaintMagnet(ui, 180, 50); }
+
+void DrawOverview(UiDrawList& ui, int width, int height) { PaintOverview(ui, width, height); }
 
 bool SkipStep() {
     if (!g_ready || !fase1::Done() || g_s.seq || g_s.done) return false;

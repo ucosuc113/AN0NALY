@@ -1366,6 +1366,10 @@ void DrawOverviewScreen() {
     if (!list) return;
     UiDrawList& ui = *list;
     const Sim& s = g_sim;
+    if (s.done) {
+        fase2::DrawOverview(ui, w, h);
+        return;
+    }
     const UiColor head{0.45f, 0.85f, 1.0f, 1.0f};
     const UiColor ok{0.45f, 1.0f, 0.55f, 1.0f};
     const UiColor dim{0.62f, 0.7f, 0.78f, 1.0f};
