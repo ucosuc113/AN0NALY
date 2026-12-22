@@ -1643,6 +1643,18 @@ void KickTemperature(float kelvin) { g_sim.temp = std::min(300.0f, g_sim.temp + 
 
 int PumpFlow(int pump) { return pump >= 0 && pump < 4 ? g_sim.flow[pump] : 0; }
 
+bool PumpRunning(int pump) { return pump >= 0 && pump < 4 && Running(pump); }
+
+bool PumpTripped(int pump) { return pump >= 0 && pump < 4 && g_sim.tripped[pump]; }
+
+float PumpHeat(int pump) { return pump >= 0 && pump < 4 ? g_sim.heat[pump] : 0.0f; }
+
+float PumpTripSeconds(int pump) { return std::max(0.0f, 1.0f - PumpHeat(pump)) / (0.05f * std::max(1.0f, g_scale * g_skip)); }
+
+bool ValveOpen(int valve) { return valve >= 0 && valve < 3 && g_sim.valve[valve]; }
+
+float TankLevel(int valve) { return valve >= 0 && valve < 3 ? g_sim.tank[valve] : 0.0f; }
+
 bool LineClosed(int line) { return line >= 0 && line < 3 && g_sim.blade[line]; }
 
 void OpenLine(int line) {

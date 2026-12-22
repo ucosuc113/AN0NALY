@@ -1898,7 +1898,70 @@ void PaintOverview(UiDrawList& ui, int width, int height) {
     PutRight(ui, right, 35.0f, Format("MARGIN %+d mK", static_cast<int>(std::lround((kHoldTemp - temp) * 1000.0f))), kDim);
     Action(ui, 4.0f, static_cast<float>(height - 10));
 }
+std::string CoolingAction() {
+    const Sim& s = g_s;
+    for (int i = 0; i < 4; ++i) {
+        if (fase1::PumpTripped(i)) return Format("P%d TRIPPED", i + 1);
+    }
+    std::string hot;
+    float left = 1e9f;
+    for (int i = 0; i < 4; ++i) {
+        if (!fase1::PumpRunning(i) || fase1::PumpFlow(i) != 4) continue;
+        hot += Format("P%d ", i + 1);
+        left = std::min(left, fase1::PumpTripSeconds(i));
+    }
+    if (!hot.empty()) return hot + Format("TRIP IN %d S", static_cast<int>(std::ceil(left)));
+    for (int i = 0; i < 4; ++i) {
+        if (!fase1::PumpRunning(i)) return Format("START PUMP %d", i + 1);
+    }
+    for (int i = 2; i < 4; ++i) {
+        if (fase1::PumpFlow(i) < 2) return Format("PUMP %d TO M3", i + 1);
+    }
+    for (int i = 0; i < 3; ++i) {
+        if (!fase1::ValveOpen(i)) return Format("OPEN VALVE %d", i + 1);
+    }
+    if (!fase1::CryoHolding()) return "HELIUM TO NOTCH 3";
+    if (s.split[2] < 2) return "SPLIT COOL 2";
+    if (s.seq || s.done) return fase1::Temperature() > kWarnTemp ? "PUMPS 3+4 TO M4" : "COOLING HOLDS";
+    if (fase1::Temperature() > kColdTemp) return "WAIT FOR 1.95 K";
+    if (PredictedPeak() > kPredictLimit) return "MORE COOLING FLOW";
+    return "COOLING READY";
+}
 
+void PaintCooling(UiDrawList& ui, int width, int height) {
+    const float right = static_cast<float>(width - 4);
+    const float temp = fase1::Temperature();
+    Put(ui, 4.0f, 2.0f, "CRYO LOOP", kHead);
+    PutRight(ui, right, 2.0f, Format("%.2f K", temp), fase1::CryoHolding() && temp <= kHoldTemp ? kOk : kBad);
+    for (int i = 0; i < 4; ++i) {
+        const float x = i % 2 ? 80.0f : 4.0f;
+        const float y = 11.0f + 9.0f * static_cast<float>(i / 2);
+        const float heat = std::min(1.0f, fase1::PumpHeat(i));
+        if (fase1::PumpTripped(i)) {
+            Put(ui, x, y, Format("P%d TRIP %d%%", i + 1, static_cast<int>(heat * 100.0f)), Blink(kBad));
+        } else if (!fase1::PumpRunning(i)) {
+            Put(ui, x, y, Format("P%d OFF", i + 1), kBad);
+        } else {
+            const UiColor color = heat > 0.7f ? kBad : (fase1::PumpFlow(i) == 4 || heat > 0.05f ? kWarn : kDim);
+            Put(ui, x, y, Format("P%d M%d %d%%", i + 1, fase1::PumpFlow(i), static_cast<int>(heat * 100.0f)), color);
+        }
+    }
+    for (int i = 0; i < 3; ++i) {
+        const float x = 4.0f + 50.0f * static_cast<float>(i);
+        const float level = fase1::TankLevel(i);
+        if (fase1::ValveOpen(i)) {
+            Put(ui, x, 29.0f, Format("V%d %d%%", i + 1, static_cast<int>(level * 100.0f)), level < 0.2f ? kWarn : kDim);
+        } else {
+            Put(ui, x, 29.0f, Format("V%d SHUT", i + 1), kBad);
+        }
+    }
+    const bool peakOk = PredictedPeak() <= kPredictLimit;
+    Put(ui, 4.0f, 38.0f, Format("PEAK %.2f K", PredictedPeak()), peakOk ? kDim : kBad);
+    PutRight(ui, right, 38.0f, Format("COOL %d", g_s.split[2]), g_s.split[2] >= 2 ? kOk : kWarn);
+    const std::string action = CoolingAction();
+    const bool calm = action == "COOLING READY" || action == "COOLING HOLDS";
+    Put(ui, 4.0f, static_cast<float>(height - 8), "> " + action, calm ? kOk : Blink(kWarn));
+}
 void DrawScreens() {
     if (!fase1::Done()) return;
     if (UiDrawList* ui = pantallas::Claim("Monitor2")) PaintCryo(*ui, 180);
@@ -1907,6 +1970,9 @@ void DrawScreens() {
     int h = 0;
     if (pantallas::Size("Pantalla_Imanes", w, h)) {
         if (UiDrawList* ui = pantallas::Claim("Pantalla_Imanes")) PaintMagnet(*ui, w, h);
+    }
+    if (pantallas::Size("Pantalla_Mesa_Refri", w, h)) {
+        if (UiDrawList* ui = pantallas::Claim("Pantalla_Mesa_Refri")) PaintCooling(*ui, w, h);
     }
     for (const char* name : {"Pantalla_Mesa_Potencia", "Pantalla_Potencia"}) {
         if (!pantallas::Size(name, w, h)) continue;
