@@ -174,6 +174,23 @@ bool Views::GoTo(const std::string& view) {
     return true;
 }
 
+void Views::Pose(const DirectX::XMFLOAT3& eye, const DirectX::XMFLOAT3& target, float roll) {
+    ViewsState& state = State();
+    if (!state.camera) return;
+    if (state.current != "Cine") {
+        SplitView::Close();
+        Pointer::Clear();
+        state.current = "Cine";
+    }
+    state.base.position = eye;
+    state.base.rotation = EulerLookingAt(eye, target);
+    state.base.rotation.z = roll;
+    state.hasBase = true;
+    state.dollyTarget = {0.0f, 0.0f, 0.0f};
+    state.dollyTime = 0.0f;
+    state.dollyT = 0.0f;
+}
+
 void Views::SetCinematic(bool on) { State().cinematic = on; }
 bool Views::Cinematic() { return State().cinematic; }
 

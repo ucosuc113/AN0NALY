@@ -5,6 +5,7 @@
 #include "Chip.h"
 #include "Pantallas.h"
 
+#include "../../Services/CinematicBars.h"
 #include "../../Services/GameFlow.h"
 #include "../../Services/GameWorld.h"
 #include "../../Services/GhostFrame.h"
@@ -21,6 +22,7 @@
 
 #include "Engine/Audio/AudioService.h"
 #include "Engine/Diagnostics/Log.h"
+#include "Engine/Gameplay/Scheduler.h"
 #include "Engine/Project.h"
 #include "Engine/Rendering/Camera.h"
 #include "Engine/Scene/GameObject.h"
@@ -56,7 +58,7 @@ constexpr const char* kTag = "MandoFase2";
 constexpr const wchar_t* kMusicPath = L"Assets/Audio/Instalacion2/04_fase1_vacio_y_frio.ogg";
 constexpr float kMusicDb = -7.0f;
 constexpr float kMusicBackDb = -22.0f;
-constexpr float kDuckAt = 82.0f;
+constexpr float kDuckAt = 86.4f;
 constexpr float kSequenceEnd = 92.0f;
 constexpr float kEndGrace = 25.0f;
 
@@ -92,68 +94,114 @@ constexpr int kIdeal[4] = {2, 3, 1, 2};
 
 constexpr float kNotchAt[kNotches] = {9.6f, 19.2f, 28.8f, 48.0f, 67.2f};
 
-struct Cut {
-    float t;
-    const char* view;
-    dx::XMFLOAT3 drift;
-};
-
-constexpr Cut kCuts[] = {
-    {0.0f, "Mesa_Encendido", {0.0f, 0.0f, 0.035f}},
-    {4.0f, "Potencia_Pantalla", {0.0f, 0.0f, 0.04f}},
-    {8.0f, "Cine_Tunel", {0.0f, 0.0f, 0.9f}},
-    {11.6f, "Cine_HeliceIzq", {0.25f, 0.0f, 0.5f}},
-    {15.2f, "Cine_InyIzq", {0.0f, 0.15f, 0.6f}},
-    {18.4f, "Cine_Disco", {0.0f, 0.0f, 0.4f}},
-    {22.0f, "Cine_Cenital", {0.3f, 0.0f, 0.5f}},
-    {25.2f, "Pantalla_Imanes", {0.0f, 0.0f, 0.03f}},
-    {28.0f, "Cine_BarrilDer", {0.0f, 0.0f, 0.5f}},
-    {31.6f, "Cine_HeliceDer", {-0.25f, 0.0f, 0.5f}},
-    {35.4f, "Cine_InyDer", {0.0f, 0.15f, 0.6f}},
-    {39.0f, "Cine_Axial", {-0.3f, 0.0f, 0.5f}},
-    {43.0f, "Cine_Tunel2", {0.0f, 0.0f, 0.9f}},
-    {47.0f, "Cine_Flanco", {0.0f, 0.0f, 0.6f}},
-    {51.5f, "Cine_EngraneIzq", {0.3f, 0.0f, 0.7f}},
-    {55.5f, "Pantalla_Imanes", {0.0f, 0.0f, 0.03f}},
-    {58.5f, "Cine_CoronaDer", {0.0f, 0.0f, 0.8f}},
-    {63.0f, "Cine_Disco2", {0.0f, 0.0f, 0.5f}},
-    {66.4f, "Cine_Final", {0.0f, 0.0f, -1.1f}},
-    {72.0f, "Cine_Tunel", {0.0f, 0.0f, -0.9f}},
-    {76.0f, "Monitor3", {0.0f, 0.0f, 0.03f}},
-    {80.0f, "Mesa_Encendido", {0.0f, 0.0f, 0.035f}},
-};
-constexpr size_t kCutCount = sizeof(kCuts) / sizeof(kCuts[0]);
-
 struct Shot {
-    const char* name;
-    dx::XMFLOAT3 eye;
-    dx::XMFLOAT3 target;
+    float t;
+    const char* box;
+    dx::XMFLOAT3 eye0;
+    dx::XMFLOAT3 eye1;
+    dx::XMFLOAT3 target0;
+    dx::XMFLOAT3 target1;
+    float fov0;
+    float fov1;
+    float roll0;
+    float roll1;
 };
 
-const Shot kShots[] = {
-    {"Cine_Tunel", {0.0f, 0.5f, 6.0f}, {0.0f, 0.0f, 44.0f}},
-    {"Cine_BarrilIzq", {-9.0f, 4.0f, 15.0f}, {-34.0f, 7.0f, 33.0f}},
-    {"Cine_BarrilDer", {9.0f, 4.0f, 15.0f}, {34.0f, 7.0f, 33.0f}},
-    {"Cine_Disco", {-6.0f, -2.0f, 22.0f}, {14.0f, 3.0f, 28.0f}},
-    {"Cine_Disco2", {6.0f, -2.0f, 22.0f}, {-14.0f, 3.0f, 28.0f}},
-    {"Cine_Tunel2", {-8.0f, -2.0f, 8.0f}, {4.0f, 0.0f, 46.0f}},
-    {"Cine_Flanco", {15.0f, -8.0f, 14.0f}, {-2.0f, 0.0f, 27.0f}},
-    {"Cine_Final", {8.0f, -3.0f, 30.0f}, {-12.0f, 2.0f, 26.0f}},
-    {"Cine_HeliceIzq", {-12.0f, -1.0f, 12.0f}, {-24.0f, -4.5f, 26.0f}},
-    {"Cine_HeliceDer", {12.0f, -1.0f, 12.0f}, {24.0f, -4.5f, 26.0f}},
-    {"Cine_InyIzq", {-10.0f, 2.0f, 26.0f}, {-35.0f, 6.0f, 26.0f}},
-    {"Cine_InyDer", {10.0f, 2.0f, 26.0f}, {35.0f, 6.0f, 26.0f}},
-    {"Cine_Cenital", {3.0f, -3.0f, 24.0f}, {0.0f, 27.0f, 26.0f}},
-    {"Cine_Axial", {3.0f, 3.0f, 24.0f}, {0.0f, -27.0f, 26.0f}},
-    {"Cine_EngraneIzq", {-12.0f, -3.0f, 16.0f}, {-41.0f, -4.5f, 26.0f}},
-    {"Cine_CoronaDer", {4.0f, -6.0f, 12.0f}, {40.0f, -4.5f, 26.0f}},
+constexpr Shot Box(float t, const char* box, float push) {
+    return Shot{t, box, {0.0f, 0.0f, push}, {}, {}, {}, 0.0f, 0.0f, 0.0f, 0.0f};
+}
+
+constexpr Shot kShots[] = {
+    Box(0.0f, "Mesa_Encendido", 0.04f),
+    Box(4.8f, "Potencia_Pantalla", 0.05f),
+    {9.6f, nullptr, {-3.0f, -2.6f, 14.0f}, {-5.5f, -3.4f, 16.5f}, {-15.0f, -4.5f, 26.0f}, {-15.0f, -4.5f, 26.0f}, 40.0f, 35.0f, -5.0f, -2.0f},
+    {14.4f, nullptr, {3.0f, -6.4f, 14.0f}, {5.5f, -5.6f, 16.5f}, {15.0f, -4.5f, 26.0f}, {15.0f, -4.5f, 26.0f}, 40.0f, 35.0f, 5.0f, 2.0f},
+    {19.2f, nullptr, {0.0f, -8.0f, 6.0f}, {0.0f, -6.4f, 8.6f}, {0.0f, -3.0f, 30.0f}, {0.0f, -3.6f, 30.0f}, 62.0f, 56.0f, 0.0f, 0.0f},
+    {24.0f, nullptr, {-9.0f, 1.0f, 14.0f}, {-19.0f, 0.2f, 14.5f}, {-18.0f, -4.5f, 26.0f}, {-27.0f, -4.5f, 26.0f}, 46.0f, 44.0f, 0.0f, 0.0f},
+    {28.8f, nullptr, {-4.0f, -2.2f, 17.0f}, {-6.0f, -2.8f, 18.5f}, {-11.0f, -4.5f, 26.0f}, {-9.0f, -4.5f, 26.0f}, 52.0f, 46.0f, -3.0f, 0.0f},
+    {33.6f, nullptr, {4.0f, -6.6f, 17.0f}, {6.0f, -6.0f, 18.5f}, {10.0f, -4.5f, 26.0f}, {8.0f, -4.5f, 26.0f}, 52.0f, 46.0f, 3.0f, 0.0f},
+    {38.4f, nullptr, {-12.0f, -3.0f, 16.0f}, {-14.5f, -3.0f, 18.0f}, {-32.0f, -4.5f, 26.0f}, {-34.0f, -4.5f, 26.0f}, 52.0f, 45.0f, -8.0f, 0.0f},
+    {43.2f, nullptr, {11.0f, 1.0f, 13.0f}, {17.0f, 2.0f, 13.5f}, {22.0f, -3.5f, 26.0f}, {27.0f, -3.5f, 26.0f}, 48.0f, 46.0f, 4.0f, 0.0f},
+    {48.0f, nullptr, {-2.5f, -1.0f, 16.0f}, {-6.5f, -2.8f, 19.0f}, {-13.0f, -4.5f, 26.0f}, {-13.0f, -4.5f, 26.0f}, 44.0f, 34.0f, 0.0f, -6.0f},
+    {52.8f, nullptr, {2.5f, -7.6f, 16.0f}, {6.5f, -6.2f, 19.0f}, {13.0f, -4.5f, 26.0f}, {13.0f, -4.5f, 26.0f}, 44.0f, 34.0f, 0.0f, 6.0f},
+    {57.6f, nullptr, {3.0f, -3.0f, 20.0f}, {2.0f, -5.0f, 22.0f}, {0.0f, 24.0f, 26.0f}, {0.0f, 27.0f, 26.0f}, 62.0f, 50.0f, 0.0f, 14.0f},
+    {62.4f, nullptr, {0.0f, 0.5f, 3.0f}, {0.0f, -2.0f, 8.0f}, {0.0f, -4.5f, 26.0f}, {0.0f, -4.5f, 26.0f}, 68.0f, 56.0f, 0.0f, 0.0f},
+    {66.6f, nullptr, {0.0f, -2.0f, 8.0f}, {0.0f, -2.0f, 8.0f}, {0.0f, -4.5f, 26.0f}, {0.0f, -4.5f, 26.0f}, 56.0f, 56.0f, 0.0f, 0.0f},
+    {67.2f, nullptr, {-19.0f, -0.5f, 14.5f}, {0.0f, -1.0f, 4.0f}, {-21.0f, -4.5f, 26.0f}, {0.0f, -4.5f, 26.0f}, 40.0f, 70.0f, -9.0f, 0.0f},
+    {72.0f, nullptr, {8.0f, 2.0f, 6.0f}, {19.0f, -0.5f, 7.0f}, {19.0f, -4.5f, 26.0f}, {25.0f, -4.5f, 26.0f}, 36.0f, 32.0f, -11.0f, -6.0f},
+    {76.8f, nullptr, {-7.0f, -4.5f, 26.0f}, {3.0f, -4.5f, 26.0f}, {13.0f, -4.5f, 26.0f}, {13.0f, -4.5f, 26.0f}, 54.0f, 40.0f, -12.0f, 8.0f},
+    {81.6f, nullptr, {-25.0f, 1.5f, 16.0f}, {-18.0f, 0.0f, 17.5f}, {4.0f, -5.0f, 27.0f}, {13.0f, -4.5f, 26.0f}, 46.0f, 38.0f, 3.0f, 0.0f},
+    Box(86.4f, "Monitor3", 0.03f),
+    Box(89.4f, "Mesa_Encendido", 0.035f),
 };
-const char* const kShotBoxes[] = {"Mesa_Encendido", "Potencia_Pantalla", "Pantalla_Imanes", "Monitor3"};
+constexpr size_t kShotCount = sizeof(kShots) / sizeof(kShots[0]);
+
+struct Line {
+    float t;
+    const char* text;
+    bool ok;
+};
+
+constexpr Line kLines[] = {
+    {0.8f, "PHASE 02 // MAGNETIC CONFINEMENT", false},
+    {9.6f, "MAGNETS ENERGISING", false},
+    {28.8f, "COIL STRINGS SYNCHRONISING", false},
+    {48.0f, "APERTURES OPENING", false},
+    {57.6f, "APPROACHING NOMINAL FIELD", false},
+    {66.6f, "", false},
+    {67.2f, "CONFINEMENT LOCKED", true},
+    {76.8f, "FIELD STABLE // 8.33 T", true},
+};
+constexpr size_t kLineCount = sizeof(kLines) / sizeof(kLines[0]);
+
+struct Mark {
+    float t;
+    float v;
+};
+
+constexpr Mark kExposure[] = {{0.0f, -0.35f}, {9.6f, 0.45f},  {28.8f, 0.4f},  {57.6f, 0.35f}, {66.59f, 0.55f},
+                              {66.6f, -0.9f}, {67.19f, -0.9f}, {67.2f, 0.25f}, {76.8f, 0.05f}, {86.4f, 0.0f}};
+constexpr Mark kContrast[] = {{0.0f, 1.08f}, {57.6f, 1.14f}, {66.6f, 1.22f}, {67.2f, 1.15f}, {86.4f, 1.0f}};
+constexpr Mark kSaturation[] = {{0.0f, 0.75f},  {28.8f, 0.95f}, {66.59f, 1.1f}, {66.6f, 0.55f},
+                               {67.19f, 0.55f}, {67.2f, 1.2f},  {86.4f, 1.0f}};
+constexpr Mark kLevel[] = {{0.0f, 0.3f},  {9.6f, 1.5f},   {28.8f, 1.4f}, {57.6f, 1.5f}, {66.59f, 2.0f},
+                           {66.6f, 0.0f}, {67.19f, 0.0f}, {67.2f, 1.7f}, {76.8f, 1.4f}};
+constexpr Mark kDrive[] = {{0.0f, 0.0f},   {9.6f, 0.15f},  {19.2f, 0.3f},  {28.8f, 0.45f}, {38.4f, 0.6f},
+                          {48.0f, 0.75f}, {57.6f, 0.85f}, {66.59f, 1.3f}, {66.6f, 0.0f},  {67.19f, 0.0f},
+                          {67.2f, 1.5f},  {76.8f, 1.0f},  {92.0f, 0.8f}};
+constexpr Mark kPanels[] = {{0.0f, 0.0f},   {9.6f, 0.12f},  {19.2f, 0.25f}, {28.8f, 0.4f}, {38.4f, 0.55f},
+                           {48.0f, 0.65f}, {57.6f, 0.75f}, {66.59f, 0.8f}};
+constexpr Mark kWall[] = {{0.0f, 0.0f}, {28.8f, 0.0f}, {66.59f, 0.14f}, {66.6f, 0.0f}, {67.2f, 0.0f}, {72.0f, 1.0f}};
+
+constexpr float kSilence = 66.6f;
+constexpr float kIgnition = 67.2f;
+constexpr float kBeat = 0.6f;
+constexpr float kAxisY = -4.5f;
+constexpr float kAxisZ = 26.0f;
+constexpr const char* kShotBoxes[] = {"Mesa_Encendido", "Potencia_Pantalla", "Monitor3"};
 constexpr float kRiserLead = 2.6f;
-constexpr float kLightStart = 3.0f;
-constexpr float kLightEnd = 78.0f;
-constexpr float kNotchFloor = 0.12f;
 constexpr float kShaftSpeed = 110.0f;
+
+enum class Move { SlideX, SlideZ, Turn };
+
+struct Part {
+    GameObject* node;
+    Move move;
+    float amount;
+    float at;
+    float span;
+    float base;
+    float now;
+};
+
+struct Lamp {
+    GameObject* node;
+    std::string slot;
+    dx::XMFLOAT3 glow;
+    float along;
+    float around;
+    int zone;
+};
 
 const char* const kOwned[] = {
     "Mesa_Grupo", "Mesa_Carga", "Mesa_Pot_Tap", "Mesa_Transferencia", "Mesa_Reparto_Imanes", "Mesa_Reparto_Radiofrec",
@@ -190,12 +238,15 @@ struct Sim {
     bool seq = false;
     float seqClock = 0.0f;
     size_t cut = 0;
+    size_t line = 0;
+    float beat = -1.0f;
+    bool silent = false;
+    bool lit = false;
     int notch = 0;
     bool ducked = false;
     float endWait = 0.0f;
     float flash = 0.0f;
     bool flashOwned = false;
-    bool flashRed = false;
     float surge = 0.0f;
     float rumble = 0.0f;
     bool riser[kNotches]{};
@@ -245,6 +296,15 @@ std::vector<std::pair<GameObject*, bool>> g_tagged;
 std::vector<std::function<void(float)>> g_animators;
 std::vector<Rig> g_rigs;
 std::vector<Spin> g_spins;
+std::vector<Part> g_parts;
+std::vector<Lamp> g_leds;
+GameObject* g_owner = nullptr;
+GameObject* g_camera = nullptr;
+float g_fov = 0.0f;
+ColorGrading g_grade;
+dx::XMFLOAT3 g_wallGlow{};
+bool g_wallSaved = false;
+bool g_cinema = false;
 std::vector<Check> g_checks;
 Toast g_toast;
 std::string g_place;
@@ -422,11 +482,64 @@ double SequenceTime() {
     return g_s.seqClock;
 }
 
-void Flash(float amount, bool red) {
+void Flash(float amount) {
     if (Settings::ReduceFlashing()) return;
     g_s.flash = amount;
     g_s.flashOwned = true;
-    g_s.flashRed = red;
+}
+
+template <size_t N>
+float Curve(const Mark (&keys)[N], float t) {
+    if (t <= keys[0].t) return keys[0].v;
+    for (size_t i = 1; i < N; ++i) {
+        if (t < keys[i].t) {
+            const float u = (t - keys[i - 1].t) / (keys[i].t - keys[i - 1].t);
+            return keys[i - 1].v + (keys[i].v - keys[i - 1].v) * u;
+        }
+    }
+    return keys[N - 1].v;
+}
+
+float Smooth(float u) {
+    u = Clamp01(u);
+    return u * u * (3.0f - 2.0f * u);
+}
+
+dx::XMFLOAT3 Mix(const dx::XMFLOAT3& a, const dx::XMFLOAT3& b, float u) {
+    return {a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, a.z + (b.z - a.z) * u};
+}
+
+void Place(GameObject& node, const dx::XMFLOAT3& p) {
+    node.transform.position[0] = p.x;
+    node.transform.position[1] = p.y;
+    node.transform.position[2] = p.z;
+}
+
+void Size(GameObject& node, float x, float y, float z) {
+    node.transform.scale[0] = x;
+    node.transform.scale[1] = y;
+    node.transform.scale[2] = z;
+}
+
+Material* WallMaterial() {
+    MaterialCache* materials = SceneService::Materials();
+    return materials ? materials->GetMutable(glow::HexMaterial()) : nullptr;
+}
+
+void EndCinema() {
+    if (!g_cinema) return;
+    g_cinema = false;
+    if (g_camera && g_camera->camera) {
+        g_camera->camera->fovYDegrees = g_fov;
+        g_camera->camera->grade = g_grade;
+    }
+    for (const Rig& rig : g_rigs) Place(*rig.node, rig.pos);
+    for (const Lamp& led : g_leds) {
+        auto& list = led.node->runtimeMaterials;
+        list.erase(std::remove_if(list.begin(), list.end(),
+                                  [&led](const GameObject::RuntimeMaterial& entry) { return entry.materialName == led.slot; }),
+                   list.end());
+    }
 }
 
 void StopHum() {
@@ -453,7 +566,7 @@ void Arc() {
     After(0.3f, [] { sfxfile::Play("crujido_termico_b", -4.0f); });
     Beep(true);
     Views::Shake(0.015f, 0.5f);
-    Flash(0.5f, true);
+    Flash(0.5f);
     Say("ARC: the bank was not charged", false);
     Log::Info(L"[f2] arco en potencia: transferencia con el banco sin cargar");
 }
@@ -481,6 +594,8 @@ void Trip(const char* why) {
     StopHum();
     fase1::KickTemperature(kQuenchKick);
     if (wasSeq) {
+        EndCinema();
+        StartCoroutine(CinematicBars::Hide(), g_owner);
         Views::SetCinematic(false);
         Views::GoTo("Mesa_Encendido");
     }
@@ -490,7 +605,7 @@ void Trip(const char* why) {
     Beep(true);
     After(0.8f, [] { Beep(true); });
     Views::Shake(0.02f, 0.7f);
-    Flash(0.6f, true);
+    Flash(0.6f);
     Say(std::string("QUENCH: ") + why + ". Redo the sequence", false);
     Log::Info(L"[f2] quench: " + Utf8ToWide(why));
 }
@@ -642,9 +757,19 @@ void StartSequence() {
     s.ducked = false;
     s.endWait = 0.0f;
     s.origin = Views::Current();
+    s.line = 0;
+    s.beat = -1.0f;
+    s.silent = false;
+    s.lit = false;
     for (const char* box : kShotBoxes) RegisterBox(box);
-    for (const Shot& shot : kShots) Views::Register(shot.name, shot.eye, shot.target, std::string());
+    g_camera = FindActiveCamera(SceneService::MutableRoots());
+    if (g_camera && g_camera->camera) {
+        g_fov = g_camera->camera->fovYDegrees;
+        g_grade = g_camera->camera->grade;
+        g_cinema = true;
+    }
     Views::SetCinematic(true);
+    StartCoroutine(CinematicBars::Show(), g_owner);
     sfxfile::Play("interruptor_on", -4.0f);
     Sfx::Play("lights_boom", -8.0f);
     if (g_hum == kInvalidVoice) g_hum = sfxfile::Loop("maquina_zumbido_loop", -36.0f);
@@ -969,8 +1094,7 @@ void Notch(int k) {
         Sfx::Play("shockwave", -3.0f);
         After(0.4f, [] { Sfx::Play("plasma_ignite", -5.0f); });
         After(0.9f, [] { Sfx::Play("portal_on", -9.0f); });
-        Views::Shake(0.035f, 1.6f);
-        Flash(1.0f, false);
+        Views::Shake(0.07f, 1.8f);
     }
     Log::Info(L"[f2] muesca " + std::to_wstring(k));
 }
@@ -981,6 +1105,8 @@ void Finish() {
     s.done = true;
     s.frozen = true;
     s.stable = kNotches;
+    EndCinema();
+    StartCoroutine(CinematicBars::Hide(), g_owner);
     Views::SetCinematic(false);
     Views::GoTo("Mesa_Encendido");
     g_hintLeft = 6.0f;
@@ -988,31 +1114,90 @@ void Finish() {
     Log::Info(L"[f2] fase 2 completa");
 }
 
-void PlaceLamps(const char* view);
+void UpdateCamera(float t) {
+    Sim& s = g_s;
+    while (s.cut < kShotCount && t >= kShots[s.cut].t) {
+        const Shot& shot = kShots[s.cut];
+        if (shot.box) {
+            const float next = s.cut + 1 < kShotCount ? kShots[s.cut + 1].t : kSequenceEnd;
+            const float span = std::max(0.5f, next - shot.t);
+            Views::GoTo(shot.box);
+            Views::Dolly({0.0f, 0.0f, shot.eye0.z * span}, span, true);
+            if (g_cinema) g_camera->camera->fovYDegrees = g_fov;
+        }
+        ++s.cut;
+    }
+    if (s.cut == 0) return;
+    const Shot& shot = kShots[s.cut - 1];
+    if (shot.box) return;
+    const float next = s.cut < kShotCount ? kShots[s.cut].t : kSequenceEnd;
+    const float u = Clamp01((t - shot.t) / std::max(0.1f, next - shot.t));
+    float k = 0.5f * (u + Smooth(u));
+    if (shot.t == kIgnition) k = 1.0f - std::pow(1.0f - u, 4.0f);
+    const float roll = shot.roll0 + (shot.roll1 - shot.roll0) * k;
+    Views::Pose(Mix(shot.eye0, shot.eye1, k), Mix(shot.target0, shot.target1, k), roll);
+    if (g_cinema) g_camera->camera->fovYDegrees = shot.fov0 + (shot.fov1 - shot.fov0) * k;
+}
+
+void UpdateGrade(float t) {
+    if (!g_cinema) return;
+    ColorGrading grade = g_grade;
+    grade.enabled = true;
+    grade.exposure = g_grade.exposure + Curve(kExposure, t);
+    grade.contrast = Curve(kContrast, t);
+    grade.saturation = Curve(kSaturation, t);
+    g_camera->camera->grade = grade;
+}
+
+void UpdateCues(float t) {
+    Sim& s = g_s;
+    while (s.line < kLineCount && t >= kLines[s.line].t) {
+        const Line& line = kLines[s.line];
+        CinematicBars::SetCaption(line.text, line.ok ? CinematicBars::OkColor() : CinematicBars::TextColor());
+        ++s.line;
+    }
+    if (t >= 9.6f && t < kSilence) {
+        const float beat = std::floor((t - 9.6f) / kBeat);
+        if (beat > s.beat) {
+            s.beat = beat;
+            const int n = static_cast<int>(beat);
+            if (n % 8 == 0) {
+                Sfx::Play("metal_groan", -16.0f, 0.8f);
+                Views::Shake(0.004f + 0.0002f * static_cast<float>(n), 0.45f);
+            }
+            if (t >= 57.6f && n % 4 == 3) Sfx::Play("spark", -10.0f);
+        }
+    }
+    if (!s.silent && t >= kSilence && t < kIgnition) {
+        s.silent = true;
+        glow::Dim(0);
+        glow::Dim(1);
+        if (g_hum != kInvalidVoice) AudioService::SetVoiceVolumeDb(g_hum, -60.0f, 0.08f);
+    }
+    if (!s.lit && t >= kIgnition) {
+        s.lit = true;
+        Sfx::Play("lights_boom", -3.0f, 0.75f);
+    }
+}
 
 void UpdateSequence(float dt) {
     Sim& s = g_s;
     if (!s.seq) return;
     s.seqClock += dt;
     const double t = SequenceTime();
-    while (s.cut < kCutCount && t >= kCuts[s.cut].t) {
-        const Cut& cut = kCuts[s.cut];
-        Views::GoTo(cut.view);
-        PlaceLamps(cut.view);
-        const float next = s.cut + 1 < kCutCount ? kCuts[s.cut + 1].t : kSequenceEnd;
-        const float span = std::max(0.5f, next - cut.t);
-        Views::Dolly({cut.drift.x * span, cut.drift.y * span, cut.drift.z * span}, span, true);
-        ++s.cut;
-    }
+    const float now = static_cast<float>(t);
+    UpdateCamera(now);
+    UpdateGrade(now);
+    UpdateCues(now);
     for (int n = 0; n < kNotches; ++n) {
         if (s.riser[n] || t < kNotchAt[n] - kRiserLead) continue;
         s.riser[n] = true;
         Sfx::Play("laser_rise", -9.0f + static_cast<float>(n));
     }
     s.rumble -= dt;
-    if (s.rumble <= 0.0f) {
+    if (s.rumble <= 0.0f && (now < kSilence || now >= kIgnition)) {
         s.rumble = 0.5f;
-        if (s.surge < 0.2f) Views::Shake(0.0015f * static_cast<float>(1 + s.notch), 0.6f);
+        if (s.surge < 0.2f && now < 76.8f) Views::Shake(0.0015f * static_cast<float>(1 + s.notch), 0.6f);
     }
     while (s.notch < kNotches && t >= kNotchAt[s.notch]) {
         Notch(s.notch + 1);
@@ -1031,30 +1216,41 @@ void UpdateSequence(float dt) {
     }
 }
 
-void PlaceLamps(const char* view) {
-    const Shot* shot = nullptr;
-    for (const Shot& candidate : kShots) {
-        if (std::strcmp(candidate.name, view) == 0) {
-            shot = &candidate;
-            break;
-        }
+void CinemaLights(float t) {
+    if (!g_cinema || g_s.cut == 0) return;
+    const Shot& shot = kShots[g_s.cut - 1];
+    dx::XMFLOAT3 eye = dx::XMFLOAT3{0.0f, -2.0f, 10.0f};
+    dx::XMFLOAT3 target{0.0f, kAxisY, kAxisZ};
+    if (!shot.box) {
+        eye = shot.eye0;
+        target = shot.target0;
     }
+    const float level = Curve(kLevel, t);
+    const bool after = t >= kIgnition;
     int front = 0;
     int core = 0;
     for (const Rig& rig : g_rigs) {
-        dx::XMFLOAT3 p = rig.pos;
-        if (shot) {
-            const dx::XMFLOAT3& e = shot->eye;
-            const dx::XMFLOAT3& t = shot->target;
-            const bool isCore = rig.node->name.rfind("Acel_Nucleo", 0) == 0;
-            const int n = isCore ? core++ : front++;
-            const float k = isCore ? (n == 0 ? 1.0f : 0.5f) : (n == 0 ? 0.25f : 0.6f);
-            const float lift = isCore ? (n == 0 ? 0.0f : -3.0f) : (n == 0 ? 3.0f : 6.0f);
-            p = {e.x + (t.x - e.x) * k, e.y + (t.y - e.y) * k + lift, e.z + (t.z - e.z) * k};
+        const bool isCore = rig.node->name.rfind("Acel_Nucleo", 0) == 0;
+        rig.node->active = level > 0.0f;
+        if (!rig.node->light) continue;
+        if (isCore) {
+            const float side = core++ == 0 ? -1.0f : 1.0f;
+            Place(*rig.node, {side * (after ? 5.0f : 13.0f), kAxisY, kAxisZ - 1.5f});
+            rig.node->light->color = after ? dx::XMFLOAT3{0.55f, 0.42f, 1.0f} : rig.color;
+            const float ramp = Curve(kDrive, t);
+            rig.node->light->intensity = level > 0.0f ? rig.intensity * (0.4f + ramp) : 0.0f;
+        } else {
+            const bool key = front++ == 0;
+            dx::XMFLOAT3 p = Mix(eye, target, key ? 0.3f : 0.65f);
+            p.y += key ? 3.0f : 5.0f;
+            if (after) {
+                p = key ? dx::XMFLOAT3{target.x, target.y + 11.0f, target.z - 6.0f}
+                        : dx::XMFLOAT3{target.x + (eye.x < target.x ? 9.0f : -9.0f), target.y - 7.0f, target.z - 5.0f};
+            }
+            Place(*rig.node, p);
+            rig.node->light->color = key ? rig.color : dx::XMFLOAT3{0.6f, 0.65f, 1.0f};
+            rig.node->light->intensity = rig.intensity * level * (key ? 0.9f : 0.6f);
         }
-        rig.node->transform.position[0] = p.x;
-        rig.node->transform.position[1] = p.y;
-        rig.node->transform.position[2] = p.z;
     }
 }
 
@@ -1062,12 +1258,12 @@ void UpdateLights(float dt) {
     Sim& s = g_s;
     s.surge = std::max(0.0f, s.surge - dt / 1.3f);
     const bool lit = s.notch >= 1;
+    const float t = s.seq ? static_cast<float>(SequenceTime()) : 0.0f;
     float hex = 0.0f;
     if (s.seq) {
-        const float t = static_cast<float>(SequenceTime());
-        const float climb = std::clamp((t - kLightStart) / (kLightEnd - kLightStart), 0.0f, 1.0f);
-        const float reach = std::max(climb, kNotchFloor * static_cast<float>(s.notch));
-        hex = reach;
+        const bool dark = t >= kSilence && t < kIgnition;
+        const float reach = dark ? 0.0f : (t >= kIgnition ? 1.01f : Curve(kPanels, t));
+        hex = Curve(kWall, t);
         if (reach > 0.0f) {
             glow::Restore(0, 0.0f, reach);
             glow::Restore(1, 0.0f, reach);
@@ -1078,6 +1274,18 @@ void UpdateLights(float dt) {
         glow::Restore(1, 0.0f, 1.01f);
     }
     glow::SetHexProgress(hex);
+    if (Material* wall = WallMaterial()) {
+        if (!g_wallSaved) {
+            g_wallGlow = wall->emissiveColor;
+            g_wallSaved = true;
+        }
+        dx::XMFLOAT3 tint = g_wallGlow;
+        if (s.seq || s.done) {
+            const float k = s.seq ? (t >= kIgnition ? 0.13f : 0.22f) : 0.3f;
+            tint = {g_wallGlow.x * k * 0.75f, g_wallGlow.y * k * 0.7f, g_wallGlow.z * k * 1.15f};
+        }
+        wall->emissiveColor = tint;
+    }
     for (const Rig& rig : g_rigs) {
         rig.node->active = lit;
         if (rig.node->light) {
@@ -1085,6 +1293,7 @@ void UpdateLights(float dt) {
             rig.node->light->color = rig.color;
         }
     }
+    if (s.seq) CinemaLights(t);
     if (s.flashOwned) {
         s.flash -= dt / 0.6f;
         if (s.flash <= 0.0f) {
@@ -1092,7 +1301,118 @@ void UpdateLights(float dt) {
             s.flashOwned = false;
             ScreenFlash::Set({0.0f, 0.0f, 0.0f}, 0.0f);
         } else {
-            ScreenFlash::Set(s.flashRed ? dx::XMFLOAT3{1.0f, 0.2f, 0.12f} : dx::XMFLOAT3{0.7f, 0.9f, 1.0f}, s.flash);
+            ScreenFlash::Set({1.0f, 0.2f, 0.12f}, s.flash);
+        }
+    }
+}
+
+int OrderOf(const std::string& name) {
+    size_t end = name.size();
+    if (name.size() > 4 && name.compare(name.size() - 4, 4, "_Eje") == 0) end -= 4;
+    size_t start = end;
+    while (start > 0 && std::isdigit(static_cast<unsigned char>(name[start - 1]))) --start;
+    return start < end ? std::stoi(name.substr(start, end - start)) : 0;
+}
+
+void AddPart(GameObject& node, Move move, float amount, float at, float span, float delay) {
+    const float base = move == Move::Turn ? node.transform.rotation[0]
+                                          : node.transform.position[move == Move::SlideX ? 0 : 2];
+    g_parts.push_back({&node, move, amount, at + delay * static_cast<float>(OrderOf(node.name)), span, base, 0.0f});
+}
+
+void CollectParts(GameObject& node) {
+    const std::string& n = node.name;
+    const auto has = [&n](const char* part) { return n.find(part) != std::string::npos; };
+    const bool pivot = n.size() > 4 && n.compare(n.size() - 4, 4, "_Eje") == 0;
+    const bool accelerator = n.rfind("Acelerador_", 0) == 0;
+    const bool extreme = n.rfind("Extremo_", 0) == 0;
+    const bool axial = n.rfind("Inyector_Axial.", 0) == 0 || n.rfind("Inyector_Cenital.", 0) == 0;
+    if (accelerator && !pivot && has(".PetaloGuia.")) AddPart(node, Move::SlideZ, 1.2f, 9.6f, 4.0f, 0.1f);
+    if (accelerator && !pivot && has(".PetaloBase.")) AddPart(node, Move::SlideZ, 1.35f, 19.2f, 3.6f, 0.09f);
+    if (extreme && !pivot && has(".Capsula.")) AddPart(node, Move::SlideX, 1.2f, 24.0f, 2.4f, 0.08f);
+    if (accelerator && has(".Deposito.")) AddPart(node, Move::SlideX, -1.6f, 38.4f, 1.8f, 0.2f);
+    if (accelerator && has(".Tubo.1")) AddPart(node, Move::SlideX, 1.6f, 43.2f, 4.8f, 0.0f);
+    if (accelerator && !pivot && has(".Pala.")) AddPart(node, Move::Turn, -68.0f, 48.0f, 8.4f, 0.0f);
+    if (axial && !pivot && has(".Anclaje.")) AddPart(node, Move::SlideZ, 0.8f, 57.6f, 1.2f, 0.12f);
+    if (axial && pivot && has(".Aro.")) AddPart(node, Move::SlideX, 0.7f, 59.4f, 2.4f, 0.4f);
+    for (const auto& child : node.children) {
+        if (child) CollectParts(*child);
+    }
+}
+
+void UpdateParts(float dt) {
+    const Sim& s = g_s;
+    const float t = s.seq ? static_cast<float>(SequenceTime()) : (s.done ? kSequenceEnd : 0.0f);
+    const float since = t - kIgnition;
+    const float kick = s.seq && since >= 0.0f ? 0.14f * std::exp(-4.0f * since) * std::sin(16.0f * since) : 0.0f;
+    const float ease = 1.0f - std::exp(-12.0f * dt);
+    for (Part& part : g_parts) {
+        const float goal = Smooth((t - part.at) / part.span);
+        part.now += (goal - part.now) * ease;
+        const float value = part.base + part.amount * (part.now + kick * goal);
+        if (part.move == Move::Turn) {
+            part.node->transform.rotation[0] = value;
+        } else {
+            part.node->transform.position[part.move == Move::SlideX ? 0 : 2] = value;
+        }
+    }
+}
+
+void CollectLamps(GameObject& node) {
+    MaterialCache* materials = SceneService::Materials();
+    for (const auto& sub : node.submeshMaterials) {
+        if (!materials || sub.materialName.rfind("led_", 0) != 0) continue;
+        dx::XMFLOAT3 lo{}, hi{};
+        const Material* source = materials->GetMutable(L"Assets/Materials/mapa2/" + Utf8ToWide(sub.materialName) + L".strmat");
+        if (!source || !SubtreeBoundsWorld(node, lo, hi)) continue;
+        const float x = 0.5f * (lo.x + hi.x);
+        const float y = 0.5f * (lo.y + hi.y) - kAxisY;
+        const float z = 0.5f * (lo.z + hi.z) - kAxisZ;
+        int zone = 0;
+        if (node.name.rfind("Inyector_Axial.", 0) == 0 || node.name.rfind("Inyector_Cenital.", 0) == 0) {
+            zone = 1;
+        } else if (node.name.rfind("Inyector_", 0) == 0) {
+            zone = 2;
+        }
+        const float around = std::atan2(z, y) / dx::XM_2PI + 0.5f;
+        g_leds.push_back({&node, sub.materialName, source->emissiveColor, Clamp01((42.0f - std::fabs(x)) / 29.0f), around, zone});
+    }
+    for (const auto& child : node.children) {
+        if (child) CollectLamps(*child);
+    }
+}
+
+float Frac(float v) { return v - std::floor(v); }
+
+float LampLevel(const Lamp& led, float t) {
+    if (t < 9.6f || (t >= kSilence && t < kIgnition)) return 0.0f;
+    if (t >= kIgnition) {
+        const float snap = 0.9f + 0.6f * std::exp(-2.2f * (t - kIgnition));
+        if (t < 72.0f) return snap;
+        if (led.zone != 0) return 1.0f;
+        if (t < 76.8f) return 0.2f + 1.8f * std::exp(-5.0f * Frac((t - 72.0f) / 1.2f - led.around - led.along * 0.5f));
+        if (t < 86.4f) return 0.6f + 1.4f * std::exp(-4.0f * Frac((t - 76.8f) / 2.4f - (1.0f - led.along) * 0.8f));
+        return 1.0f;
+    }
+    if (led.zone == 2) return 0.0f;
+    if (led.zone == 1) return t < 57.6f ? 0.0f : 0.1f + 1.4f * std::exp(-6.0f * Frac((t - 57.6f) / kBeat));
+    if (t < 9.6f + 16.0f * led.along) return 0.0f;
+    float cycles = (t - 9.6f) / 1.2f;
+    if (t >= 28.8f) cycles = 16.0f + (t - 28.8f) / kBeat;
+    if (t >= 57.6f && !Settings::ReduceFlashing()) cycles += 0.185f * (t - 57.6f) * (t - 57.6f);
+    float level = 0.1f + 1.9f * std::exp(-6.0f * Frac(cycles - led.along * 0.8f));
+    if (t >= 48.0f && t < 57.6f) level = 0.35f * level + 1.9f * std::exp(-7.0f * Frac((t - 48.0f) / 1.2f - led.around));
+    return level;
+}
+
+void UpdateLamps() {
+    const Sim& s = g_s;
+    if (!s.seq) return;
+    const float t = static_cast<float>(SequenceTime());
+    for (const Lamp& led : g_leds) {
+        if (Material* m = SceneService::UniqueMaterial(*led.node, led.slot)) {
+            const float level = LampLevel(led, t);
+            m->emissiveColor = {led.glow.x * level, led.glow.y * level, led.glow.z * level};
         }
     }
 }
@@ -1123,6 +1443,12 @@ void CollectSpins(GameObject& node) {
         g_spins.push_back({&node, node.transform.rotation[0], ((n.find("_Der") != std::string::npos) != (std::fabs(node.transform.rotation[1]) > 90.0f)) ? -120.0f : 120.0f, 4, 0.0f, 0.0f, false});
     } else if (n.rfind("Inyector_", 0) == 0 && ends(".Rotor")) {
         g_spins.push_back({&node, node.transform.rotation[0], 340.0f, 4, 0.0f, 0.0f, false});
+    } else if (accelerator && n.find(".Anillo.") != std::string::npos) {
+        g_spins.push_back({&node, node.transform.rotation[0], (n.back() - '0') % 2 ? -150.0f : 150.0f, 1, 0.0f, 0.0f, false});
+    } else if (accelerator && n.find(".Bobina.") != std::string::npos) {
+        g_spins.push_back({&node, node.transform.rotation[0], (n.back() - '0') % 2 ? -120.0f : 120.0f, 3, 0.0f, 0.0f, false});
+    } else if (extreme && n.find(".Anillo") != std::string::npos) {
+        g_spins.push_back({&node, node.transform.rotation[0], ends("11") ? 40.0f : -40.0f, 1, 0.0f, 0.0f, false});
     }
     for (const auto& child : node.children) {
         if (child) CollectSpins(*child);
@@ -1131,8 +1457,10 @@ void CollectSpins(GameObject& node) {
 
 void UpdateMachine(float dt) {
     const Sim& s = g_s;
-    const float field = std::pow(std::clamp(s.B / kNominalTesla, 0.0f, 1.0f), 0.6f);
-    const float ease = 1.0f - std::exp(-1.6f * dt);
+    const float t = s.seq ? static_cast<float>(SequenceTime()) : 0.0f;
+    const float field = s.seq ? Curve(kDrive, t) : std::pow(std::clamp(s.B / kNominalTesla, 0.0f, 1.0f), 0.6f);
+    const bool stop = s.seq && t >= kSilence && t < kIgnition;
+    const float ease = 1.0f - std::exp((stop ? -18.0f : -1.6f) * dt);
     static float sharedNow = 0.0f;
     static float sharedAngle = 0.0f;
     sharedNow += ((s.notch >= 1 ? kShaftSpeed * field : 0.0f) - sharedNow) * ease;
@@ -1395,7 +1723,17 @@ void Init() {
         }
     }
     g_spins.clear();
-    if (GameObject* machine = FindByPath(SceneService::MutableRoots(), "Maquina")) CollectSpins(*machine);
+    g_parts.clear();
+    g_leds.clear();
+    g_owner = FindByPath(SceneService::MutableRoots(), "Mandos");
+    g_wallSaved = false;
+    g_cinema = false;
+    CinematicBars::Reset();
+    if (GameObject* machine = FindByPath(SceneService::MutableRoots(), "Maquina")) {
+        CollectSpins(*machine);
+        CollectParts(*machine);
+        CollectLamps(*machine);
+    }
     BuildControls();
     g_checks = BuildChecks();
     g_ready = true;
@@ -1427,6 +1765,9 @@ void Update(float dt) {
     g_checks = BuildChecks();
     UpdateLights(dt);
     UpdateMachine(dt);
+    UpdateParts(dt);
+    UpdateLamps();
+    CinematicBars::Draw(dt);
     for (auto& animate : g_animators) animate(dt);
     DrawScreens();
     UpdateGuide();
@@ -1435,6 +1776,11 @@ void Update(float dt) {
 
 void Shutdown() {
     if (g_s.seq) Views::SetCinematic(false);
+    EndCinema();
+    if (g_wallSaved) {
+        if (Material* wall = WallMaterial()) wall->emissiveColor = g_wallGlow;
+        g_wallSaved = false;
+    }
     if (g_loop != kInvalidVoice) sfxfile::Stop(g_loop);
     g_loop = kInvalidVoice;
     StopHum();
@@ -1453,6 +1799,15 @@ void Shutdown() {
     g_rigs.clear();
     for (const Spin& spin : g_spins) spin.node->transform.rotation[0] = spin.base;
     g_spins.clear();
+    for (const Part& part : g_parts) {
+        if (part.move == Move::Turn) {
+            part.node->transform.rotation[0] = part.base;
+        } else {
+            part.node->transform.position[part.move == Move::SlideX ? 0 : 2] = part.base;
+        }
+    }
+    g_parts.clear();
+    g_leds.clear();
     g_later.clear();
     g_checks.clear();
     g_place.clear();

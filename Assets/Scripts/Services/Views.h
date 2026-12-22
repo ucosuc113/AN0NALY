@@ -20,6 +20,8 @@ public:
 
     static void Back();
 
+    static void Pose(const DirectX::XMFLOAT3& eye, const DirectX::XMFLOAT3& target, float roll = 0.0f);
+
     static bool Has(const std::string& view);
 
     static void Register(const std::string& view, const DirectX::XMFLOAT3& eye,
