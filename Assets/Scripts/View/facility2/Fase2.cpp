@@ -661,7 +661,7 @@ bool SetCharge(bool on) {
         return false;
     }
     s.charge = on;
-    sfxfile::Play(on ? "valvula_abre" : "valvula_cierra", -4.0f);
+    sfxfile::Play("volante_giro", -5.0f);
     if (on) Say("Capacitor bank charging", true);
     return true;
 }
@@ -669,7 +669,7 @@ bool SetCharge(bool on) {
 bool SetTap(int v) {
     if (!Gate()) return false;
     g_s.tap = std::clamp(v, 0, 4);
-    sfxfile::Play("boton_pulsa", -8.0f);
+    sfxfile::Play("perilla", -6.0f);
     return true;
 }
 
@@ -690,7 +690,7 @@ bool SetSplit(int i, int v) {
 bool SetSector(int i, int v) {
     if (!Gate()) return false;
     g_s.sector[i] = std::clamp(v, 0, 4);
-    sfxfile::Play("boton_pulsa", -8.0f);
+    sfxfile::Play("perilla", -6.0f);
     if (g_s.sector[i] == kIdeal[i] && PowerOn()) sfxfile::Play("luz_tablero", -12.0f);
     return true;
 }
@@ -1019,7 +1019,7 @@ void UpdateProtection() {
 
 void UpdateLoops() {
     const bool want = g_s.group && PowerOn();
-    if (want && g_loop == kInvalidVoice) g_loop = sfxfile::Loop("bomba_turbo_loop", -28.0f);
+    if (want && g_loop == kInvalidVoice) g_loop = sfxfile::Loop("grupo_loop", -26.0f, 1.2f);
     if (!want && g_loop != kInvalidVoice) {
         sfxfile::Stop(g_loop);
         g_loop = kInvalidVoice;

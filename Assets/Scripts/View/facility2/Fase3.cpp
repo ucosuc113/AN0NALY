@@ -592,7 +592,7 @@ void Dial(int i, int v) {
     r.dial = (v + 16) % 16;
     g_s.fresh = false;
     if (g_s.pilot > 0) Correct(r);
-    sfxfile::Play("boton_pulsa", -8.0f);
+    sfxfile::Play("perilla", -6.0f);
 }
 
 void Tune(int i) {
@@ -614,7 +614,7 @@ void Tune(int i) {
 void Bunches(int v) {
     if (!Gate()) return;
     g_s.bunch = (v + 5) % 5;
-    sfxfile::Play("boton_pulsa", -8.0f);
+    sfxfile::Play("perilla", -6.0f);
     if (kBunches[g_s.bunch] * kMegaJoulesPerBunch > kDumpLimit) {
         Beep(false);
         Say("Stored energy exceeds the dump absorber", false);
@@ -625,7 +625,10 @@ void Pilot() {
     if (!Gate()) return;
     if (g_s.pilotFlying) return;
     g_s.pilotLever = 1;
-    After(0.3f, [] { g_s.pilotLever = 0; });
+    After(0.3f, [] {
+        g_s.pilotLever = 0;
+        sfxfile::Play("palanca_baja", -9.0f);
+    });
     sfxfile::Play("palanca_sube", -5.0f);
     if (!g_s.permit) {
         Beep(true);

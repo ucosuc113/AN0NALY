@@ -104,6 +104,12 @@ struct Loops {
     VoiceId helium = kInvalidVoice;
     VoiceId compressor = kInvalidVoice;
     VoiceId machine = kInvalidVoice;
+    VoiceId rotaryStart = kInvalidVoice;
+    VoiceId turboStart = kInvalidVoice;
+    bool rotaryOn = false;
+    bool turboOn = false;
+    float rotaryAge = 0.0f;
+    float turboAge = 0.0f;
 };
 
 struct Task {
@@ -200,8 +206,8 @@ void Say(const std::string& text, bool good) {
     g_toast.left = 3.5f;
 }
 
-void StopLoop(VoiceId& voice) {
-    sfxfile::Stop(voice);
+void StopLoop(VoiceId& voice, float fade = 0.35f) {
+    sfxfile::Stop(voice, fade);
     voice = kInvalidVoice;
 }
 
@@ -236,7 +242,8 @@ void SetBlade(int i, bool closed) {
 void SetGate(bool open) {
     if (g_sim.gate == open) return;
     g_sim.gate = open;
-    sfxfile::Play(open ? "cuchilla_abre" : "compuerta_cierra", -2.0f);
+    sfxfile::Play(open ? "compuerta_abre" : "compuerta_cierra", open ? -4.0f : -2.0f);
+    sfxfile::Play("corredera", -8.0f);
     Say(open ? "Gate open: the vacuum cannot drop" : "Gate closed", !open);
     Log::Info(open ? L"[f1] compuerta abierta" : L"[f1] compuerta cerrada");
 }
@@ -259,9 +266,41 @@ void SetCryoValve(int i, bool open) {
     Log::Info(L"[f1] criogenico " + std::to_wstring(i + 1) + (open ? L" abierto" : L" cerrado"));
 }
 
-void StopVacuumSounds() {
-    StopLoop(g_loops.rotary);
-    StopLoop(g_loops.turbo);
+void StopTurbo(float fade) {
+    StopLoop(g_loops.turboStart, fade);
+    StopLoop(g_loops.turbo, fade);
+    g_loops.turboOn = false;
+    g_loops.turboAge = 0.0f;
+}
+
+void UpdateVacuumSounds(float dt, bool powered) {
+    Loops& l = g_loops;
+    if (powered && !l.rotaryOn) {
+        l.rotaryOn = true;
+        l.rotaryAge = 0.0f;
+        l.rotaryStart = sfxfile::Start("bomba_rotativa_arranca", -8.0f);
+    } else if (!powered && l.rotaryOn) {
+        l.rotaryOn = false;
+        StopLoop(l.rotaryStart, 0.2f);
+        StopLoop(l.rotary, 0.2f);
+        StopTurbo(2.5f);
+        sfxfile::Play("bomba_rotativa_para", -8.0f);
+    }
+    if (!powered) return;
+    l.rotaryAge += dt;
+    if (l.rotary == kInvalidVoice && l.rotaryAge >= 3.3f) l.rotary = sfxfile::Loop("bomba_rotativa_loop", -14.0f, 1.6f);
+
+    const bool turbo = !g_sim.gate && g_sim.vacuum >= kRotaryEnd;
+    if (turbo && !l.turboOn) {
+        l.turboOn = true;
+        if (l.turboAge < 1.0f) l.turboStart = sfxfile::Start("bomba_turbo_arranca", -18.0f);
+        Say("Turbo pump running", true);
+    } else if (!turbo && l.turboOn) {
+        StopTurbo(2.5f);
+    }
+    if (!l.turboOn) return;
+    l.turboAge += dt;
+    if (l.turbo == kInvalidVoice && l.turboAge >= 8.6f) l.turbo = sfxfile::Loop("bomba_turbo_loop", -18.0f, 1.2f);
 }
 
 void SetVacuumSwitch(bool on) {
@@ -272,25 +311,25 @@ void SetVacuumSwitch(bool on) {
     if (on && !g_sim.blade[0]) Say("No power: connect line 1 first", false);
     if (on && g_sim.blade[0]) {
         g_wantVacuum = 1.5f;
-        sfxfile::Play("bomba_rotativa_arranca", -8.0f);
         Say("Vacuum pumps running", true);
     }
-    if (!on) StopVacuumSounds();
 }
 
 void SetPump(int i, bool on) {
     if (g_sim.pump[i] == on) return;
+    const bool ran = Running(i);
     g_sim.pump[i] = on;
+    if (!on && ran) sfxfile::Play("bomba_rotativa_para", -14.0f);
     sfxfile::Play(on ? "interruptor_on" : "interruptor_off", -4.0f);
     if (on && g_sim.blade[1]) sfxfile::Play("bomba_rotativa_arranca", -10.0f);
     if (on && !g_sim.blade[1]) Say("Pump has no power: connect line 2", false);
     Log::Info(L"[f1] bomba " + std::to_wstring(i + 1) + (on ? L" marcha" : L" paro"));
 }
 
-void SetFlow(int i, int level) {
+void SetFlow(int i, int level, bool dial = false) {
     level = std::clamp(level, 0, 4);
     if (g_sim.flow[i] == level) return;
-    sfxfile::Play(level > g_sim.flow[i] ? "palanca_sube" : "palanca_baja", -6.0f);
+    sfxfile::Play(dial ? "perilla" : level > g_sim.flow[i] ? "palanca_sube" : "palanca_baja", -6.0f);
     g_sim.flow[i] = level;
     if (level == 4) Say("Max flow: the pump overheats", false);
 }
@@ -345,6 +384,7 @@ float PressureOf(float v) {
 void UpdateVacuum(float dt) {
     Sim& s = g_sim;
     const bool powered = s.blade[0] && s.blade[2] && s.cut && s.vacuumSwitch;
+    UpdateVacuumSounds(dt, powered);
     if (!powered) {
         if (s.vacuum > 0.0f) s.vacuum = std::max(0.0f, s.vacuum - 3.0f * dt);
         if (s.vacuum < kVacuumTotal - 0.5f && s.lamp1) {
@@ -359,10 +399,6 @@ void UpdateVacuum(float dt) {
     const float cap = s.gate ? kRotaryEnd : kVacuumTotal;
     s.vacuum = std::min(cap, s.vacuum + dt);
 
-    if (before < 3.0f && s.vacuum >= 3.0f) g_loops.rotary = sfxfile::Loop("bomba_rotativa_loop", -14.0f);
-    if (before < kRotaryEnd && s.vacuum >= kRotaryEnd && !s.gate) {
-        Say("Turbo pump running", true);
-    }
     if (s.gate && s.vacuum >= kRotaryEnd - 0.01f) {
         s.beepClock += dt;
         if (s.beepClock >= kBeepEvery || before < kRotaryEnd - 0.01f) {
@@ -508,7 +544,7 @@ void UpdateFinale() {
     sfxfile::Play("fase_lista", -4.0f);
     Say("Phase 1 complete: the machine powers on", true);
     After(1.5f, [] { sfxfile::Play("maquina_enciende", -4.0f); });
-    After(13.5f, [] { g_loops.machine = sfxfile::Loop("maquina_zumbido_loop", -18.0f); });
+    After(13.5f, [] { g_loops.machine = sfxfile::Loop("maquina_zumbido_loop", -18.0f, 1.6f); });
     Log::Info(L"[f1] fase 1 completa");
 }
 
@@ -521,14 +557,12 @@ void UpdateLoops() {
 
     int running = 0;
     for (int i = 0; i < 4; ++i) running += Running(i) ? 1 : 0;
-    if (running > 0 && g_loops.compressor == kInvalidVoice) g_loops.compressor = sfxfile::Loop("compresor_loop", -24.0f);
-    if (running == 0) StopLoop(g_loops.compressor);
+    if (running > 0 && g_loops.compressor == kInvalidVoice) g_loops.compressor = sfxfile::Loop("compresor_loop", -24.0f, 2.5f);
+    if (running == 0) StopLoop(g_loops.compressor, 1.4f);
 
     const bool flowing = s.helio > 0 && s.blade[1] && s.lamp1 && s.gradient > 1.0f;
-    if (flowing && g_loops.helium == kInvalidVoice) g_loops.helium = sfxfile::Loop("helio_flujo_loop", -22.0f);
-    if (!flowing) StopLoop(g_loops.helium);
-
-    if (!s.blade[0] && g_loops.rotary != kInvalidVoice) StopVacuumSounds();
+    if (flowing && g_loops.helium == kInvalidVoice) g_loops.helium = sfxfile::Loop("helio_flujo_loop", -22.0f, 1.8f);
+    if (!flowing) StopLoop(g_loops.helium, 1.2f);
 }
 
 void StopAllLoops() {
@@ -538,6 +572,9 @@ void StopAllLoops() {
     StopLoop(g_loops.helium);
     StopLoop(g_loops.compressor);
     StopLoop(g_loops.machine);
+    StopLoop(g_loops.rotaryStart);
+    StopLoop(g_loops.turboStart);
+    g_loops = Loops{};
 }
 
 dx::XMMATRIX BaseRotation(const GameObject& node) {
@@ -734,7 +771,7 @@ void BindGeneric() {
         } else if (EndsWith(mesh, "vdial.strmesh")) {
             Bind(name, Kind::Dial, 4, 54.0f, get, [state](int v) {
                 *state = v;
-                sfxfile::Play("boton_pulsa", -8.0f);
+                sfxfile::Play("perilla", -6.0f);
                 return true;
             });
         } else if (EndsWith(mesh, "vpalanca.strmesh")) {
@@ -765,7 +802,7 @@ void BindGeneric() {
         } else if (EndsWith(mesh, "vllave.strmesh")) {
             Bind(name, Kind::Wheel, 1, 90.0f, get, [state](int v) {
                 *state = v;
-                sfxfile::Play("boton_pulsa", -6.0f);
+                sfxfile::Play("interruptor_on", -7.0f);
                 return true;
             });
         }
@@ -820,7 +857,7 @@ void BuildControls() {
             return true;
         });
         Bind("Mesa_Bomba" + n + "_Caudal", Kind::Dial, 4, 54.0f, [i, &s] { return s.flow[i]; }, [i](int v) {
-            SetFlow(i, v);
+            SetFlow(i, v, true);
             return true;
         });
         Bind("Bomba" + n + "_Caudal", Kind::Lever, 4, 0.0576f, [i, &s] { return s.flow[i]; }, [i](int v) {
@@ -1719,7 +1756,10 @@ void Settle() {
     g_tempWatch = 0.0f;
     g_skip = 1.0f;
     g_skipStep = -1;
-    if (g_loops.rotary == kInvalidVoice) g_loops.rotary = sfxfile::Loop("bomba_rotativa_loop", -14.0f);
+    g_loops.rotaryOn = true;
+    g_loops.rotaryAge = 100.0f;
+    g_loops.turboOn = true;
+    g_loops.turboAge = 100.0f;
 }
 
 bool SkipPhase() {
