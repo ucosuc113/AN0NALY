@@ -254,6 +254,7 @@ struct Sim {
     int rearms = 0;
     int kicks = 0;
     float beamHeat = 0.0f;
+    float drive = 1.0f;
     std::string origin;
 };
 
@@ -592,6 +593,7 @@ void Trip(const char* why) {
     s.collapse = true;
     s.released = false;
     s.beamHeat = 0.0f;
+    s.drive = 1.0f;
     s.armed = false;
     s.transfer = false;
     s.bank = 0.0f;
@@ -1469,8 +1471,8 @@ void CollectSpins(GameObject& node) {
 void UpdateMachine(float dt) {
     const Sim& s = g_s;
     const float t = s.seq ? static_cast<float>(SequenceTime()) : 0.0f;
-    const float field = s.seq ? Curve(kDrive, t) : std::pow(std::clamp(s.B / kNominalTesla, 0.0f, 1.0f), 0.6f);
-    const bool stop = s.seq && t >= kSilence && t < kIgnition;
+    const float field = s.drive * (s.seq ? Curve(kDrive, t) : std::pow(std::clamp(s.B / kNominalTesla, 0.0f, 1.0f), 0.6f));
+    const bool stop = (s.seq && t >= kSilence && t < kIgnition) || (s.done && s.drive <= 0.01f);
     const float ease = 1.0f - std::exp((stop ? -18.0f : -1.6f) * dt);
     static float sharedNow = 0.0f;
     static float sharedAngle = 0.0f;
@@ -2208,6 +2210,8 @@ int Rearms() { return g_s.rearms; }
 int Kicks() { return g_s.kicks; }
 
 void SetBeamHeat(float kelvin) { g_s.beamHeat = std::max(0.0f, kelvin); }
+
+void SetDrive(float factor) { g_s.drive = std::max(0.0f, factor); }
 
 void ForceBeamPower() {
     g_s.split[0] = 1;
