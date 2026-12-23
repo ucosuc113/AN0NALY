@@ -78,6 +78,7 @@ public:
         input.BindKey("map_toggle", Key::Space);
 #ifndef NDEBUG
         input.BindKey("dev_skip", Key::F1);
+        input.BindKey("dev_phase", Key::F2);
 #endif
         input.BindKey("view_prev", Key::A);
         input.BindKey("view_prev", Key::Left);
@@ -146,6 +147,16 @@ public:
                 fase2::SkipStep();
             } else {
                 fase3::SkipStep();
+            }
+        }
+        if (input.Pressed("dev_phase") && !paused && !mapa2::IsOpen() && !view_travel::Busy() &&
+            GameFlow::Current() == GameFlow::Stage::Playing) {
+            if (!fase1::Done()) {
+                fase1::SkipPhase();
+            } else if (!fase2::Done()) {
+                fase2::SkipPhase();
+            } else {
+                fase3::SkipPhase();
             }
         }
 #endif

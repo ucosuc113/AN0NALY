@@ -14,6 +14,7 @@ void DrawOverview(strace::UiDrawList& ui, int width, int height);
 bool Owns(const std::string& name);
 const std::string& GuidePlace();
 bool SkipStep();
+bool SkipPhase();
 void Release();
 int Split(int index);
 float BusVoltage();

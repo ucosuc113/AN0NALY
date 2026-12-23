@@ -10,5 +10,6 @@ bool Done();
 bool Owns(const std::string& name);
 const std::string& GuidePlace();
 bool SkipStep();
+bool SkipPhase();
 
 }

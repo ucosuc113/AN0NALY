@@ -228,7 +228,7 @@ inline void Draw(float dt) {
     auto Y = [&](float z) { return pt + std::round(kOriginY + (kMaxZ - z) * kScale); };
 
     ui.AddText(pl + 14.0f, pt + 12.0f + topOff, "FACILITY MAP", tint(ice, 1.0f, top));
-    const std::string closeHint = "SPACE - CLOSE";
+    const std::string closeHint = "SPACE TO CLOSE";
     ui.AddText(pl + 411.0f - static_cast<float>(strace::MeasureTextWidth(closeHint)), pt + 12.0f + topOff, closeHint,
                tint(iceDim, 1.0f, top));
     ui.AddText(pl + kOriginX + 6.0f, pt + kOriginY + 10.0f, "N", tint(iceDim, 1.0f, midFade));
@@ -317,7 +317,7 @@ inline void Draw(float dt) {
         }
     }
 
-    const std::string header = std::string(kGroups[s.group]) + "  -  " + std::to_string(inGroup) +
+    const std::string header = std::string(kGroups[s.group]) + "   " + std::to_string(inGroup) +
                                (inGroup == 1 ? " POINT" : " POINTS");
     ui.AddText(pl + 14.0f, pt + 143.0f + botOff, header, tint(ice, 1.0f, bot));
     if (cur >= 0) {

@@ -59,6 +59,8 @@ struct BarsState {
     // Cada `SetCaption` invalida al anterior: sin esto, dos subtitulos
     // encadenados se escriben entrelazados letra a letra.
     int typingId = 0;
+    int phase = 0;
+    float progress = 0.0f;
 };
 
 BarsState& State() {
@@ -74,15 +76,57 @@ float EaseOutQuad(float x) {
     return 1.0f - inv * inv;
 }
 
+void DrawBeamLine(UiDrawList& ui, const BarsState& state, const SafeArea& safe, float upper, float lower, float bh) {
+    const char* const numerals[4] = {"I", "II", "III", "IV"};
+    const UiColor steel = UiColor::Rgb(0.46f, 0.54f, 0.62f);
+    const UiColor ember = UiColor::Rgb(1.0f, 0.62f, 0.26f);
+    const char* numeral = numerals[std::clamp(state.phase, 1, 4) - 1];
+    const float middle = std::floor((safe.left + safe.right) * 0.5f);
+    const float top = upper - bh + std::floor((bh - kGlyphHeight) * 0.5f);
+    ui.AddText(std::floor(middle - static_cast<float>(MeasureTextWidth(numeral, 1)) * 0.5f), top, numeral, steel, 1);
+
+    const float travelled = (static_cast<float>(state.phase - 1) + state.progress) * 0.25f;
+    const float gap = std::floor((middle - safe.left) * (1.0f - travelled));
+    ui.AddRect(UiRect{safe.left, lower, middle - gap - safe.left, 1.0f}, steel.WithAlpha(0.35f));
+    ui.AddRect(UiRect{middle + gap, lower, safe.right - middle - gap, 1.0f}, steel.WithAlpha(0.35f));
+    for (int i = 0; i < 10; ++i) {
+        const float fade = 1.0f - static_cast<float>(i) / 10.0f;
+        const UiColor heat = ember.WithAlpha(fade * fade);
+        ui.AddRect(UiRect{middle - gap - static_cast<float>(i), lower, 1.0f, 1.0f}, heat);
+        ui.AddRect(UiRect{middle + gap + static_cast<float>(i), lower, 1.0f, 1.0f}, heat);
+    }
+
+    const int length = static_cast<int>(state.caption.size());
+    if (length == 0) return;
+    const float y = lower + std::floor((bh - kGlyphHeight) * 0.5f);
+    const float x = std::floor(middle - static_cast<float>(MeasureTextWidth(state.caption, 1)) * 0.5f);
+    const float centre = static_cast<float>(length - 1) * 0.5f;
+    for (int i = 0; i < length; ++i) {
+        const float inside = static_cast<float>(state.shownChars) - 2.0f * std::fabs(static_cast<float>(i) - centre);
+        if (inside <= 0.0f) continue;
+        const std::string before = state.caption.substr(0, static_cast<size_t>(i));
+        const float advance = i == 0 ? 0.0f : static_cast<float>(MeasureTextWidth(before + "I", 1) - MeasureTextWidth("I", 1));
+        const float solid = state.shownChars >= length ? 1.0f : std::clamp(inside / 6.0f, 0.25f, 1.0f);
+        ui.AddText(x + advance, y, state.caption.substr(static_cast<size_t>(i), 1), state.captionColor.WithAlpha(solid), 1);
+    }
+}
+
 } // namespace
 
 UiColor CinematicBars::OkColor() { return kOk; }
 UiColor CinematicBars::TextColor() { return kText; }
 bool CinematicBars::Visible() { return State().visible; }
 
+void CinematicBars::Follow(int phase, float progress) {
+    State().phase = phase;
+    State().progress = std::clamp(progress, 0.0f, 1.0f);
+}
+
 Co CinematicBars::Show(std::string caption) {
     BarsState& state = State();
     state.visible = true;
+    state.phase = 0;
+    state.progress = 0.0f;
     state.time = 0.0f;
     state.caption.clear();
     state.shownChars = 0;
@@ -113,7 +157,7 @@ Co CinematicBars::Type(std::string text, UiColor color) {
         // Si entro otro subtitulo mientras este se escribia, este se calla.
         if (id != state.typingId) co_return;
         state.shownChars = i + 1;
-        if (state.caption[static_cast<size_t>(i)] != ' ') Sfx::Play("crt_type", -12.0f, Sfx::Rand(0.95f, 1.1f));
+        if (state.phase == 0 && state.caption[static_cast<size_t>(i)] != ' ') Sfx::Play("crt_type", -12.0f, Sfx::Rand(0.95f, 1.1f));
         co_await WaitSeconds(kTypeInterval);
     }
 }
@@ -147,6 +191,10 @@ void CinematicBars::Draw(float deltaTime) {
     ui.AddRect(UiRect{0.0f, 0.0f, w, upper}, black);
     ui.AddRect(UiRect{0.0f, lower, w, h - lower}, black);
     if (state.open < 0.99f) return;
+    if (state.phase > 0) {
+        DrawBeamLine(ui, state, safe, upper, lower, bh);
+        return;
+    }
 
     // Lineas finas en el borde interior de las franjas.
     const UiColor edge = kDim.WithAlpha(0.5f);

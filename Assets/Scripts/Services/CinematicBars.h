@@ -35,6 +35,7 @@ public:
     static strace::UiColor OkColor();
     static strace::UiColor TextColor();
     static bool Visible();
+    static void Follow(int phase, float progress);
 
     // Una vez por frame, al final del dibujado de la UI.
     static void Draw(float deltaTime);

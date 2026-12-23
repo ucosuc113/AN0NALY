@@ -1686,6 +1686,54 @@ void Hurry(float scale, float seconds) {
     g_skipTime = seconds;
 }
 
+void Settle() {
+    Sim& s = g_sim;
+    for (bool& blade : s.blade) blade = true;
+    s.gate = false;
+    s.cut = true;
+    s.cryo[0] = true;
+    s.cryo[1] = true;
+    s.vacuumSwitch = true;
+    for (int i = 0; i < 4; ++i) {
+        s.pump[i] = true;
+        s.tripped[i] = false;
+        s.heat[i] = 0.0f;
+        s.flow[i] = 3;
+    }
+    for (int i = 0; i < 3; ++i) {
+        s.valve[i] = true;
+        s.tank[i] = 1.0f;
+    }
+    s.helio = 3;
+    s.vacuum = kVacuumTotal;
+    s.temp = 1.9f;
+    s.gradient = 0.0f;
+    s.over = 0.0f;
+    s.lock = 0.0f;
+    s.stable = kStableSeconds;
+    s.lamp1 = true;
+    s.lamp2 = true;
+    s.lamp3 = true;
+    g_wantVacuum = 0.0f;
+    g_tempWatch = 0.0f;
+    g_skip = 1.0f;
+    g_skipStep = -1;
+    if (g_loops.rotary == kInvalidVoice) g_loops.rotary = sfxfile::Loop("bomba_rotativa_loop", -14.0f);
+}
+
+bool SkipPhase() {
+    if (!g_ready || g_sim.done) return false;
+    if (g_scene.phase == 2) {
+        EndScene();
+    } else if (g_scene.phase == 1) {
+        g_scene = SceneRun{};
+        g_scale = 1.0f;
+    }
+    Settle();
+    Log::Info(L"[f1] fase 1 saltada");
+    return true;
+}
+
 bool SkipStep() {
     if (!g_ready || g_sim.done) return false;
     const int index = CurrentStep();

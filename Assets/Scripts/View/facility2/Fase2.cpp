@@ -143,14 +143,14 @@ struct Line {
 };
 
 constexpr Line kLines[] = {
-    {0.8f, "PHASE 02 // MAGNETIC CONFINEMENT", false},
+    {0.8f, "MAGNETIC CONFINEMENT", false},
     {9.6f, "MAGNETS ENERGISING", false},
     {28.8f, "COIL STRINGS SYNCHRONISING", false},
     {48.0f, "APERTURES OPENING", false},
     {57.6f, "APPROACHING NOMINAL FIELD", false},
     {66.6f, "", false},
     {67.2f, "CONFINEMENT LOCKED", true},
-    {76.8f, "FIELD STABLE // 8.33 T", true},
+    {76.8f, "FIELD STABLE AT 8.33 T", true},
 };
 constexpr size_t kLineCount = sizeof(kLines) / sizeof(kLines[0]);
 
@@ -1164,9 +1164,10 @@ void UpdateGrade(float t) {
 
 void UpdateCues(float t) {
     Sim& s = g_s;
+    CinematicBars::Follow(2, t / kSequenceEnd);
     while (s.line < kLineCount && t >= kLines[s.line].t) {
         const Line& line = kLines[s.line];
-        CinematicBars::SetCaption(line.text, line.ok ? CinematicBars::OkColor() : CinematicBars::TextColor());
+        CinematicBars::SetCaption(line.text, line.ok ? UiColor{1.0f, 0.78f, 0.46f, 1.0f} : UiColor{0.84f, 0.90f, 0.96f, 1.0f});
         ++s.line;
     }
     if (t >= 9.6f && t < kSilence) {
@@ -2132,6 +2133,51 @@ void DrawMonitor(UiDrawList& ui) { PaintMagnet(ui, 180, 50); }
 
 void DrawOverview(UiDrawList& ui, int width, int height) { PaintOverview(ui, width, height); }
 
+int BestTap() {
+    int best = 2;
+    float bestError = 1e9f;
+    for (int tap = 0; tap <= 4; ++tap) {
+        const float error = std::fabs(kTapStep * static_cast<float>(tap - 2) - kLoadSag * LoadTotal());
+        if (error < bestError) {
+            bestError = error;
+            best = tap;
+        }
+    }
+    return best;
+}
+
+bool SkipPhase() {
+    if (!g_ready || !fase1::Done() || g_s.done) return false;
+    Sim& s = g_s;
+    fase1::Settle();
+    s.group = true;
+    s.charge = true;
+    s.bank = 1.0f;
+    s.dump = 0.0f;
+    s.split[0] = 3;
+    s.split[1] = 0;
+    s.split[2] = 2;
+    s.tap = BestTap();
+    for (int i = 0; i < 4; ++i) s.sector[i] = kIdeal[i];
+    s.transfer = true;
+    s.armed = true;
+    s.excite = true;
+    s.collapse = false;
+    s.lever = kNotches;
+    s.notch = kNotches;
+    s.zeta = kZetaUp;
+    s.surge = 0.0f;
+    s.B = kNominalTesla;
+    s.dB = 0.0f;
+    StopMusic();
+    if (g_hum == kInvalidVoice) g_hum = sfxfile::Loop("maquina_zumbido_loop", -36.0f);
+    if (g_hum != kInvalidVoice) AudioService::SetVoiceVolumeDb(g_hum, -34.0f + 5.0f * static_cast<float>(kNotches), 1.2f);
+    RegisterBox("Mesa_Encendido");
+    Finish();
+    Log::Info(L"[f2] fase 2 saltada");
+    return true;
+}
+
 bool SkipStep() {
     if (!g_ready || !fase1::Done() || g_s.seq || g_s.done) return false;
     Sim& s = g_s;
@@ -2152,16 +2198,7 @@ bool SkipStep() {
         s.charge = true;
         s.bank = 1.0f;
     } else if (is("BUS")) {
-        int best = 2;
-        float bestError = 1e9f;
-        for (int tap = 0; tap <= 4; ++tap) {
-            const float error = std::fabs(kTapStep * static_cast<float>(tap - 2) - kLoadSag * LoadTotal());
-            if (error < bestError) {
-                bestError = error;
-                best = tap;
-            }
-        }
-        s.tap = best;
+        s.tap = BestTap();
     } else if (is("TRANSFER")) {
         s.bank = std::max(s.bank, 1.0f);
         s.transfer = true;

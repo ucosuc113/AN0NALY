@@ -34,5 +34,7 @@ void FixEmergency();
 void SetPumpFlow(int pump, int level);
 void Hurry(float scale, float seconds);
 bool SkipStep();
+bool SkipPhase();
+void Settle();
 
 }

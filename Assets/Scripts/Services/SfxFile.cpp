@@ -77,7 +77,8 @@ AudioClipPtr Clip(const char* name) {
 
     std::wstring root = SceneService::ProjectRoot();
     if (!root.empty() && root.back() != L'/' && root.back() != L'\\') root += L'/';
-    const std::wstring path = root + kFolder + Utf8ToWide(name) + L".wav";
+    const wchar_t* folder = std::strchr(name, '/') ? L"Assets/Audio/Instalacion2/" : kFolder;
+    const std::wstring path = root + folder + Utf8ToWide(name) + L".wav";
 
     AudioClipPtr clip;
     std::string bytes;
@@ -95,6 +96,13 @@ AudioClipPtr Clip(const char* name) {
 void Play(const char* name, float volumeDb) {
     if (AudioClipPtr clip = Clip(name)) AudioService::PlaySfx(clip, volumeDb);
 }
+
+VoiceId Start(const char* name, float volumeDb) {
+    AudioClipPtr clip = Clip(name);
+    return clip ? AudioService::PlaySfx(clip, volumeDb) : kInvalidVoice;
+}
+
+void Load(const char* name) { Clip(name); }
 
 VoiceId Loop(const char* name, float volumeDb) {
     AudioClipPtr clip = Clip(name);
