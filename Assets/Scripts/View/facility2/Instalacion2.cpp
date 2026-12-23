@@ -20,6 +20,8 @@
 #include "../../Services/ViewTravel.h"
 #include "../../Services/Views.h"
 
+#include "Engine/Audio/AudioService.h"
+#include "Engine/Audio/LayeredMusic.h"
 #include "Engine/Diagnostics/Log.h"
 #include "Engine/Gameplay/Coroutine.h"
 #include "Engine/Gameplay/GameTime.h"
@@ -47,6 +49,11 @@ constexpr int kWarmFrames = 4;
 constexpr float kHumDb = -16.0f;
 constexpr float kRoomLight = 1.0f;
 constexpr float kPilot = 0.14f;
+constexpr float kBackDb = -6.0f;
+constexpr float kBackMute = -60.0f;
+constexpr float kBackCross = 8.0f;
+
+const wchar_t* const kBackFaces[4] = {L"vigilia", L"escarcha", L"bobina", L"orbita"};
 
 const wchar_t* const kOff = L"Assets/Materials/mapa2/apagado.strmat";
 const wchar_t* const kGlow[] = {L"panel_luz", L"led_violeta", L"led_ambar", L"led_verde", L"nucleo"};
@@ -111,6 +118,7 @@ public:
     void OnDestroy() override {
         if (m_hum) Sfx::Stop(m_hum);
         m_hum = 0;
+        m_back.Stop(0.5f);
         ghost_frame::Forget();
         glow::SetHexProgress(0.0f);
         mapa2::Reset();
@@ -139,6 +147,7 @@ public:
         fase4::Update(dt);
         fase3::Update(dt);
         pantallas::Update(dt, fase1::Mains());
+        UpdateBack(dt);
 
         InputActions& input = InputService::Actions();
         const bool paused = GameFlow::Paused();
@@ -301,6 +310,44 @@ private:
         }
     }
     
+    void UpdateBack(float dt) {
+        if (m_backBroken || (!m_mains && !m_back.Valid())) return;
+        if (!m_back.Valid()) {
+            std::wstring root = SceneService::ProjectRoot();
+            if (!root.empty() && root.back() != L'/' && root.back() != L'\\') root += L'/';
+            LayeredMusicDesc desc;
+            for (const wchar_t* face : kBackFaces) {
+                desc.layers.push_back(root + L"Assets/Audio/Instalacion2/Fondo/" + face + L".ogg");
+                desc.layerVolumeDb.push_back(kBackMute);
+            }
+            desc.volumeDb = kBackMute;
+            m_back = LayeredMusic::Play(desc);
+            if (!m_back.Valid()) {
+                m_backBroken = true;
+                Log::Warn(L"[i2] faltan los fondos de Instalacion2/Fondo: sala sin musica");
+                return;
+            }
+        }
+        const int face = fase3::Done() ? 3 : fase2::Done() ? 2 : fase1::Done() ? 1 : 0;
+        const bool heard = m_mains && !fase4::Running() && !AudioService::TrackPlaying();
+        if (face != m_backFace) {
+            m_backFace = face;
+            Log::Info(std::wstring(L"[i2] fondo: ") + kBackFaces[face]);
+        }
+        const auto glide = [dt](float& level, float goal, float seconds) {
+            const float before = level;
+            const float step = dt / seconds;
+            level = goal > level ? std::min(goal, level + step) : std::max(goal, level - step);
+            return level != before;
+        };
+        const auto decibels = [](float level) { return level > 0.001f ? 20.0f * std::log10(level) : kBackMute; };
+        const float cross = m_backLevel > 0.0f ? kBackCross : 0.05f;
+        for (int i = 0; i < 4; ++i) {
+            if (glide(m_backMix[i], i == face ? 1.0f : 0.0f, cross)) m_back.SetLayerVolumeDb(i, decibels(m_backMix[i]), 0.03f);
+        }
+        if (glide(m_backLevel, heard ? 1.0f : 0.0f, heard ? 5.0f : 1.0f)) m_back.SetVolumeDb(kBackDb + decibels(m_backLevel), 0.03f);
+    }
+
     void UpdateFocusGroups() {
         if (!m_focusRoot) m_focusRoot = FindByPath(SceneService::MutableRoots(), "Enfoque");
         if (!m_focusRoot) return;
@@ -328,6 +375,11 @@ private:
     bool m_mains = false;
     GameObject* m_focusRoot = nullptr;
     VoiceId m_hum = 0;
+    LayeredMusic m_back;
+    int m_backFace = -1;
+    float m_backMix[4]{};
+    float m_backLevel = 0.0f;
+    bool m_backBroken = false;
 };
 
 STRACE_REGISTER_SCRIPT(Instalacion2)
