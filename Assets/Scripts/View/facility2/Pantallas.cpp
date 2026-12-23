@@ -1,6 +1,7 @@
 #include "Pantallas.h"
 #include "FocusNav.h"
 
+#include "../../Services/CinematicSkip.h"
 #include "../../Services/GameFlow.h"
 #include "../../Services/MeshPoints.h"
 #include "../../Services/Views.h"
@@ -1150,7 +1151,7 @@ void Update(float dt, bool mains) {
     }
     g_time += step;
     if (g_state == State::Boot && g_time >= BootEnd()) g_state = State::Signal;
-    if (step > 0.0f) UpdateCinematic(step);
+    if (step > 0.0f) UpdateCinematic(step * CinematicSkip::Rate());
 
     for (Pane& p : g_panes) {
         if (p.claimed) {

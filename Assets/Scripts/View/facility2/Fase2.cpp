@@ -5,6 +5,7 @@
 #include "Chip.h"
 #include "Pantallas.h"
 
+#include "../../Services/CinematicSkip.h"
 #include "../../Services/CinematicBars.h"
 #include "../../Services/GameFlow.h"
 #include "../../Services/GameWorld.h"
@@ -1118,6 +1119,10 @@ void Finish() {
     s.done = true;
     s.frozen = true;
     s.stable = kNotches;
+    if (CinematicSkip::Active()) {
+        s.B = kNominalTesla;
+        s.dB = 0.0f;
+    }
     EndCinema();
     StartCoroutine(CinematicBars::Hide(), g_owner);
     Views::SetCinematic(false);
@@ -1197,6 +1202,8 @@ void UpdateCues(float t) {
 void UpdateSequence(float dt) {
     Sim& s = g_s;
     if (!s.seq) return;
+    if (CinematicSkip::Active()) StopMusic();
+    dt *= CinematicSkip::Rate();
     s.seqClock += dt;
     const double t = SequenceTime();
     const float now = static_cast<float>(t);

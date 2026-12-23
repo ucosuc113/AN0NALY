@@ -5,6 +5,7 @@
 #include "Chip.h"
 #include "Pantallas.h"
 #include "Glow.h"
+#include "../../Services/CinematicSkip.h"
 #include "../../Services/Settings.h"
 #include "../../Services/CinematicBars.h"
 #include "../../Services/GameFlow.h"
@@ -1353,7 +1354,11 @@ void Finish() {
 void UpdateSequence(float dt) {
     Sim& s = g_s;
     if (!s.seq) return;
-    s.clock += dt;
+    if (CinematicSkip::Active() && g_music != kInvalidVoice) {
+        AudioService::StopTrack();
+        g_music = kInvalidVoice;
+    }
+    s.clock += dt * CinematicSkip::Rate();
     if (g_music != kInvalidVoice && AudioService::TrackPlaying()) {
         const double track = AudioService::TrackTime();
         if (track >= 0.0) s.clock = static_cast<float>(track);

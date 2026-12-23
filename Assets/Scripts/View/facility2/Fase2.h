@@ -26,5 +26,4 @@ int Kicks();
 void SetBeamHeat(float kelvin);
 void SetDrive(float factor);
 void ForceBeamPower();
-
 }

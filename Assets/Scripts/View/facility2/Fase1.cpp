@@ -1578,7 +1578,8 @@ void Update(float dt) {
         }
     }
 
-    UpdateScene(dt);
+    const float sceneRate = g_scene.phase == 2 ? CinematicSkip::Rate() : 1.0f;
+    UpdateScene(dt * sceneRate);
     if (g_skip > 1.0f) {
         if (g_skipStep >= 0) {
             if (CurrentStep() != g_skipStep) g_skip = 1.0f;
@@ -1586,7 +1587,7 @@ void Update(float dt) {
             g_skip = 1.0f;
         }
     }
-    const float sdt = dt * g_scale * g_skip;
+    const float sdt = dt * g_scale * g_skip * sceneRate;
     UpdateVacuum(sdt);
     UpdatePumps(sdt);
     UpdateCryo(sdt);
