@@ -8,6 +8,7 @@
 #include "Fase1.h"
 #include "../../Services/Views.h"
 #include "Fase2.h"
+#include "Fase3.h"
 
 #include "Engine/Input/InputService.h"
 #include "Engine/UI/PixelFont.h"
@@ -116,6 +117,8 @@ inline int FindSpot(const std::string& id) {
 }
 
 inline const std::string& GuidePlace() {
+    const std::string& third = anomaly::fase3::GuidePlace();
+    if (!third.empty()) return third;
     const std::string& second = anomaly::fase2::GuidePlace();
     return second.empty() ? anomaly::fase1::GuidePlace() : second;
 }

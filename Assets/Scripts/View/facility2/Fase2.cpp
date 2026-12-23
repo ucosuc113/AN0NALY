@@ -250,6 +250,10 @@ struct Sim {
     float surge = 0.0f;
     float rumble = 0.0f;
     bool riser[kNotches]{};
+    bool released = false;
+    int rearms = 0;
+    int kicks = 0;
+    float beamHeat = 0.0f;
     std::string origin;
 };
 
@@ -352,7 +356,8 @@ bool PowerOn() {
 }
 
 float LoadTotal() {
-    return fase1::LoadUnits() + (g_s.group ? 2.0f : 0.0f) + (g_s.group && g_s.charge ? 2.0f : 0.0f);
+    return fase1::LoadUnits() + (g_s.group ? 2.0f : 0.0f) + (g_s.group && g_s.charge ? 2.0f : 0.0f) +
+           (g_s.released ? 2.0f * static_cast<float>(g_s.split[1]) : 0.0f);
 }
 
 float Voltage() {
@@ -585,6 +590,8 @@ void Trip(const char* why) {
     s.settle = 0.0f;
     s.hold = 0.0f;
     s.collapse = true;
+    s.released = false;
+    s.beamHeat = 0.0f;
     s.armed = false;
     s.transfer = false;
     s.bank = 0.0f;
@@ -618,7 +625,7 @@ bool Gate() {
         Say("Phase 1 must be complete first", false);
         return false;
     }
-    if (g_s.seq || g_s.done) {
+    if (g_s.seq || (g_s.done && !g_s.released)) {
         Beep(false);
         Say("Magnets energised: controls locked", false);
         return false;
@@ -727,6 +734,7 @@ bool PressRearm(int v) {
         return true;
     }
     s.armed = true;
+    ++s.rearms;
     After(0.25f, [] { sfxfile::Play("luz_tablero", -4.0f); });
     Say("Quench protection armed", true);
     return true;
@@ -744,6 +752,7 @@ bool PressDump(int v) {
         Say("Open the transfer switch first", false);
         return true;
     }
+    if (!s.charge && s.bank >= kBankReady) ++s.kicks;
     s.dump = 5.0f;
     Say("Bank discharging", true);
     return true;
@@ -1049,7 +1058,7 @@ void UpdatePhysics(float dt) {
         }
     }
 
-    fase1::SetMagnetHeat(MagnetHeat());
+    fase1::SetMagnetHeat(MagnetHeat() + s.beamHeat);
 
     if (!s.frozen && s.stable == kNotches && s.lever == kNotches && !s.collapse && fase1::CryoHolding() &&
         fase1::Temperature() <= kHoldTemp) {
@@ -1965,7 +1974,9 @@ void PaintCooling(UiDrawList& ui, int width, int height) {
 void DrawScreens() {
     if (!fase1::Done()) return;
     if (UiDrawList* ui = pantallas::Claim("Monitor2")) PaintCryo(*ui, 180);
-    if (UiDrawList* ui = pantallas::Claim("Monitor4")) PaintInterlocks(*ui, 180);
+    if (!g_s.done) {
+        if (UiDrawList* ui = pantallas::Claim("Monitor4")) PaintInterlocks(*ui, 180);
+    }
     int w = 0;
     int h = 0;
     if (pantallas::Size("Pantalla_Imanes", w, h)) {
@@ -2174,6 +2185,41 @@ bool SkipStep() {
 }
 
 bool Done() { return g_s.done; }
+
+void Release() {
+    g_s.released = true;
+    g_s.charge = false;
+    g_s.bank = 0.0f;
+    g_s.dump = 0.0f;
+}
+
+int Split(int index) { return index >= 0 && index < 3 ? g_s.split[index] : 0; }
+
+float BusVoltage() { return Voltage(); }
+
+float Bank() { return g_s.bank; }
+
+bool Charging() { return g_s.charge; }
+
+bool TransferClosed() { return g_s.transfer; }
+
+int Rearms() { return g_s.rearms; }
+
+int Kicks() { return g_s.kicks; }
+
+void SetBeamHeat(float kelvin) { g_s.beamHeat = std::max(0.0f, kelvin); }
+
+void ForceBeamPower() {
+    g_s.split[0] = 1;
+    g_s.split[1] = 2;
+    g_s.split[2] = 3;
+    g_s.tap = 4;
+    g_s.transfer = false;
+    g_s.group = true;
+    g_s.charge = true;
+    g_s.bank = 1.0f;
+    ++g_s.kicks;
+}
 
 bool Active() { return g_ready; }
 

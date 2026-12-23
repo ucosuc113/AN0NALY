@@ -14,5 +14,15 @@ void DrawOverview(strace::UiDrawList& ui, int width, int height);
 bool Owns(const std::string& name);
 const std::string& GuidePlace();
 bool SkipStep();
+void Release();
+int Split(int index);
+float BusVoltage();
+float Bank();
+bool Charging();
+bool TransferClosed();
+int Rearms();
+int Kicks();
+void SetBeamHeat(float kelvin);
+void ForceBeamPower();
 
 }

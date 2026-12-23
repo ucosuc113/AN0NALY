@@ -4,6 +4,7 @@
 #include "Fase2.h"
 #include "Chip.h"
 #include "Pantallas.h"
+#include "Fase3.h"
 
 #include "../../Services/GameFlow.h"
 #include "../../Services/GameWorld.h"
@@ -699,7 +700,7 @@ void BindGeneric() {
     for (const auto& child : root->children) {
         if (!child || child->meshPath.empty()) continue;
         const std::string name = child->name;
-        if (g_bound.count(name) || name.rfind("Compuerta", 0) == 0 || fase2::Owns(name)) continue;
+        if (g_bound.count(name) || name.rfind("Compuerta", 0) == 0 || fase2::Owns(name) || fase3::Owns(name)) continue;
         const std::string mesh = WideToUtf8(child->meshPath);
         const bool table = name.rfind("Mesa_", 0) == 0 || name.rfind("Fase", 0) == 0 || name.rfind("Haz_", 0) == 0 ||
                            name.rfind("Disparo", 0) == 0;
@@ -1312,7 +1313,7 @@ void DrawTemperatureScreen() {
 }
 
 void DrawVacuumScreen() {
-    if (!ScreenPower()) return;
+    if (!ScreenPower() || fase2::Done()) return;
     int w = 0;
     int h = 0;
     if (!pantallas::Size("Pantalla_Iny2", w, h)) return;
@@ -1358,7 +1359,7 @@ void DrawVacuumScreen() {
 }
 
 void DrawOverviewScreen() {
-    if (!ScreenPower()) return;
+    if (!ScreenPower() || fase2::Done()) return;
     int w = 0;
     int h = 0;
     if (!pantallas::Size("Pantalla_Colision", w, h)) return;
