@@ -1,6 +1,7 @@
 #include "Fase3.h"
 #include "Fase1.h"
 #include "Fase2.h"
+#include "Fase4.h"
 #include "FocusNav.h"
 #include "Chip.h"
 #include "Pantallas.h"
@@ -47,6 +48,10 @@ using namespace strace;
 using namespace anomaly;
 namespace dx = DirectX;
 
+using fase3::kAxisY;
+using fase3::kMuzzle;
+using fase3::Organ;
+
 namespace {
 
 constexpr const char* kTag = "MandoFase3";
@@ -59,7 +64,6 @@ constexpr float kSilence = 66.6f;
 constexpr float kLock = 67.2f;
 constexpr float kDuckAt = 86.4f;
 constexpr float kEnd = 92.0f;
-constexpr float kAxisY = -4.5f;
 constexpr float kRingEnergy = 0.299792f * 8.33f * 2804.0f / 1000.0f;
 constexpr float kEnergyStep = 0.0056f;
 constexpr float kPhaseStep = 22.5f;
@@ -160,9 +164,6 @@ constexpr Shot Box(float t, const char* box, float push) {
 constexpr float kDrain = 57.6f;
 constexpr float kFireAt[6] = {9.6f, 14.4f, 19.2f, 24.0f, 48.0f, 52.8f};
 constexpr float kLeaveAt[6] = {57.6f, 58.2f, 58.8f, 59.4f, 60.0f, 60.6f};
-constexpr dx::XMFLOAT3 kMuzzle[6] = {{-27.1f, 3.6f, 36.3f}, {-27.1f, 3.6f, 15.7f}, {27.1f, 3.6f, 36.3f},
-                                     {27.1f, 3.6f, 15.7f},  {0.0f, -13.0f, 26.0f}, {0.0f, 13.0f, 26.0f}};
-
 constexpr Shot kShots[] = {
     Box(0.0f, "Mesa_Encendido", 0.05f),
     {3.6f, nullptr, {0.0f, 0.2f, -3.6f}, {0.0f, 0.1f, -3.0f}, {0.0f, -3.4f, 27.0f}, {0.0f, -2.4f, 53.0f}, 52.0f, 38.0f, 0.0f, 0.0f},
@@ -302,8 +303,6 @@ private:
 
 enum class Move { X, Z, Pitch, Yaw };
 
-enum class Organ { Crown, Capsule, Coil, Petal, Guide, Helix, Ring, Core, Iris, Barrel, Tank, Injector };
-
 struct Part {
     GameObject* node;
     Move move;
@@ -312,6 +311,7 @@ struct Part {
     float leave;
     float base;
     float now;
+    int injector;
 };
 
 struct Fold {
@@ -536,7 +536,7 @@ bool Gate() {
 }
 
 void SetLever(int i, int v) {
-    if (!Gate()) return;
+    if (!fase4::Holding() && !Gate()) return;
     v = std::clamp(v, 0, 8);
     if (v == g_s.lever[i]) return;
     sfxfile::Play(v > g_s.lever[i] ? "palanca_sube" : "palanca_baja", -6.0f);
@@ -833,6 +833,7 @@ void ResetShow() {
 }
 
 void Abort() {
+    fase4::Stop();
     if (g_s.seq) {
         EndCinema();
         StartCoroutine(CinematicBars::Hide(), g_owner);
@@ -963,7 +964,7 @@ void Collect(GameObject& node) {
     const int side = SideOf(n);
     const int index = DigitsOf(n);
     const auto part = [&](Move move, float amount, float lead) {
-        g_parts.push_back({&node, move, amount, kFireAt[injector] - lead, kLeaveAt[injector], Channel(node, move), 0.0f});
+        g_parts.push_back({&node, move, amount, kFireAt[injector] - lead, kLeaveAt[injector], Channel(node, move), 0.0f, injector});
     };
     const auto fold = [&](Move move, float amount) { g_folds.push_back({&node, move, amount, side, organ, index, 1.0f}); };
     if (injector >= 0 && injector < 4 && !pivot) {
@@ -1001,7 +1002,8 @@ void UpdateParts(float dt) {
     const float t = g_s.seq || g_s.done ? ShowTime() : 0.0f;
     const float ease = 1.0f - std::exp(-12.0f * dt);
     for (Part& p : g_parts) {
-        const float goal = Smooth((t - p.at) / 1.5f) * (1.0f - Smooth((t - p.leave) / 1.8f));
+        const float goal = fase4::Running() ? fase4::InjectorReach(p.injector)
+                                            : Smooth((t - p.at) / 1.5f) * (1.0f - Smooth((t - p.leave) / 1.8f));
         p.now += (goal - p.now) * ease;
         Channel(*p.node, p.move) = p.base + p.amount * p.now;
     }
@@ -1051,7 +1053,7 @@ float OpenLevel(const Fold& f, float t) {
         if (t < 9.6f) return 1.0f - Smooth((t - 6.0f) / 1.2f);
         if (lock >= 0.0f) {
             const float wide = 0.80f + 0.20f * Hit(lock, 0.6f) + shiver;
-            return wide + (0.2f - wide) * armed;
+            return wide + (1.0f - wide) * armed;
         }
         return Dark(t) ? 0.08f : (0.40f * charge + shiver) * (1.0f - 0.8f * Drain(t));
     }
@@ -1072,7 +1074,7 @@ void UpdateFolds(float dt) {
     const float t = ShowTime();
     const float ease = 1.0f - std::exp(-(show && t >= kLock ? 22.0f : 12.0f) * dt);
     for (Fold& f : g_folds) {
-        const float goal = show ? Clamp01(OpenLevel(f, t)) : 1.0f;
+        const float goal = fase4::Running() ? Clamp01(fase4::FoldLevel(f.organ, f.index)) : (show ? Clamp01(OpenLevel(f, t)) : 1.0f);
         f.now += (goal - f.now) * ease;
         Channel(*f.node, f.move) += f.amount * (f.now - 1.0f);
     }
@@ -1145,6 +1147,7 @@ float PlayLevel(const Lamp& led, float t) {
 }
 
 float LampLevel(const Lamp& led, float t) {
+    if (fase4::Running()) return fase4::LampLevel(led.organ, led.side, led.index, Depth(led));
     if (t < 9.6f) return led.organ == Organ::Injector ? 0.0f : 0.6f * (1.0f - Smooth((t - 1.0f - 5.4f * Depth(led)) / 0.35f));
     if (Dark(t)) return led.organ == Organ::Core ? 0.55f : 0.0f;
     if (t >= kLock) {
@@ -1226,6 +1229,7 @@ void UpdateWall() {
     set(7, wave ? 1.9f * Hit(flown, 0.5f) : 0.0f, 0.0f, 0.0f, 0.0f);
     const float glow = open ? 0.6f + 0.4f * Smooth((t - 1.0f) / 5.0f) : 1.0f - 0.25f * armed;
     wall->emissiveColor = {glow, glow, glow};
+    if (fase4::Running()) fase4::PaintWall(p);
 }
 
 void UpdateCamera(float t) {
@@ -1763,6 +1767,14 @@ bool SkipPhase() {
     Finish();
     Log::Info(L"[f3] fase 3 saltada");
     return true;
+}
+
+void Notify(const std::string& text, bool good) { Say(text, good); }
+
+float Imbalance() {
+    float push = 0.0f;
+    for (int i = 0; i < 4; ++i) push += static_cast<float>(g_s.lever[i] - g_s.ideal[i]) * (i < 2 ? 1.0f : -1.0f);
+    return std::clamp(0.17f * push, -1.2f, 1.2f);
 }
 
 bool SkipStep() {

@@ -5,6 +5,7 @@
 #include "Glow.h"
 #include "Pantallas.h"
 #include "Fase3.h"
+#include "Fase4.h"
 
 #include "../../Services/Accent.h"
 #include "../../Services/GhostFrame.h"
@@ -101,6 +102,7 @@ public:
         fase1::Init();
         fase2::Init();
         fase3::Init();
+        fase4::Init();
         pantallas::Init();
         StartCoroutine(Enter(), gameObject);
         Log::Info(L"[i2] instalacion II arrancada");
@@ -113,6 +115,7 @@ public:
         glow::SetHexProgress(0.0f);
         mapa2::Reset();
         pantallas::Shutdown();
+        fase4::Shutdown();
         fase3::Shutdown();
         fase2::Shutdown();
         fase1::Shutdown();
@@ -133,6 +136,7 @@ public:
         mapa2::Tick();
         fase1::Update(dt);
         fase2::Update(dt);
+        fase4::Update(dt);
         fase3::Update(dt);
         pantallas::Update(dt, fase1::Mains());
 
@@ -155,8 +159,10 @@ public:
                 fase1::SkipPhase();
             } else if (!fase2::Done()) {
                 fase2::SkipPhase();
-            } else {
+            } else if (!fase3::Done()) {
                 fase3::SkipPhase();
+            } else {
+                fase4::Toggle();
             }
         }
 #endif

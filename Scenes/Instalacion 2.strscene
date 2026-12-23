@@ -19,9 +19,9 @@
       "strength": 1,
       "stroke": 0.12999999523162842
     },
-    "postProcess": "",
+    "postProcess": "Assets/Materials/Orb.strmat",
     "tonemap": "linear",
-    "uiOverPost": false
+    "uiOverPost": true
   },
   "roots": [
     {
