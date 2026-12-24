@@ -1244,7 +1244,7 @@ private:
             Views::Shake(0.06f, 2.0f);
             Sfx::Play("shockwave", -2.0f);
             ruina::Debris({0.0f, 0.3f, -2.4f}, 24, 4.0f, 0.09f);
-            techos::Collapse("Control");
+            techos::Collapse("Control", "domino");
             energia::Cut();
         }
 
@@ -1398,7 +1398,7 @@ private:
     {
         if (time >= corridorStart - corridorLead && time < ruinsAt)
         {
-            techos::Collapse("PasilloLargo");
+            techos::Collapse("PasilloLargo", "domino");
         }
 
         const int lamps = luces::Count("Pasillo_Largo");

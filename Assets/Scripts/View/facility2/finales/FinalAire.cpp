@@ -575,7 +575,7 @@ private:
 
         if (Reach(4, time, roomAt + 0.7f))
         {
-            techos::Collapse("Control");
+            techos::Collapse("Control", "aire");
             energia::Cut();
             Views::Shake(0.04f, 2.0f);
         }
@@ -583,9 +583,8 @@ private:
         if (Reach(5, time, corridorAt))
         {
             ruina::Slow(1.0f);
-            techos::Hush();
             polvo::Clear();
-            techos::Collapse("PasilloLargo");
+            techos::Collapse("PasilloLargo", "aire");
             techos::Focus("PasilloLargo");
             Sfx::Play("shockwave", -3.0f);
             lente::Punch(0.8f, 0.3f);

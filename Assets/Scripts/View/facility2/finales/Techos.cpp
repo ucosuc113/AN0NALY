@@ -82,6 +82,7 @@ struct Room
     float time = -1.0f;
     size_t nextHit = 0;
     bool done = false;
+    VoiceId voice{};
 
     float Length() const
     {
@@ -97,7 +98,11 @@ struct Table
 
 std::vector<Room> g_rooms;
 std::vector<Table> g_tables;
-VoiceId g_voice{};
+
+std::string TrackOf(const std::string& room, const std::string& ending)
+{
+    return "Finales/derrumbe_" + room + "_" + ending;
+}
 
 Room* Find(const std::string& name)
 {
@@ -236,7 +241,8 @@ void AddRoom(GameObject& node)
         bay.opensAt = std::min(bay.opensAt, FirstMove(room, piece) - kCrackLead);
     }
 
-    sfxfile::Load(("Finales/derrumbe_" + room.name).c_str());
+    sfxfile::Load(TrackOf(room.name, "domino").c_str());
+    sfxfile::Load(TrackOf(room.name, "aire").c_str());
     g_rooms.push_back(std::move(room));
 }
 
@@ -409,14 +415,14 @@ void Update(float deltaSeconds)
     }
 }
 
-void Collapse(const std::string& name)
+void Collapse(const std::string& name, const std::string& ending)
 {
     Room* room = Find(name);
 
     if (room && room->time < 0.0f)
     {
         room->time = 0.0f;
-        g_voice = sfxfile::Start(("Finales/derrumbe_" + name).c_str(), -2.0f);
+        room->voice = sfxfile::Start(TrackOf(name, ending).c_str(), -2.0f);
     }
 }
 
@@ -449,8 +455,11 @@ void Hide()
 
 void Hush()
 {
-    sfxfile::Stop(g_voice, 0.4f);
-    g_voice = {};
+    for (Room& room : g_rooms)
+    {
+        sfxfile::Stop(room.voice, 0.4f);
+        room.voice = {};
+    }
 }
 
 float Ground(float x, float y, float z)
