@@ -6,7 +6,7 @@
 #include "SafeArea.h"
 #include "Sfx.h"
 #include "Views.h"
-
+#include "../View/facility2/finales/Finales.h"
 #include "Engine/Audio/AudioService.h"
 #include "Engine/Gameplay/Scheduler.h"
 #include "Engine/Input/InputService.h"
@@ -51,7 +51,7 @@ SkipState& State() {
     return state;
 }
 
-bool Running() { return Views::Cinematic() && !RestoreScreen::Visible(); }
+bool Running() { return Views::Cinematic() && !RestoreScreen::Visible() && !finales::Locked(); }
 
 UiRect ButtonRect() {
     const SafeArea safe = SafeArea::Get();

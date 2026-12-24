@@ -16,8 +16,14 @@ namespace anomaly {
 
 namespace {
 
+struct Text
+{
+    std::string title;
+    std::string counter;
+};
 struct State {
     std::deque<std::string> queue;
+    std::deque<Text> texts;
     bool showing = false;
     float t = 0.0f;
     std::string title;
@@ -49,22 +55,40 @@ float Slide(const State& s) {
     return 1.0f - x * x;
 }
 
-} // namespace
+}
 
 void EndingToast::Push(const std::string& endingId) { Get().queue.push_back(endingId); }
+
+void EndingToast::PushText(const std::string& title, int seen, int total)
+{
+    Get().texts.push_back({title, std::to_string(seen) + "/" + std::to_string(total)});
+}
 
 void EndingToast::Reset() { Get() = State{}; }
 
 void EndingToast::Draw(UiDrawList& ui, float width, float dt) {
     State& s = Get();
     if (!s.showing) {
-        if (s.queue.empty()) return;
-        const std::string id = s.queue.front();
-        s.queue.pop_front();
-        const EndingInfo* info = Endings::Find(id);
-        s.title = info ? info->title : id;
-        const Endings& ledger = GameWorld::EndingsLedger();
-        s.counter = std::to_string(ledger.Count()) + "/" + std::to_string(Endings::kCount);
+        if (!s.texts.empty())
+        {
+            s.title = s.texts.front().title;
+            s.counter = s.texts.front().counter;
+            s.texts.pop_front();
+        }
+        else
+        {
+            if (s.queue.empty())
+            {
+                return;
+            }
+
+            const std::string id = s.queue.front();
+            s.queue.pop_front();
+            const EndingInfo* info = Endings::Find(id);
+            s.title = info ? info->title : id;
+            const Endings& ledger = GameWorld::EndingsLedger();
+            s.counter = std::to_string(ledger.Count()) + "/" + std::to_string(Endings::kCount);
+        }
         s.showing = true;
         s.t = 0.0f;
     }

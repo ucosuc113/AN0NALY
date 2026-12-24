@@ -105,6 +105,127 @@ float3 HexShow(float3 p, float2 cell) {
     color += float3(1.8, 1.7, 1.6) * step(toSeed, UserParams[2].z) * step(0.05, UserParams[2].z);
     return color;
 }
+
+float HexBand(float gap, float width) {
+    return exp(-pow(gap / width, 2.0));
+}
+
+float3 HexTopple(float fall, float height) {
+    float moving = step(0.0, fall) * step(fall, 1.0);
+    float standing = step(height, 1.0 - fall * fall);
+    return HexHeat(lerp(2.3, 0.35, saturate(fall))) * moving * standing * UserParams[1].z;
+}
+
+float HexLifted(float fall) {
+    return 1.0 - smoothstep(0.0, 0.05, fall) * (1.0 - smoothstep(1.2, 3.2, fall));
+}
+
+float3 HexDominoes(float3 p, float2 cell) {
+    float around = atan2(p.z - 26.0, p.y) / 6.2831853 + 0.5;
+    float2 grid = float2((p.x + 44.0) / 4.4, around * 22.0);
+    float2 tile = floor(grid);
+    float2 inner = frac(grid);
+    float seed = HexHash(tile, 2.0);
+    float body = step(0.14, inner.x) * step(inner.x, 0.90) * step(0.10, inner.y) * step(inner.y, 0.94);
+    float middle = (tile.x + 0.5) * 4.4 - 44.0;
+
+    float first = (UserParams[2].y - abs(middle - UserParams[2].x) * 0.026 - 0.10 * seed) / 0.65;
+    float second = (UserParams[2].w - abs(middle - UserParams[2].z) * 0.026 - 0.10 * seed) / 0.65;
+    float3 color = float3(0.34, 0.41, 0.55) * (0.65 + 0.7 * seed) * HexLifted(first) * HexLifted(second);
+    color += HexTopple(first, inner.y) + HexTopple(second, inner.y);
+
+    if (UserParams[3].x >= 0.0) {
+        float order = (middle + 44.0) / 88.0 * 2.6 + frac(around + 0.25) * 1.5 + 0.18 * seed;
+        float last = (UserParams[3].x - order) / 0.6;
+        float ember = step(0.965, HexHash(cell, 7.0)) * (0.6 + 0.4 * sin(UserParams[1].w * 3.0 + 40.0 * HexHash(cell, 8.0)));
+        color = lerp(color, HexTopple(last, inner.y), step(0.0, last));
+        color += HexHeat(0.55) * ember * step(1.0, last) * exp(-0.12 * max(UserParams[3].x - order, 0.0));
+    }
+
+    return color * body * UserParams[1].y;
+}
+
+float3 HexLung(float3 p, float2 cell) {
+    float2 at = p.xy - float2(0.0, -1.5);
+    float back = smoothstep(34.0, 44.0, p.z);
+    float grain = 2.2 * (HexHash(cell, 0.0) - 0.5);
+    float reach = length(at);
+    float own = lerp(8.0, 27.0, UserParams[2].x);
+    float guide = lerp(8.0, 27.0, UserParams[2].y);
+    float match = UserParams[2].z;
+    float faint = UserParams[2].w;
+
+    float3 tone = lerp(float3(1.15, 0.24, 0.07), float3(0.26, 0.66, 1.15), match);
+    float veins = pow(1.0 - abs(2.0 * HexNoise(float3(at * 0.24, UserParams[1].w * 0.45)) - 1.0), 5.0);
+    float inside = step(reach + grain, own);
+    float skin = saturate((reach + grain) / own);
+    float3 color = float3(0.13, 0.17, 0.24) * (0.7 + 0.6 * HexHash(cell, 1.0)) * (1.0 - 0.5 * faint);
+    color = lerp(color, tone * (0.30 + 0.75 * skin * skin + 1.6 * veins), inside * back);
+    color += tone * 2.2 * HexBand(reach + 0.4 * grain - own, 1.4) * back;
+    color += float3(1.5, 0.98, 0.34) * HexBand(reach - guide, 0.9) * back * UserParams[3].y;
+
+    float death = UserParams[3].x;
+
+    if (death > 0.0) {
+        float limit = 0.04 + 0.96 * HexHash(cell, 4.0);
+        float nerve = step(0.982, HexHash(cell, 20.0 + floor(UserParams[1].w * 7.0)));
+        float dying = HexBand(death - limit, 0.018);
+        float alive = step(death, limit);
+        color = color * alive + float3(0.95, 1.15, 1.5) * (dying + 0.8 * nerve * alive) * UserParams[1].z;
+    }
+
+    return color * UserParams[1].y;
+}
+
+float3 HexBoard(float3 p, float2 cell) {
+    float ax = abs(p.x);
+    float right = step(0.0, p.x);
+    float low = step(p.y, -1.5);
+    float trap = step(ax, 6.0);
+    float grit = HexHash(cell, 3.0);
+    float now = UserParams[1].w;
+
+    float left = lerp(UserParams[2].x, UserParams[2].y, low);
+    float other = lerp(UserParams[2].z, UserParams[2].w, low);
+    float level = lerp(lerp(left, other, right), UserParams[3].x, trap);
+    float3 tone = lerp(float3(0.72, 0.16, 1.20), float3(1.30, 0.46, 0.05), right);
+    tone = lerp(tone, float3(0.10, 0.95, 1.15), trap);
+
+    float slope = abs(p.y + 1.5);
+    float across = frac(ax / 8.0 + slope * 0.05 + now * 0.45);
+    float up = frac(slope / 8.0 + now * 0.45);
+    float arrow = step(0.58, lerp(across, up, trap));
+    float seam = step(0.5, abs(ax - 6.0)) * lerp(step(0.5, slope), 1.0, trap);
+    float alive = step(0.55 * grit + 0.45 * saturate(1.0 - ax / 42.0), level);
+
+    float wanted = UserParams[3].z;
+    float mine = (1.0 - trap) * step(0.5, wanted * (2.0 * right - 1.0));
+    float focus = abs(wanted) < 0.5 ? 1.0 : lerp(0.35, 1.25 + 0.55 * sin(now * 10.0), mine);
+    float3 color = tone * (0.10 + 0.52 * arrow) * seam * alive * focus;
+    color += float3(0.05, 0.06, 0.09) * (1.0 - alive);
+
+    float reach = length(p.xy - float2(UserParams[3].w, -12.0));
+    float radius = lerp(0.8, 36.0, UserParams[3].y);
+    float ring = HexBand(reach - radius, 1.5) + 0.35 * HexBand(reach - radius - 3.0, 3.0);
+    float3 closing = HexHeat(1.0 + 1.1 * (1.0 - UserParams[3].y)) * ring + HexHeat(0.30) * step(reach, radius) * (0.4 + 0.8 * grit);
+    closing *= smoothstep(30.0, 40.0, p.z);
+    return lerp(color, closing, UserParams[4].x) * UserParams[1].y;
+}
+
+float3 HexFinale(float3 p, float2 cell) {
+    float mode = UserParams[1].x;
+
+    if (mode < 2.5) {
+        return HexDominoes(p, cell);
+    }
+
+    if (mode < 3.5) {
+        return HexLung(p, cell);
+    }
+
+    return HexBoard(p, cell);
+}
+
 float4 PSMain(PSInput input) : SV_TARGET {
     StraceSurface s = StraceLitSurface(input);
 
@@ -145,7 +266,7 @@ float4 PSMain(PSInput input) : SV_TARGET {
             float kb = (duvdx.x * delta.y - duvdx.y * delta.x) / det;
             cellPos = input.worldPos + ka * dpx + kb * dpy;
         }
-        glow = HexShow(cellPos, cell);
+        glow = UserParams[1].x > 1.5 ? HexFinale(cellPos, cell) : HexShow(cellPos, cell);
     }
     s.albedo *= lerp(1.0 - 0.75 * holes, 1.0, saturate(max(glow.r, max(glow.g, glow.b))));
     s.emission *= glow;

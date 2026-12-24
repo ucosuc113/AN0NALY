@@ -1,5 +1,7 @@
 #include "Pantallas.h"
 #include "FocusNav.h"
+#include "Fase4.h"
+#include "finales/Finales.h"
 
 #include "../../Services/CinematicSkip.h"
 #include "../../Services/GameFlow.h"
@@ -1010,6 +1012,14 @@ void BeginCinematic() {
 
 void UpdateCinematic(float dt) {
     if (g_cinematic == 0) return;
+
+    if (fase4::Running() || finales::Running())
+    {
+        g_cinematic = 0;
+        g_cinematicDone = true;
+        return;
+    }
+
     g_cinematicClock += dt;
     if (g_cinematic == 1) {
         if (g_cinematicClock < kLookDelay) return;

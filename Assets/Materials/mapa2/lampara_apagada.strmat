@@ -1,0 +1,25 @@
+{
+  "name": "lampara_apagada",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    0.34919,
+    0.36556,
+    0.38109,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.0,
+  "roughness": 0.25,
+  "specularLevel": 0.5
+}

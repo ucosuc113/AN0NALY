@@ -12,6 +12,7 @@
 #include "FocusNav.h"
 #include "Chip.h"
 #include "Pantallas.h"
+#include "finales/Finales.h"
 #include "../../Services/GhostFrame.h"
 #include "../../Services/HudOverlays.h"
 #include "../../Services/SafeArea.h"
@@ -104,6 +105,24 @@ struct State {
 };
 
 State g_s;
+fase4::Ride g_ride;
+bool g_taken = false;
+
+float Held(int beam)
+{
+    return g_taken ? g_ride.cut[beam] : 1.0f;
+}
+
+float Failing(int line)
+{
+    return g_taken ? g_ride.fail[line] : 0.0f;
+}
+
+float Alive()
+{
+    return 1.0f - 0.5f * (Failing(0) + Failing(1));
+}
+
 struct Prep {
     int wear[4]{};
     int off[2]{};
@@ -213,6 +232,11 @@ float Openness(float b) {
 }
 
 float MainPower(float b) {
+    if (g_taken)
+    {
+        return g_ride.power;
+    }
+
     static constexpr Mark kPower[] = {{128.0f, 1.0f}, {138.0f, 0.30f}, {146.0f, 0.30f}, {157.9f, 0.85f}, {158.0f, 1.0f}};
     return Curve(kPower, b);
 }
@@ -267,6 +291,11 @@ float FlowRate(float b) {
 }
 
 float Flash() {
+    if (g_taken)
+    {
+        return g_ride.since < 0.0f ? 0.0f : std::exp(-1.6f * g_ride.since) * (Settings::ReduceFlashing() ? 0.25f : 1.0f);
+    }
+
     const float b = Beat();
     float level = 0.0f;
     for (float at : {kIgnite, kFull}) {
@@ -277,6 +306,7 @@ float Flash() {
 
 float TrimPower(int i, float b) {
     if (b < kTrimAt[i] || Blackout(b)) return 0.0f;
+    const float held = Held(i < 4 ? 2 + i : 1);
     const float since = b - kTrimAt[i];
     float hold = 0.42f;
     if (b >= kIgnite) {
@@ -285,7 +315,7 @@ float TrimPower(int i, float b) {
         hold = 0.45f + 0.55f * pulse;
     }
     const float carry = b >= 128.0f && b < 158.0f ? Smooth((b - 128.0f) / 8.0f) : 0.0f;
-    return std::max(hold, carry) + 0.9f * std::exp(-0.8f * since);
+    return held * (std::max(hold, carry) + 0.9f * std::exp(-0.8f * since));
 }
 
 float CrossX() { return 10.4f * g_s.drift; }
@@ -588,6 +618,7 @@ void Build() {
     g_s.debris = Spawn("ReactorTrazas");
     g_s.debris->meshPath = kDebrisMesh;
     own(g_s.debris);
+
     if (GameObject* screen = FindByPath(SceneService::MutableRoots(), "PixelViewport")) {
         for (const auto& part : screen->components) {
             if (part && part->type == ComponentType::SubViewport) g_s.screen = static_cast<SubViewport*>(part.get());
@@ -631,7 +662,7 @@ void UpdateLights() {
         };
         if (rig.node->name.rfind("Acel_Nucleo", 0) == 0) {
             if (core++ == 0) {
-                const float knot = b < kIgnite ? 0.25f + 0.02f * b + 2.2f * shock : 1.2f + 3.8f * MainPower(b) * (0.6f + 0.6f * kick) + 9.0f * flash;
+                const float knot = b < kIgnite ? 0.25f + 0.02f * b + 2.2f * shock : Held(0) * Alive() * (1.2f + 3.8f * MainPower(b) * (0.6f + 0.6f * kick)) + 9.0f * flash;
                 put({CrossX(), kAxisY + 2.4f, 22.5f}, {1.0f, 0.40f, 0.16f}, dark ? 0.0f : knot * live, 40.0f);
             } else if (b < kIgnite) {
                 int last = 0;
@@ -643,7 +674,7 @@ void UpdateLights() {
                     last >= 4 ? dx::XMFLOAT3{0.35f, 0.9f, 1.0f} : (last < 2 ? dx::XMFLOAT3{0.9f, 0.3f, 1.0f} : dx::XMFLOAT3{1.0f, 0.55f, 0.2f}),
                     dark ? 0.0f : 0.6f + 7.0f * shock, 32.0f);
             } else {
-                put({kMouth - 2.0f, kAxisY + 2.6f, 22.5f}, {1.0f, 0.16f, 0.30f}, dark ? 0.0f : 3.0f * live * MainPower(b), 30.0f);
+                put({kMouth - 2.0f, kAxisY + 2.6f, 22.5f}, {1.0f, 0.16f, 0.30f}, dark ? 0.0f : 3.0f * live * MainPower(b) * Held(0) * Alive(), 30.0f);
             }
         } else if (front++ == 0) {
             put({-17.0f, 6.0f, 13.0f}, {0.80f, 0.45f, 1.0f}, dark ? 0.55f * MouthCharge(b) : 0.12f + 1.2f * open + 0.5f * kick, 65.0f);
@@ -668,12 +699,19 @@ void UpdateBeams() {
     const float kick = Kick(b);
     const float power = MainPower(b);
     const float reach = b < kIgnite ? Launch(b, kIgnite) : (dark ? Launch(b, kFull) : 1.0f);
-    const float struck = SinceBlast(b, kIgnite);
+    const float struck = g_taken ? g_ride.since : SinceBlast(b, kIgnite);
+    const float held = Held(0);
     int lit = 0;
     for (float at : kTrimAt) lit += b >= at ? 1 : 0;
     float burst = b < kIgnite ? 0.07f * static_cast<float>(lit) + 0.25f * Shock(b)
                               : (0.42f + 0.50f * power) * (0.86f + 0.34f * kick) + 0.55f * Flash() + (struck >= 0.0f ? 1.1f * std::exp(-1.1f * struck) : 0.0f);
     if (dark) burst = 0.0f;
+
+    if (g_taken)
+    {
+        burst *= g_ride.core * Alive();
+    }
+
     for (int i = 0; i < 6; ++i) {
         GameObject* node = g_s.beams[i];
         if (!node) continue;
@@ -681,18 +719,22 @@ void UpdateBeams() {
         if (!m) continue;
         const float scale = kBeamScale[i < 2 ? i : 2];
         if (i == 0) {
-            node->active = true;
+            node->active = (held > 0.01f && Alive() > 0.0f) || burst > 0.02f;
+            m->userParams[6] = {Failing(0), Failing(1), 0.0f, 0.0f};
             m->userParams[0] = {reach, reach, CrossX(), 1.0f};
-            m->userParams[1] = {2.0f, 1.75f, kBehind, 1.0f};
+            m->userParams[1] = {2.0f, 1.75f * held * (g_taken ? g_ride.wide : 1.0f), kBehind, 1.0f};
             m->userParams[2] = {-kMouth, kMouth, t, burst};
-            m->userParams[3] = {calm, MouthCharge(b), power * (0.94f + 0.26f * kick), dark ? 0.6f : 0.15f + 0.85f * open};
+            m->userParams[3] = {calm, MouthCharge(b), std::max(0.02f, power) * (0.94f + 0.26f * kick), dark ? 0.6f : 0.15f + 0.85f * open};
             continue;
         }
         const int first = i == 1 ? 4 : i - 2;
         const float now = i == 1 ? std::max(TrimPower(4, b), TrimPower(5, b)) : TrimPower(first, b);
         const float a = Clamp01((b - kTrimAt[first]) / kTrimFlight);
         const float top = i == 1 ? Clamp01((b - kTrimAt[5]) / kTrimFlight) : 0.0f;
-        node->active = now > 0.01f;
+        const float low = i == 1 ? Failing(2) : Failing(i + 2);
+        const float high = i == 1 ? Failing(3) : low;
+        node->active = now > 0.01f && std::min(low, high) < 0.999f;
+        m->userParams[6] = {low, high, 0.0f, 0.0f};
         const float end = i == 1 ? kPlateau : kTrimLength;
         m->userParams[0] = {a, top, 0.0f, 1.0f};
         m->userParams[1] = {i == 1 ? 2.1f : (i < 4 ? 2.2f : 2.3f), 1.75f, kBehind, scale};
@@ -763,6 +805,12 @@ void HoldSound(int64_t start) {
 }
 
 void UpdateClock(float dt) {
+    if (g_taken)
+    {
+        g_s.clock = (kFilmBeats + g_ride.beats) * kBeat;
+        return;
+    }
+
     const float before = g_s.clock;
     g_s.clock += dt;
     if (g_s.loop != kInvalidVoice && AudioService::ClockFrames() >= g_s.loopStart) {
@@ -828,6 +876,7 @@ void End(bool closing = false) {
     for (GameObject* node : g_s.beams) {
         if (node) node->active = false;
     }
+    g_taken = false;
     if (g_s.debris) g_s.debris->active = false;
     if (g_s.blast) g_s.blast->active = false;
     if (g_s.screen) *g_s.screen = g_s.saved;
@@ -848,6 +897,12 @@ void End(bool closing = false) {
 }
 
 void UpdateDrift(float dt) {
+    if (g_taken)
+    {
+        g_s.drift = g_ride.drift;
+        return;
+    }
+
     if (g_s.stage == Stage::Film) {
         g_s.drift = 0.0f;
         return;
@@ -977,7 +1032,17 @@ const Check* Failing() {
 }
 
 void TurnKey() {
-    if (Running()) return;
+    if (Running())
+    {
+        finales::RequestShutdown();
+        return;
+    }
+
+    if (finales::Running())
+    {
+        return;
+    }
+
     if (!g_p.key && !g_p.permit) {
         Beep(false);
         fase3::Notify("Key blocked: no collision permit", false);
@@ -1000,7 +1065,7 @@ void LiftCover() {
 }
 
 void PressCollide() {
-    if (Running() || !g_p.ready) return;
+    if (Running() || !g_p.ready || finales::Running()) return;
     g_p.press = 0.18f;
     sfxfile::Play("boton_pulsa", -4.0f);
     if (const Check* c = Failing()) {
@@ -1065,7 +1130,7 @@ std::string PlaceFor(const std::string& name) {
 
 void DrawGuide() {
     g_place.clear();
-    if (!g_p.ready || Running() || GameFlow::Paused() || GameFlow::Current() != GameFlow::Stage::Playing || Views::Cinematic()) return;
+    if (!g_p.ready || Running() || finales::Running() || GameFlow::Paused() || GameFlow::Current() != GameFlow::Stage::Playing || Views::Cinematic()) return;
     const Check* c = Failing();
     const std::string boxName = c ? c->box : "Mesa_Encendido";
     const std::string node = c ? c->node : "Disparo_Boton";
@@ -1206,7 +1271,7 @@ void PaintRate(UiDrawList& ui) {
 }
 
 void DrawScreens() {
-    if (!g_p.ready) return;
+    if (!g_p.ready || (finales::Running() && !Running())) return;
     if (UiDrawList* ui = pantallas::Claim("Monitor1")) PaintNext(*ui);
     if (UiDrawList* ui = pantallas::Claim("Monitor4")) PaintChain(*ui);
     if (UiDrawList* ui = pantallas::Claim("Monitor5")) PaintRate(*ui);
@@ -1283,6 +1348,7 @@ void Update(float dt) {
 void Shutdown() {
     End(true);
     g_s = State{};
+    g_ride = fase4::Ride{};
     g_p = Prep{};
     g_checks.clear();
     g_place.clear();
@@ -1349,7 +1415,7 @@ bool Owns(const std::string& name) {
 
 const std::string& GuidePlace() { return g_place; }
 
-bool Preparing() { return g_p.ready && !Running(); }
+bool Preparing() { return g_p.ready && !Running() && !finales::Running(); }
 
 bool Adjustable() { return g_p.ready && g_s.stage != Stage::Film; }
 
@@ -1378,6 +1444,43 @@ void Scan(int beam, int direction) {
     } else {
         fase3::Notify(name + Format(": signal %d%%", static_cast<int>(now * 100.0f)), now > before);
     }
+}
+
+void SetHoldVolume(float volumeDb, float seconds)
+{
+    if (g_s.loop != kInvalidVoice)
+    {
+        AudioService::SetVoiceVolumeDb(g_s.loop, volumeDb, seconds);
+    }
+}
+
+void RestoreHoldVolume(float seconds)
+{
+    SetHoldVolume(kHoldDb, seconds);
+}
+
+void Take(const Ride& ride)
+{
+    if (Running())
+    {
+        g_ride = ride;
+        g_taken = true;
+    }
+}
+
+void Drop()
+{
+    g_taken = false;
+}
+
+bool Taken()
+{
+    return g_taken;
+}
+
+dx::XMFLOAT3 Crossing()
+{
+    return {CrossX(), kAxisY, 26.0f};
 }
 
 bool SkipStep() {
@@ -1478,7 +1581,7 @@ void PaintWall(float (&p)[8][4]) {
     p[3][0] = 1.6f * g_s.clock;
     p[3][2] = 0.62f - 0.45f * Smooth((b - 40.0f) / 24.0f) + 0.30f * std::max(0.0f, std::fabs(lean) - 0.3f);
     p[3][3] = 0.0f;
-    const float struck = SinceBlast(b, b >= kFull ? kFull : kIgnite);
+    const float struck = g_taken ? g_ride.since : SinceBlast(b, b >= kFull ? kFull : kIgnite);
     p[4][0] = -100.0f;
     q[4][0] = LensTime(b);
     p[4][1] = 0.0f;

@@ -6,6 +6,7 @@
 #include "Pantallas.h"
 #include "Fase3.h"
 #include "Fase4.h"
+#include "finales/Finales.h"
 #include "../../Services/GameFlow.h"
 #include "../../Services/GameWorld.h"
 #include "../../Services/HudOverlays.h"
@@ -742,7 +743,7 @@ void BindGeneric() {
     for (const auto& child : root->children) {
         if (!child || child->meshPath.empty()) continue;
         const std::string name = child->name;
-        if (g_bound.count(name) || name.rfind("Compuerta", 0) == 0 || fase2::Owns(name) || fase3::Owns(name) || fase4::Owns(name)) continue;
+        if (g_bound.count(name) || name.rfind("Compuerta", 0) == 0 || fase2::Owns(name) || fase3::Owns(name) || fase4::Owns(name) || finales::OwnsControl(name)) continue;
         const std::string mesh = WideToUtf8(child->meshPath);
         const bool table = name.rfind("Mesa_", 0) == 0 || name.rfind("Fase", 0) == 0 || name.rfind("Haz_", 0) == 0 ||
                            name.rfind("Disparo", 0) == 0;

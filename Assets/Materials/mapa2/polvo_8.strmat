@@ -1,0 +1,74 @@
+{
+  "name": "polvo",
+  "type": "shader",
+  "surface": "transparent",
+  "albedo": [
+    1.0,
+    1.0,
+    1.0,
+    0.5
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "albedoTexture": "Assets/Textures/mapa2/polvo_albedo.png",
+  "shader": "Assets/Shaders/Dust.hlsl",
+  "userParams": [
+    [
+      0.75,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0
+    ]
+  ]
+}

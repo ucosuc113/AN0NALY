@@ -1,0 +1,30 @@
+{
+  "name": "rotulos",
+  "type": "lit",
+  "surface": "opaque",
+  "albedo": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "specular": [
+    0,
+    0,
+    0
+  ],
+  "shininess": 8.0,
+  "emissive": [
+    0,
+    0,
+    0
+  ],
+  "metallic": 0.05,
+  "roughness": 1.0,
+  "specularLevel": 0.5,
+  "albedoTexture": "Assets/Textures/mapa2/rotulos_albedo.png",
+  "maps": {
+    "normal": "Assets/Textures/mapa2/rotulos_normal.png",
+    "roughness": "Assets/Textures/mapa2/rotulos_rugosidad.png"
+  }
+}

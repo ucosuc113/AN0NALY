@@ -70,6 +70,29 @@ float BeamLead(float x) {
     return reach * (whole + 4.5) - gone - 0.01;
 }
 
+float BeamFail(float x) {
+    return x < UserParams[0].z ? UserParams[6].x : UserParams[6].y;
+}
+
+float BeamFlow(float x) {
+    float fail = BeamFail(x);
+    if (fail <= 0.001) return 1.0;
+    float dir = x < UserParams[0].z ? -1.0 : 1.0;
+    float period = 5.0 / UserParams[1].w;
+    float phase = frac((x + dir * UserParams[2].z * 13.0) / period);
+    float on = 1.0 - smoothstep(0.32, 1.0, fail);
+    float inside = (0.5 * on - abs(phase - 0.5)) * period;
+    float pulse = sqrt(saturate(inside / (0.22 * period)));
+    return lerp(1.0, pulse, smoothstep(0.26, 0.44, fail));
+}
+
+float3 BeamSick(float h, float fail) {
+    float3 fresh = lerp(float3(0.60, 1.0, 0.08), float3(1.0, 0.95, 0.40), step(0.45, h));
+    fresh = lerp(fresh, float3(0.10, 1.0, 0.42), step(0.78, h));
+    float3 ember = lerp(float3(0.85, 0.16, 0.03), float3(0.42, 0.05, 0.04), step(0.5, h));
+    return lerp(fresh, ember, smoothstep(0.62, 0.95, fail));
+}
+
 float BeamRadius(float x) {
     float gap = abs(x - UserParams[0].z);
     float along = x > UserParams[0].z ? gap / max(UserParams[2].y - UserParams[0].z, 0.1)
@@ -77,7 +100,7 @@ float BeamRadius(float x) {
     float wave = 0.10 * sin(x * 1.1 + UserParams[2].z * 3.0) + 0.07 * sin(x * 2.3 - UserParams[2].z * 5.0);
     float taper = saturate(BeamLead(x) / 7.0);
     float point_ = 0.10 + 0.90 * sqrt(taper);
-    return UserParams[1].y * UserParams[3].z * (0.72 + 0.34 * along + wave) * point_ + 1.0 * UserParams[2].w * exp(-gap * gap / 2.4);
+    return UserParams[1].y * UserParams[3].z * (0.72 + 0.34 * along + wave) * point_ * BeamFlow(x) + 1.0 * UserParams[2].w * exp(-gap * gap / 2.4);
 }
 
 bool BeamTrace(float3 ro, float3 rd, float t0, float t1, float size, float side, uint salt, inout float best, inout float3 color) {
@@ -106,7 +129,7 @@ bool BeamTrace(float3 ro, float3 rd, float t0, float t1, float size, float side,
         float limit = BeamRadius(world.x);
         float rho = length(world.yz);
         float keep = 1.0 - smoothstep(0.55 * limit, 1.12 * limit, rho);
-        if (frac(h.w * 91.7 + h.x) < keep && BeamLead(world.x) > 4.0 * h.z * h.z - 1.2) {
+        if (limit > 0.04 && frac(h.w * 91.7 + h.x) < keep && BeamLead(world.x) > 4.0 * h.z * h.z - 1.2) {
             float3 to = center - o;
             float b = dot(to, d);
             float gap = dot(to, to) - b * b;
@@ -117,6 +140,9 @@ bool BeamTrace(float3 ro, float3 rd, float t0, float t1, float size, float side,
                     float hot = exp(-abs(world.x - UserParams[0].z) * 0.75) * UserParams[2].w;
                     float rim = gap / (r * r);
                     color = BeamPalette(frac(h.y * 13.1 + h.z), side, step(frac(h.x * 5.3 + h.z * 3.1), hot * 1.25));
+                    float fail = BeamFail(world.x);
+                    float bad = step(frac(h.y * 37.7 + h.w * 5.1), 1.02 * smoothstep(0.0, 0.55, fail) - 0.01);
+                    color = lerp(color, BeamSick(frac(h.z * 9.7 + h.x), fail), bad);
                     color *= lerp(1.12, 0.80, step(0.62, rim)) * (0.85 + 0.4 * h.z);
                     return true;
                 }
@@ -178,6 +204,9 @@ float4 BeamVolume(PSInput input) {
         float family = BeamFamily();
         float3 deep = lerp(float3(1.0, 0.07, 0.06), float3(0.55, 0.05, 0.95), side);
         deep = family > 0.5 ? (family < 1.5 ? float3(0.02, 0.42, 0.55) : (family < 2.5 ? float3(0.55, 0.03, 0.62) : float3(0.9, 0.24, 0.0))) : deep;
+        float fail = BeamFail(near.x);
+        deep = lerp(deep, 0.45 * BeamSick(0.2, fail), smoothstep(0.25, 0.60, fail));
+        lit *= smoothstep(0.04, 0.35, limit) * lerp(1.0, saturate(BeamFlow(near.x) * 1.6), step(0.001, fail));
         float body = lit * (1.0 - smoothstep(0.35 * limit, 0.95 * limit, gap));
         float halo = lit * 0.42 * exp(-max(gap - 0.7 * limit, 0.0) * 1.5) * (1.0 - smoothstep(2.6, 3.6, gap));
         color = deep;

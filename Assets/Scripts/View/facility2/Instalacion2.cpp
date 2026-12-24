@@ -6,7 +6,7 @@
 #include "Pantallas.h"
 #include "Fase3.h"
 #include "Fase4.h"
-
+#include "finales/Finales.h"
 #include "../../Services/Accent.h"
 #include "../../Services/GhostFrame.h"
 
@@ -110,6 +110,7 @@ public:
         fase2::Init();
         fase3::Init();
         fase4::Init();
+        finales::Init();
         pantallas::Init();
         StartCoroutine(Enter(), gameObject);
         Log::Info(L"[i2] instalacion II arrancada");
@@ -124,6 +125,7 @@ public:
         mapa2::Reset();
         pantallas::Shutdown();
         fase4::Shutdown();
+        finales::Shutdown();
         fase3::Shutdown();
         fase2::Shutdown();
         fase1::Shutdown();
@@ -146,6 +148,7 @@ public:
         fase2::Update(dt);
         fase4::Update(dt);
         fase3::Update(dt);
+        finales::Update(dt);
         pantallas::Update(dt, fase1::Mains());
         UpdateBack(dt);
 
@@ -203,14 +206,14 @@ public:
         UpdateFocusGroups();
 
         const bool overStrip = SplitView::IsOpen() && InputService::Actions().CursorY() >= SplitView::PaneTop();
-        if (paused || overStrip || mapa2::IsOpen() || GameFlow::Current() != GameFlow::Stage::Playing) Pointer::BlockThisFrame();
+        if (paused || overStrip || mapa2::IsOpen() || finales::Reporting() || GameFlow::Current() != GameFlow::Stage::Playing) Pointer::BlockThisFrame();
         Pointer::Update(FindActiveCamera(SceneService::Roots()));
 
         DrawHoverOutline(*gameObject, dt);
         SplitView::Draw(UiService::Frame(), dt);
         focusnav::Update(dt, mapa2::IsOpen());
         DrawBackBar(dt);
-        const bool mapWanted = !paused && !mapa2::IsOpen() && mapa2::IsPlace(Views::Current()) && Views::Ready() &&
+        const bool mapWanted = !paused && !finales::Reporting() && !mapa2::IsOpen() && mapa2::IsPlace(Views::Current()) && Views::Ready() &&
                                !Views::Cinematic() && !view_travel::Busy() &&
                                GameFlow::Current() == GameFlow::Stage::Playing;
         if (DrawMapButton(dt, mapWanted)) mapa2::Show();
@@ -369,6 +372,25 @@ private:
         ScreenFlash::Set({0.0f, 0.0f, 0.0f}, 0.0f);
         GameFlow::Set(GameFlow::Stage::Playing);
         Log::Info(L"[i2] sala a oscuras, esperando la red");
+
+        if (finales::TakeResume())
+        {
+            co_await BackToTheReactor();
+        }
+    }
+
+    Co BackToTheReactor()
+    {
+        fase1::SkipPhase();
+        co_await WaitSeconds(0.2f);
+        fase2::SkipPhase();
+        co_await WaitSeconds(0.2f);
+        fase3::SkipPhase();
+        co_await WaitSeconds(0.2f);
+        fase4::Toggle();
+        co_await NextFrame();
+        fase4::Toggle();
+        Log::Info(L"[i2] de vuelta al reactor sostenido");
     }
 
     std::vector<Fixture> m_lamps;

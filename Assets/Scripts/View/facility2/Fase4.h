@@ -19,6 +19,25 @@ bool Preparing();
 bool Adjustable();
 void Scan(int beam, int direction);
 bool SkipStep();
+void SetHoldVolume(float volumeDb, float seconds);
+void RestoreHoldVolume(float seconds);
+
+struct Ride
+{
+    float beats = 0.0f;
+    float drift = 0.0f;
+    float power = 1.0f;
+    float wide = 1.0f;
+    float core = 1.0f;
+    float cut[6] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
+    float fail[8] = {};
+    float since = -1.0f;
+};
+
+void Take(const Ride& ride);
+void Drop();
+bool Taken();
+DirectX::XMFLOAT3 Crossing();
 
 float InjectorReach(int injector);
 float FoldLevel(fase3::Organ organ, int index);

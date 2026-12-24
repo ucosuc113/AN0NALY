@@ -6,6 +6,7 @@
 #include "Chip.h"
 #include "Pantallas.h"
 #include "Glow.h"
+#include "finales/Finales.h"
 #include "../../Services/CinematicSkip.h"
 #include "../../Services/Settings.h"
 #include "../../Services/CinematicBars.h"
@@ -1085,7 +1086,12 @@ void UpdateFolds(float dt) {
     const float t = ShowTime();
     const float ease = 1.0f - std::exp(-(show && t >= kLock ? 22.0f : 12.0f) * dt);
     for (Fold& f : g_folds) {
-        const float goal = fase4::Running() ? Clamp01(fase4::FoldLevel(f.organ, f.index)) : (show ? Clamp01(OpenLevel(f, t)) : 1.0f);
+        float goal = fase4::Running() ? Clamp01(fase4::FoldLevel(f.organ, f.index)) : (show ? Clamp01(OpenLevel(f, t)) : 1.0f);
+
+        if (f.organ == Organ::Capsule)
+        {
+            goal = finales::CapsuleGoal(f.side, f.index, goal);
+        }
         f.now += (goal - f.now) * ease;
         Channel(*f.node, f.move) += f.amount * (f.now - 1.0f);
     }
@@ -1180,11 +1186,12 @@ void UpdateLamps() {
     const float t = ShowTime();
     for (const Lamp& led : g_leds) {
         if (Material* m = SceneService::UniqueMaterial(*led.node, led.slot)) {
-            const float level = LampLevel(led, t);
+            const float level = finales::LampLight(led.organ == Organ::Capsule, led.side, led.index, LampLevel(led, t));
             const float peak = std::max(led.glow.x, std::max(led.glow.y, led.glow.z));
             const float hot = 0.75f * Smooth((level - 0.9f) / 1.2f);
             const auto heat = [&](float glow, float white) { return (glow + (peak * white - glow) * hot) * level; };
             m->emissiveColor = {heat(led.glow.x, 1.0f), heat(led.glow.y, 0.78f), heat(led.glow.z, 0.52f)};
+            finales::TintLamp(led.organ == Organ::Capsule, led.side, led.index, m->emissiveColor);
         }
     }
 }
@@ -1241,6 +1248,15 @@ void UpdateWall() {
     const float glow = open ? 0.6f + 0.4f * Smooth((t - 1.0f) / 5.0f) : 1.0f - 0.25f * armed;
     wall->emissiveColor = {glow, glow, glow};
     if (fase4::Running()) fase4::PaintWall(p);
+    const float machine = finales::MachineLight();
+
+    if (machine < 1.0f)
+    {
+        wall->emissiveColor = {glow * machine, glow * machine, glow * machine};
+        p[1][1] *= machine;
+        p[1][2] *= machine;
+        p[1][3] *= machine;
+    }
 }
 
 void UpdateCamera(float t) {
@@ -1805,11 +1821,11 @@ void AttachNeedle(const std::string& name, std::function<float()> value) {
 }
 
 float Imbalance() {
+    
     float push = 0.0f;
     for (int i = 0; i < 4; ++i) push += static_cast<float>(g_s.lever[i] - g_s.ideal[i]) * (i < 2 ? 1.0f : -1.0f);
     return std::clamp(0.17f * push, -1.2f, 1.2f);
 }
-
 bool SkipStep() {
     if (!g_ready || !g_s.released || g_s.seq || g_s.done) return false;
     const Check* failing = nullptr;

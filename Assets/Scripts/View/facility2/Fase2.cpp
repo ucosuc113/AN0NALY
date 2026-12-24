@@ -5,6 +5,7 @@
 #include "Chip.h"
 #include "Pantallas.h"
 #include "Fase4.h"
+#include "finales/Finales.h"
 #include "../../Services/CinematicSkip.h"
 #include "../../Services/CinematicBars.h"
 #include "../../Services/GameFlow.h"
@@ -1076,10 +1077,14 @@ void UpdatePhysics(float dt) {
     }
 
     s.warn = std::max(0.0f, s.warn - h);
-    if ((s.seq || s.done) && !s.collapse) {
+    if ((s.seq || s.done) && !s.collapse && s.B > 0.5f) {
         const float temp = fase1::Temperature();
-        if (temp > kQuenchTemp) {
-            Trip(fase1::CryoHolding() ? "magnets too warm" : "cooling lost");
+        if (temp > kQuenchTemp)
+        {
+            if (!finales::CatchQuench())
+            {
+                Trip(fase1::CryoHolding() ? "magnets too warm" : "cooling lost");
+            }
         } else if (temp > kWarnTemp && s.warn <= 0.0f) {
             s.warn = 6.0f;
             Beep(false);
@@ -2273,6 +2278,21 @@ void ForceBeamPower() {
     g_s.charge = true;
     g_s.bank = 1.0f;
     ++g_s.kicks;
+}
+
+float FieldTesla()
+{
+    return g_s.B;
+}
+
+void RampDown()
+{
+    g_s.frozen = false;
+    g_s.excite = false;
+    g_s.lever = 0;
+    g_s.stable = 0;
+    g_s.settle = 0.0f;
+    g_s.zeta = kZetaDown;
 }
 
 bool Active() { return g_ready; }
