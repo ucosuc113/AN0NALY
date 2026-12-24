@@ -51,6 +51,7 @@ namespace dx = DirectX;
 using fase3::kAxisY;
 using fase3::kMuzzle;
 using fase3::Organ;
+using fase3::Motion;
 
 namespace {
 
@@ -240,7 +241,6 @@ constexpr Mark kDrive[] = {{0.0f, 1.0f},   {6.0f, 0.0f},   {9.6f, 0.0f},  {14.4f
                            {57.6f, 1.5f},  {66.5f, 2.4f},  {66.6f, 0.0f}, {67.19f, 0.0f}, {67.2f, 2.6f}, {76.8f, 1.8f},
                            {86.4f, 1.2f},  {92.0f, 0.5f}};
 
-enum class Motion { Turn, Tilt, Slide, Press, Stick };
 
 class Control : public Interactable {
 public:
@@ -536,7 +536,7 @@ bool Gate() {
 }
 
 void SetLever(int i, int v) {
-    if (!fase4::Holding() && !Gate()) return;
+    if (!fase4::Adjustable() && !Gate()) return;
     v = std::clamp(v, 0, 8);
     if (v == g_s.lever[i]) return;
     sfxfile::Play(v > g_s.lever[i] ? "palanca_sube" : "palanca_baja", -6.0f);
@@ -549,8 +549,15 @@ void Correct(Ring& r) {
     r.seenV = TrueV(r);
     r.seenPhase = TruePhase(r);
 }
-
+bool ScanInstead(int i, int direction) {
+    if (!fase4::Preparing()) return false;
+    fase4::Scan(i, direction);
+    g_s.ring[i].tiltZ = direction < 0 ? -1.0f : 1.0f;
+    After(0.15f, [i] { g_s.ring[i].tiltZ = 0.0f; });
+    return true;
+}
 void Nudge(int i, int direction) {
+    if (ScanInstead(i, direction)) return;
     if (!Gate()) return;
     Ring& r = g_s.ring[i];
     int& value = r.vertical ? r.cv : r.ch;
@@ -566,6 +573,7 @@ void Nudge(int i, int direction) {
 }
 
 void Steer(int i) {
+    if (ScanInstead(i, 0)) return;
     if (!Gate()) return;
     Ring& r = g_s.ring[i];
     const std::string beam = i == 0 ? "Beam 1" : "Beam 2";
@@ -1598,12 +1606,13 @@ void PaintBudget(UiDrawList& ui) {
 
 void DrawScreens() {
     if (!g_s.released) return;
-    if (UiDrawList* ui = pantallas::Claim("Pantalla_Colision")) PaintScope(*ui);
     for (int i = 0; i < 4; ++i) {
         const std::string name = std::string("Pantalla_") + kInjectorName[i];
         if (UiDrawList* ui = pantallas::Claim(name.c_str())) PaintInjector(*ui, i);
     }
     if (UiDrawList* ui = pantallas::Claim("Pantalla_InyAxial")) PaintPilot(*ui);
+    if (g_s.done) return;
+    if (UiDrawList* ui = pantallas::Claim("Pantalla_Colision")) PaintScope(*ui);
     if (UiDrawList* ui = pantallas::Claim("Monitor1")) PaintNext(*ui);
     if (UiDrawList* ui = pantallas::Claim("Monitor4")) PaintChain(*ui);
     if (UiDrawList* ui = pantallas::Claim("Monitor5")) PaintBudget(*ui);
@@ -1773,6 +1782,27 @@ bool SkipPhase() {
 }
 
 void Notify(const std::string& text, bool good) { Say(text, good); }
+
+int WorstInjector() {
+    for (int i = 0; i < 4; ++i) {
+        if (!Matched(i)) return i;
+    }
+    return -1;
+}
+
+void MatchInjectors() {
+    for (int i = 0; i < 4; ++i) {
+        g_s.lever[i] = g_s.ideal[i];
+    }
+}
+
+void Attach(const std::string& name, Motion motion, float unit, std::function<float()> show, std::function<void()> click) {
+    Bind(name, motion, unit, show, click);
+}
+
+void AttachNeedle(const std::string& name, std::function<float()> value) {
+    BindNeedle(name, value);
+}
 
 float Imbalance() {
     float push = 0.0f;

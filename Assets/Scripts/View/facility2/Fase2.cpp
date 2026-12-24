@@ -4,7 +4,7 @@
 #include "Glow.h"
 #include "Chip.h"
 #include "Pantallas.h"
-
+#include "Fase4.h"
 #include "../../Services/CinematicSkip.h"
 #include "../../Services/CinematicBars.h"
 #include "../../Services/GameFlow.h"
@@ -691,7 +691,7 @@ bool SetSector(int i, int v) {
     if (!Gate()) return false;
     g_s.sector[i] = std::clamp(v, 0, 4);
     sfxfile::Play("perilla", -6.0f);
-    if (g_s.sector[i] == kIdeal[i] && PowerOn()) sfxfile::Play("luz_tablero", -12.0f);
+    if (!g_s.released && g_s.sector[i] == kIdeal[i] && PowerOn()) sfxfile::Play("luz_tablero", -12.0f);
     return true;
 }
 
@@ -1989,7 +1989,7 @@ void DrawScreens() {
     }
     int w = 0;
     int h = 0;
-    if (pantallas::Size("Pantalla_Imanes", w, h)) {
+    if (!fase3::Done() && pantallas::Size("Pantalla_Imanes", w, h)) {
         if (UiDrawList* ui = pantallas::Claim("Pantalla_Imanes")) PaintMagnet(*ui, w, h);
     }
     if (pantallas::Size("Pantalla_Mesa_Refri", w, h)) {
@@ -2240,6 +2240,12 @@ void Release() {
 }
 
 int Split(int index) { return index >= 0 && index < 3 ? g_s.split[index] : 0; }
+
+int Sector(int index) { return index >= 0 && index < 4 ? g_s.sector[index] : 0; }
+
+void SetSectorField(int index, int value) {
+    if (index >= 0 && index < 4) g_s.sector[index] = std::clamp(value, 0, 4);
+}
 
 float BusVoltage() { return Voltage(); }
 

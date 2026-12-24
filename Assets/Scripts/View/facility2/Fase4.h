@@ -13,6 +13,12 @@ bool Toggle();
 bool Running();
 bool Holding();
 float Drift();
+bool Owns(const std::string& name);
+const std::string& GuidePlace();
+bool Preparing();
+bool Adjustable();
+void Scan(int beam, int direction);
+bool SkipStep();
 
 float InjectorReach(int injector);
 float FoldLevel(fase3::Organ organ, int index);

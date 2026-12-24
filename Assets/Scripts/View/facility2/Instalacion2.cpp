@@ -158,8 +158,10 @@ public:
                 fase1::SkipStep();
             } else if (!fase2::Done()) {
                 fase2::SkipStep();
-            } else {
+            } else if (!fase3::Done()) {
                 fase3::SkipStep();
+            } else {
+                fase4::SkipStep();
             }
         }
         if (input.Pressed("dev_phase") && !paused && !mapa2::IsOpen() && !view_travel::Busy() &&

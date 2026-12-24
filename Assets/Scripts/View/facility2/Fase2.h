@@ -17,6 +17,8 @@ bool SkipStep();
 bool SkipPhase();
 void Release();
 int Split(int index);
+int Sector(int index);
+void SetSectorField(int index, int value);
 float BusVoltage();
 float Bank();
 bool Charging();

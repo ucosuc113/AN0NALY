@@ -5,7 +5,7 @@
 #include "Chip.h"
 #include "Pantallas.h"
 #include "Fase3.h"
-
+#include "Fase4.h"
 #include "../../Services/GameFlow.h"
 #include "../../Services/GameWorld.h"
 #include "../../Services/HudOverlays.h"
@@ -329,6 +329,11 @@ void SetPump(int i, bool on) {
 void SetFlow(int i, int level, bool dial = false) {
     level = std::clamp(level, 0, 4);
     if (g_sim.flow[i] == level) return;
+    if (dial && fase4::Preparing()) {
+        Beep(false);
+        Say("Pumps in local: set them in the cooling room", false);
+        return;
+    }
     sfxfile::Play(dial ? "perilla" : level > g_sim.flow[i] ? "palanca_sube" : "palanca_baja", -6.0f);
     g_sim.flow[i] = level;
     if (level == 4) Say("Max flow: the pump overheats", false);
@@ -737,7 +742,7 @@ void BindGeneric() {
     for (const auto& child : root->children) {
         if (!child || child->meshPath.empty()) continue;
         const std::string name = child->name;
-        if (g_bound.count(name) || name.rfind("Compuerta", 0) == 0 || fase2::Owns(name) || fase3::Owns(name)) continue;
+        if (g_bound.count(name) || name.rfind("Compuerta", 0) == 0 || fase2::Owns(name) || fase3::Owns(name) || fase4::Owns(name)) continue;
         const std::string mesh = WideToUtf8(child->meshPath);
         const bool table = name.rfind("Mesa_", 0) == 0 || name.rfind("Fase", 0) == 0 || name.rfind("Haz_", 0) == 0 ||
                            name.rfind("Disparo", 0) == 0;

@@ -14,7 +14,7 @@
 #include "Engine/UI/PixelFont.h"
 #include "Engine/UI/UiDrawList.h"
 #include "Engine/UI/UiService.h"
-
+#include "Fase4.h"
 #include <DirectXMath.h>
 
 #include <algorithm>
@@ -117,6 +117,8 @@ inline int FindSpot(const std::string& id) {
 }
 
 inline const std::string& GuidePlace() {
+    const std::string& fourth = anomaly::fase4::GuidePlace();
+    if (!fourth.empty()) return fourth;
     const std::string& third = anomaly::fase3::GuidePlace();
     if (!third.empty()) return third;
     const std::string& second = anomaly::fase2::GuidePlace();
